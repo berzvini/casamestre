@@ -2,11 +2,14 @@ import { useSyncExternalStore } from 'react'
 import type { InventoryItem, Maintenance, Photo, Project, Room, Settings, Solution } from '../domain/types'
 import { agora, uid } from '../domain/util'
 import { lote, todos, um, type Lote } from '../storage/db'
+import { COLS, continua, passoDe, semVolta, type Col, type Passo } from './historico'
 import { FORMATO, type Backup } from '../domain/backup'
 
-export interface Estado { pronto: boolean; erro: string | null; rooms: Room[]; projects: Project[]; inventory: InventoryItem[]; maintenance: Maintenance[]; solutions: Solution[]; settings: Settings; avisos: { id: number; texto: string; erro?: boolean; desfazer?: () => void }[] }
+export interface Estado { pronto: boolean; erro: string | null; rooms: Room[]; projects: Project[]; inventory: InventoryItem[]; maintenance: Maintenance[]; solutions: Solution[]; settings: Settings; avisos: { id: number; texto: string; erro?: boolean; desfazer?: boolean; refazer?: boolean }[]; volta: Passo[]; vai: Passo[]; local: Local | null }
+/** Telas com rascunho próprio respondem pelos botões de desfazer enquanto estão abertas. */
+export interface Local { volta?: () => void; vai?: () => void }
 export const PADRAO: Settings = { id: 'config', experiencia: 'nunca', tema: 'auto', texto: 'normal', contraste: false, voz: '', favoritos: [], vistos: [], licoes: {}, conversa: [], casaNome: 'Minha casa', progressoGuia: {} }
-let e: Estado = { pronto: false, erro: null, rooms: [], projects: [], inventory: [], maintenance: [], solutions: [], settings: PADRAO, avisos: [] }
+let e: Estado = { pronto: false, erro: null, rooms: [], projects: [], inventory: [], maintenance: [], solutions: [], settings: PADRAO, avisos: [], volta: [], vai: [], local: null }
 const ouv = new Set<() => void>(), canal = 'BroadcastChannel' in globalThis ? new BroadcastChannel('casamestre') : null
 const por = (p: Partial<Estado>) => { e = { ...e, ...p }; ouv.forEach(f => f()) }
 export const estado = () => e
@@ -18,27 +21,52 @@ export async function carregar() {
     por({ pronto: true, erro: null, rooms, projects, inventory, maintenance, solutions, settings: { ...PADRAO, ...s[0] } })
   } catch (x) { por({ pronto: true, erro: `Não foi possível abrir os dados deste aparelho. ${x instanceof Error ? x.message : ''} Verifique se o navegador está em modo anônimo ou sem espaço.` }) }
 }
-canal?.addEventListener('message', () => void carregar())
+// outra aba mudou os dados: o caminho de volta guardado aqui já não vale
+canal?.addEventListener('message', () => { por({ volta: [], vai: [] }); void carregar() })
 
 let n = 0
-export function avisar(texto: string, op: { erro?: boolean; desfazer?: () => void } = {}) { const id = ++n; por({ avisos: [...e.avisos.slice(-1), { id, texto, ...op }] }); setTimeout(() => fechar(id), op.desfazer || op.erro ? 8000 : 3500) }
+export function avisar(texto: string, op: { erro?: boolean; desfazer?: boolean; refazer?: boolean } = {}) { const id = ++n; por({ avisos: [...e.avisos.filter(a => a.erro && !op.erro).slice(-1), { id, texto, ...op }] }); setTimeout(() => fechar(id), op.desfazer || op.refazer || op.erro ? 8000 : 3500) }
 export const fechar = (id: number) => por({ avisos: e.avisos.filter(a => a.id !== id) })
 
-type Col = 'rooms' | 'projects' | 'inventory' | 'maintenance' | 'solutions'
 /** Atualiza a tela e grava. Se a gravação falhar, avisa e relê o que está salvo de verdade. */
-async function gravar(l: Lote) {
+let fila: Promise<unknown> = Promise.resolve()
+const GUARDA = 40
+/** Fotos que este passo apaga ou acrescenta também voltam. */
+async function comFotos(l: Lote, antes: Lote) {
+  for (const id of [...l.apagar?.photos ?? [], ...(l.gravar?.photos ?? []).map(f => f.id)]) { const f = await um('photos', id); if (f) (antes.gravar!.photos ??= []).push(f); else if (l.gravar?.photos?.some(x => x.id === id)) (antes.apagar!.photos ??= []).push(id) }
+}
+async function gravar(l: Lote, semPasso = false) {
   const p: Partial<Estado> = {}
-  for (const c of ['rooms', 'projects', 'inventory', 'maintenance', 'solutions'] as Col[]) {
+  let passo: Passo | null = null
+  if (l.limpar?.length || (!semPasso && semVolta(l, e))) { p.volta = []; p.vai = [] }
+  else if (!semPasso && (passo = passoDe(l, e, Date.now()))) {
+    const u = e.volta.at(-1)
+    p.volta = continua(u, passo) ? [...e.volta.slice(0, -1), { ...passo, antes: u!.antes }] : [...e.volta.slice(1 - GUARDA), passo]; p.vai = []
+    p.avisos = e.avisos.filter(a => !a.desfazer && !a.refazer) // o botão do aviso só vale para a última ação
+  }
+  for (const c of COLS) {
     const nov = l.gravar?.[c] as { id: string }[] | undefined, del = l.apagar?.[c]
     if (!nov && !del && !l.limpar?.includes(c)) continue
     const m = new Map((l.limpar?.includes(c) ? [] : e[c] as { id: string }[]).map(x => [x.id, x])); nov?.forEach(x => m.set(x.id, x)); del?.forEach(i => m.delete(i)); (p as Record<string, unknown>)[c] = [...m.values()]
   }
   if (l.gravar?.settings) p.settings = l.gravar.settings[0]
   por(p)
-  try { await lote(l); canal?.postMessage(1); return true } catch (x) { avisar(x instanceof DOMException && x.name === 'QuotaExceededError' ? 'Sem espaço neste aparelho. Faça um backup e apague fotos antigas.' : 'Não foi possível salvar. Seus dados anteriores continuam guardados.', { erro: true }); await carregar(); return false }
+  // uma gravação por vez, na ordem em que foram pedidas
+  const vez = fila.then(async () => { if (passo && (l.apagar?.photos || l.gravar?.photos)) await comFotos(l, passo.antes); await lote(l) }); fila = vez.catch(() => {})
+  try { await vez; canal?.postMessage(1); return true } catch (x) { por({ volta: [], vai: [] }); avisar(x instanceof DOMException && x.name === 'QuotaExceededError' ? 'Sem espaço neste aparelho. Faça um backup e apague fotos antigas.' : 'Não foi possível salvar. Seus dados anteriores continuam guardados.', { erro: true }); await carregar(); return false }
 }
+async function anda(de: 'volta' | 'vai') {
+  const p = e[de].at(-1); if (!p) return false
+  const para = de === 'volta' ? 'vai' : 'volta'; por({ [de]: e[de].slice(0, -1), [para]: [...e[para], { ...p, junta: false }], avisos: e.avisos.filter(a => !a.desfazer && !a.refazer) })
+  const ok = await gravar(de === 'volta' ? p.antes : p.depois, true)
+  if (ok) avisar(`${de === 'volta' ? 'Desfeito' : 'Refeito'}: ${p.nome}.`, de === 'volta' ? { refazer: true } : { desfazer: true }); return ok
+}
+/** Volta a última ação gravada em qualquer tela. */
+export const desfazer = () => anda('volta')
+export const refazer = () => anda('vai')
+export const usarLocal = (local: Local | null) => por({ local })
 export const salvar = <C extends Col>(c: C, ...xs: Estado[C][number][]) => gravar({ gravar: { [c]: xs } })
-export const salvarLote = gravar
+export const salvarLote = (l: Lote) => gravar(l)
 export const config = (p: Partial<Settings>) => gravar({ gravar: { settings: [{ ...e.settings, ...p }] } })
 /** Sempre parte da versão mais recente do projeto, para duas ações rápidas não se apagarem. */
 export const mudarProjeto = (id: string, f: (p: Project) => Project) => { const p = e.projects.find(x => x.id === id); return p ? salvar('projects', { ...f(p), atualizadoEm: agora() }) : Promise.resolve(false) }
@@ -48,6 +76,12 @@ const fotosDoDesenho = (g?: { ac: Record<string, string>; real?: { muros: Partia
 export const fotosDoProjeto = (p: Project) => [...new Set([...fotosDoDesenho(p.montagem), ...p.versoes.flatMap(v => fotosDoDesenho(v.montagem)), ...(p.capa ? [p.capa] : []), ...p.diario.flatMap(d => d.fotoIds), ...Object.values(p.etapas).flatMap(s => s.fotoIds), ...p.problemas.flatMap(i => i.fotoId ?? []), ...p.gastos.flatMap(g => g.fotoId ?? [])])]
 export const fotosDoAmbiente = (r: Room) => [...new Set([...r.fotoIds, ...fotosDoDesenho(r.espaco), ...r.fatos.flatMap(f => f.fotoId ?? [])])]
 const emUso = (menosP: string[] = [], menosR?: string) => new Set([...e.projects.filter(p => !menosP.includes(p.id)).flatMap(fotosDoProjeto), ...e.rooms.filter(r => r.id !== menosR).flatMap(fotosDoAmbiente), ...e.inventory.flatMap(i => i.fotoId ?? [])])
+/** Fotos que nenhum registro usa mais. Conta também o que ainda dá para desfazer e os rascunhos. */
+export async function fotosSemUso() {
+  const u = emUso(), t = JSON.stringify([e.volta, e.vai]) + Object.keys(localStorage).filter(k => k.startsWith('casamestre:')).map(k => localStorage.getItem(k)).join()
+  return (await todos('photos')).filter(f => !u.has(f.id) && !t.includes(f.id))
+}
+export const apagarFotos = (ids: string[]) => gravar({ apagar: { photos: ids } }, true)
 /** Foto usada em outro projeto, cômodo ou item do estoque fica. */
 export const apagarProjetos = (ps: Project[]) => { const ids = ps.map(p => p.id), u = emUso(ids); return gravar({ apagar: { projects: ids, photos: [...new Set(ps.flatMap(fotosDoProjeto))].filter(f => !u.has(f)) } }) }
 export const apagarAmbiente = (r: Room) => { const u = emUso(undefined, r.id); return gravar({ apagar: { rooms: [r.id], photos: fotosDoAmbiente(r).filter(f => !u.has(f)) }, gravar: { projects: e.projects.filter(p => p.roomId === r.id).map(p => ({ ...p, roomId: undefined })), maintenance: e.maintenance.filter(m => m.roomId === r.id).map(m => ({ ...m, roomId: undefined })) } }) }

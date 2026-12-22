@@ -4,6 +4,7 @@ import { Botao, Dialogo, Link, Marcavel, Termos, calar, falar, temDitado, temVoz
 import { Ilustra, temIlustra } from '../components/ilustra'
 import { Icone } from '../components/icons'
 import { avisar } from '../app/store'
+import { Voltas } from '../components/voltas'
 import { norm } from '../domain/util'
 import { licao } from '../content/licoes'
 import { figurasDa } from '../content/figuras'
@@ -27,7 +28,7 @@ function useTelaAcesa(on: boolean) {
 export interface PlayerProps {
   etapa: Step; n: number; total: number; checks: number[]; feita: boolean; setChecks: (c: number[]) => void
   concluir: () => void; reabrir?: () => void; ant?: () => void; prox?: () => void; sos: (tipo?: 'duvida') => void; sair: () => void
-  onde?: ReactNode; separar?: ReactNode; travas?: string[]; alerta?: ReactNode; extra?: ReactNode; profissional?: boolean; feitas?: boolean[]
+  onde?: ReactNode; separar?: ReactNode; travas?: string[]; alerta?: ReactNode; extra?: ReactNode; profissional?: boolean; voltas?: boolean; feitas?: boolean[]
 }
 /** StepPlayer: uma etapa por vez, igual para guias e projetos. */
 export function Player(p: PlayerProps) {
@@ -38,7 +39,7 @@ export function Player(p: PlayerProps) {
   const v = useDitado(t => { const x = norm(t); if (/repet|ler|leia/.test(x)) falar(texto()); else if (/paus|parar|para$/.test(x)) { calar(); avisar('Leitura pausada.') } else if (/nao entendi|ajuda/.test(x)) { setAjuda(true); falar(e.ajuda ?? 'Esta etapa não tem outra explicação. Releia as ações ou abra o SOS.') } else if (/proxim|seguinte|avanc/.test(x)) { if (p.profissional) avisar('Etapa de profissional não avança por voz.'); else if (!p.feita) avisar('Toque em “Concluí” antes. Por voz eu só mudo de tela.'); else p.prox?.() } else if (/volt|anterior/.test(x)) p.ant?.(); else avisar(`Ouvi “${t}”. Tente: próxima etapa, repetir, pausar ou não entendi.`) })
   const travada = !!p.travas?.length, figs = useMemo(() => e.figuras ? figurasDa(e.acoes) : [], [e.acoes, e.figuras]), temFig = figs.some(Boolean)
   return <article className={`player${maos ? ' maos' : ''}`}>
-    <div className="player-t"><Botao tipo="texto" icone="fecha" rotulo="Sair das etapas" onClick={p.sair} /><p>Etapa {p.n} de {p.total}</p><Botao tipo="texto" icone="som" pressionado={maos} rotulo="Modo mãos livres" onClick={() => { if (maos) calar(); else falar(texto()); setMaos(!maos) }} /></div>
+    <div className="player-t"><Botao tipo="texto" icone="fecha" rotulo="Sair das etapas" onClick={p.sair} /><p>Etapa {p.n} de {p.total}</p>{p.voltas && <Voltas />}<Botao tipo="texto" icone="som" pressionado={maos} rotulo="Modo mãos livres" onClick={() => { if (maos) calar(); else falar(texto()); setMaos(!maos) }} /></div>
     <div className="trilho" role="img" aria-label={`Etapa ${p.n} de ${p.total}`}>{Array.from({ length: p.total }, (_, i) => <i key={i} className={`${p.feitas?.[i] ? 'f' : ''}${i === p.n - 1 ? ' a' : ''}`} />)}</div>
     <h1 ref={topo} tabIndex={-1}>{e.titulo}</h1><p className="obj">{e.objetivo}</p>
     {p.alerta}

@@ -10,7 +10,7 @@ const cel = (v: string | number | null) => { let s = v == null ? '' : typeof v =
 export function csvCompras(linhas: Linha[], pj: Project): string {
   const L: (string | number | null)[][] = [['Item', 'Fase', 'Usar', 'Unidade', 'Do estoque', 'Embalagem', 'Comprar', 'Sobra prevista', 'Preço unitário', 'Custo', 'Fonte do preço', 'Data do preço', 'Situação']]
   const r = (n: number | null) => n == null ? null : Math.round(n * 1000) / 1000
-  for (const l of linhas) L.push([l.req.nome, l.req.fase, r(l.precisa), l.req.unidade, r(l.doEstoque), r(l.embalagem), l.comprar, r(l.sobra), l.preco?.preco ?? null, l.custo, l.preco?.fonte ?? '', l.preco ? dataBR(l.preco.data) : '', pj.compras[l.req.id] ? 'comprado' : l.custo == null ? 'sem cotação' : 'a comprar'])
+  for (const l of linhas) L.push([l.req.nome, l.req.fase, r(l.precisa), l.req.unidade, r(l.doEstoque), r(l.embalagem), l.comprar, r(l.sobra), l.preco?.preco ?? null, l.custo, l.preco?.fonte ?? '', l.preco ? dataBR(l.preco.data) : '', pj.compras[l.req.id] ? 'comprado' : l.custo == null ? 'sem preço' : 'a comprar'])
   return '\ufeff' + L.map(x => x.map(cel).join(';')).join('\r\n')
 }
 export function textoCompras(linhas: Linha[], pj: Project): string {

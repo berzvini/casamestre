@@ -11,7 +11,7 @@ React + TypeScript estrito + Vite. Sem servidor. Rotas por hash e base relativa.
 | `src/render` | 3D realista (three.js): texturas desenhadas por código, peças, luz de dia e de noite |
 | `src/content` | Acervo: guias, árvores de problema, glossário, lições, fontes |
 | `src/storage` | IndexedDB com migrações. Cada gravação é uma transação única |
-| `src/app` | Estado em memória ligado ao IndexedDB, rotas, instalação |
+| `src/app` | Estado em memória ligado ao IndexedDB, histórico de desfazer, rotas, instalação |
 | `src/components` | Componentes, ilustrações, croqui 2D, perspectiva em SVG, 3D |
 | `src/features` | Telas |
 | `src/ai` | Contrato opcional de IA. Sem provedor e sem uso na interface |

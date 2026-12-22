@@ -5,10 +5,12 @@ Execução de 22/12/2026, Linux, Node 22, Chromium do Playwright.
 | Conjunto | Resultado |
 |---|---|
 | Tipos (`tsc` estrito) | sem erros |
-| Motor, risco, busca e armazenamento (`npm test`) | 568 de 568 |
-| Navegador real sobre o build (`npm run e2e`) | 27 de 27 |
+| Motor, risco, busca e armazenamento (`npm test`) | 576 de 576 |
+| Navegador real sobre o build (`npm run e2e`) | 29 de 29 |
 
 O teste de navegador serve o app em subpasta, como o GitHub Pages, e cobre: as três jornadas completas com recarga; croqui com arrastar e desfazer; mudança de medida com versão e reavaliação; mistura química bloqueada; SOS; foto com referência; backup, arquivo inválido e restauração; abertura e uso sem rede, incluindo 3D; 39 telas em 360, 390, 768, 1024 e 1440 px sem rolagem lateral; botões com pelo menos 44 px em 360 px; texto enorme com tema escuro; console sem erros.
+
+Também cobre o desfazer geral (exemplo, projeto com foto, etapa, orçamento digitado, teclado) e o rascunho do desenho, com recarga. Fora da bateria: três sessões de toques ao acaso com desfazer no meio, 90 telas, sem erro; e verificação de acessibilidade (axe) sem violação, feita antes das mudanças desta rodada.
 
 Também cobre a galeria, a página do modelo (3D, estilo, noite, por dentro), o Montador do zero e o arrastar de peças no 3D com nova versão do projeto. Cada um dos 52 ambientes prontos passa pela conferência de espaço e gera um plano coerente.
 

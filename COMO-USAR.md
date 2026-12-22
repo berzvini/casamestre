@@ -15,7 +15,9 @@
 - **Ver como vai ficar:** Modelos, escolha um ambiente, gire com o dedo, troque o estilo. Toque em **Usar assim** ou em **Personalizar**.
 - **Abertura na parede (churrasqueira embutida, nicho, passa-prato):** em Meu espaço, toque na parede do desenho. Escolha **Churrasqueira embutida** ou **Abertura na parede**. Arraste o quadrado e puxe as bolinhas até a medida certa, ou digite.
 - **Montar do seu jeito:** Modelos, Montar do meu jeito, diga o tamanho e encaixe os módulos. Toque numa peça para escolher; arraste para mover. O app avisa quando algo não cabe.
-- **Excluir um projeto:** em Projetos, toque na lixeira ao lado dele. Para apagar mais de um, toque em **Excluir vários**. Não há como desfazer.
+- **Errou? Desfazer:** use as setas no alto da tela. A da esquerda desfaz a última ação, a da direita refaz. Vale para excluir, concluir etapa, marcar compra, mudar medida, diário, estoque e desenho. Guarda até 40 ações enquanto o app está aberto. Não vale para **Apagar tudo**, para **Substituir tudo** nem para problema de segurança registrado.
+- **Desenho sem terminar:** em **O que dá para fazer aqui**, o app guarda sozinho e continua de onde você parou. **Começar de novo** limpa.
+- **Excluir um projeto:** em Projetos, toque na lixeira ao lado dele. Para apagar mais de um, toque em **Excluir vários**. Errou? Toque em **Desfazer**.
 - **Algo deu errado:** Início, Resolver agora, responda às perguntas.
 - **Conhecer sem compromisso:** Início, Abrir casa de exemplo. Tudo nela é fictício e pode ser apagado em Configurações.
 

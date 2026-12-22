@@ -19,7 +19,7 @@ export function lerNumero(t: string): number | null {
   return Number.isFinite(n) ? n : null
 }
 export const num = (n: number, casas = 2) => n.toLocaleString('pt-BR', { maximumFractionDigits: casas })
-export const reais = (n: number | null | undefined) => n == null ? 'sem cotação' : n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+export const reais = (n: number | null | undefined) => n == null ? 'sem preço' : n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 export const metros = (mm: number) => `${num(mm / 1000, 3)} m`
 export const medida = (mm: number) => mm >= 1000 ? metros(mm) : mm >= 100 ? `${num(mm / 10, 1)} cm` : `${num(mm, 1)} mm`
 /** Como se lê na trena: sempre em cm até 1 metro. */

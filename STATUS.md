@@ -15,7 +15,7 @@ Atualizado em 22/12/2026.
 ## Limites conhecidos
 
 - Assistente é busca por regras, não IA. O contrato em `src/ai` não está ligado a provedor nem à interface.
-- Fontes oficiais ainda não lidas (ver FONTES.md). Acervo sem revisão profissional.
+- Só uma fonte oficial foi lida (ver FONTES.md). Acervo sem revisão profissional.
 - Lembrete com o app fechado depende da agenda do celular.
 - Dados não sincronizam entre aparelhos; use backup.
 - Plano de corte é uma sugestão simples, não o melhor aproveitamento possível.
@@ -23,5 +23,5 @@ Atualizado em 22/12/2026.
 ## Próximos passos
 
 1. Testar num Android real.
-2. Ler as fontes oficiais e registrar a data em `src/content/fontes.ts`.
+2. Ler NR-10, NR-35 e outras fontes oficiais e registrar a data em `src/content/fontes.ts`.
 3. Ampliar guias por categoria, com revisão de profissionais.

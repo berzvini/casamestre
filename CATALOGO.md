@@ -11,7 +11,7 @@ Gerado por `npm run catalogo` a partir do código. Não edite à mão.
 | Lições práticas | 6 |
 | Calculadoras | 8 |
 | Termos do glossário | 30 |
-| Fontes consultadas | 0 de 4 |
+| Fontes consultadas | 1 de 4 |
 
 Nenhum conteúdo teve revisão profissional.
 

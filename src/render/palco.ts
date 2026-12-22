@@ -161,6 +161,12 @@ export class Palco {
     else { const n = new T.Vector3(dx, dentro ? .92 : .15, dz).normalize(), k = fit * (dentro ? 1.1 : .94) + (dentro ? 0 : D * .24); this.ctl.target.set(cx, H * (dentro ? .3 : .52), cz); this.cam.position.copy(this.ctl.target).addScaledVector(n, k) }
     this.cam.updateProjectionMatrix(); this.ctl.update(); this.pedir()
   }
+  /** Foto de capa: olha de frente para o lado principal, um pouco de cima, sem o pilar no meio. */
+  vitrine(l: Lado) {
+    const g = this.g; if (!g) return; const W = g.w * K, D = g.d * K, H = g.h * K, a = this.cam.aspect, dentro = g.base === 'interno', hz = l === 'fundo' || l === 'frente', L = hz ? W : D, P = hz ? D : W, s = l === 'fundo' || l === 'esq' ? 1 : -1; let lado = 1; if (hz ? g.paredes.dir !== 'nao' && g.paredes.esq === 'nao' : g.paredes.frente !== 'nao' && g.paredes.fundo === 'nao') lado = -1
+    const n = hz ? new T.Vector3(.36 * lado, dentro ? .72 : .34, s) : new T.Vector3(s, dentro ? .72 : .34, .36 * lado); n.normalize(); this.cam.fov = 38; const t = Math.tan(19 * Math.PI / 180), k = Math.max((L * 1.02 + P * .3) / (2 * t * a), (H * 1.05 + P * .35) / (2 * t)) + P * .34
+    this.ctl.minDistance = .6; this.ctl.maxDistance = 30; this.ctl.target.set(W / 2, H * (dentro ? .3 : .4), D / 2); this.cam.position.copy(this.ctl.target).addScaledVector(n, k); this.cam.updateProjectionMatrix(); this.ctl.update(); this.pedir()
+  }
   /** Aproxima a câmera das peças, olhando de frente para elas e pelo lado mais aberto. */
   focar(ids: string[]) {
     const g = this.g, ms = g?.mods.filter(m => ids.includes(m.id)) ?? []; if (!g || !ms.length) return this.ver('geral')

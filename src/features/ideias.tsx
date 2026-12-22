@@ -21,6 +21,7 @@ import { SobMedida } from './sob-medida'
 import { COMPLETO, EscolhaJeito, comJeito, type Jeito } from './jeito'
 import { TAMPO_PRONTO, facil, linhas } from '../montagem/simples'
 import { aceitaFeito, feito as tampoF } from '../montagem/tampos'
+import { podeFazer } from '../montagem/fazer'
 import { TamposFeitos } from './tampos'
 import { Compradas, EmCima, Perguntas, Tamanhos } from './bancada'
 
@@ -75,7 +76,7 @@ export function Ideias({ id }: { id: string }) {
   const falta = d?.com?.[0], nela = falta && !ed ? aceitos.filter(m => recebe(m.t)).map(m => ({ m, n: porItem(soltar(m), falta, base) })).find(x => x.n) : undefined
   const abrir = (m: Mod, n = m) => { setA(aceitos.filter(x => x.id !== m.id)); setQuero(''); setEd([n]); setMexe(''); setModo('depois'); setLonge(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }
   const existe = esp.mods.filter(m => tipo(m.t) && !tipo(m.t)!.chato && !['Do local', 'Portas e janelas'].includes(tipo(m.t)!.grupo)), alv = atuais.some(m => ALV.has(m.t))
-  const painel = atuais.length > 0 && <>{atuais.length > 1 && <Escolhas rotulo="Qual peça?" valor={alvo.id} set={setMexe} op={atuais.map((m, i) => ({ v: m.id, nome: `${i + 1}. ${nomeMod(m)}` }))} />}{atuais.length > 1 && <Botao tipo="texto" icone="lixo" onClick={() => { poeM(atuais.filter(m => m.id !== alvo.id)); setMexe('') }}>Tirar esta parte</Botao>}<Tamanhos m={alvo} g={cheio} set={novo} /><SobMedida key={'s' + alvo.id} m={alvo} g={cheio} set={novo} mais={junta} volta={{ pode: !!vt.desfazer, fazer: () => vt.desfazer?.() }} /><Perguntas key={'p' + alvo.id} m={alvo} g={cheio} set={novo} /><EmCima key={'e' + alvo.id} m={alvo} g={cheio} set={novo} /><Perguntas key={'f' + alvo.id} m={alvo} g={cheio} set={novo} fim />
+  const painel = atuais.length > 0 && <>{atuais.length > 1 && <Escolhas rotulo="Qual peça?" valor={alvo.id} set={setMexe} op={atuais.map((m, i) => ({ v: m.id, nome: `${i + 1}. ${nomeMod(m)}` }))} />}{atuais.length > 1 && <Botao tipo="texto" icone="lixo" onClick={() => { poeM(atuais.filter(m => m.id !== alvo.id)); setMexe('') }}>Tirar esta parte</Botao>}{podeFazer(alvo) && <Escolhas rotulo="Fazer ou comprar" valor={alvo.eu ? 'eu' : 'pronto'} set={v => novo({ ...alvo, eu: v === 'eu' || undefined })} op={[{ v: 'eu', nome: 'Eu faço' }, { v: 'pronto', nome: 'Pronto ou marceneiro' }]} />}<Tamanhos m={alvo} g={cheio} set={novo} /><SobMedida key={'s' + alvo.id} m={alvo} g={cheio} set={novo} mais={junta} volta={{ pode: !!vt.desfazer, fazer: () => vt.desfazer?.() }} /><Perguntas key={'p' + alvo.id} m={alvo} g={cheio} set={novo} /><EmCima key={'e' + alvo.id} m={alvo} g={cheio} set={novo} /><Perguntas key={'f' + alvo.id} m={alvo} g={cheio} set={novo} fim />
     <details open={aj} onToggle={e => setAj(e.currentTarget.open)}><summary>Mudar tamanho ou posição</summary><Ajuste key={alvo.id} m={alvo} g={cheio} set={novo} />{mods && !ed && <Botao tipo="texto" onClick={() => setMods(null)}>Voltar à sugestão</Botao>}</details>
     {alv && <details><summary>Medidas do que você comprou</summary><Compradas g={cheio} set={setComp} /></details>}
     {alv && <EscolhaJeito g={cheio} j={jt} set={j => { setJt(j); setModo('depois') }} />}

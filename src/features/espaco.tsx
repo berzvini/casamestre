@@ -1,11 +1,10 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { zMontagem, type Lado, type Mod, type Montagem, type Slot } from '../montagem/tipos'
 import { dims, nomeMod, planta, tipo } from '../montagem/modulos'
-import { ACABAMENTOS, estilo } from '../montagem/acabamentos'
+import { ACABAMENTOS } from '../montagem/acabamentos'
 import { compLado, conferir, daEsquerda, encostar, ladoDe, porEsquerda, redimensionar, vaza } from '../montagem/regras'
 import { NOME_COB } from '../montagem/plano'
 import { onde, trechos } from '../montagem/ideias'
-import { vazia } from '../montagem/modelos'
 import { SINAIS } from '../domain/risk'
 import type { Measurement, Room } from '../domain/types'
 import { agora, trena, uid } from '../domain/util'
@@ -17,13 +16,10 @@ import type { PalcoRef } from '../components/palco-vista'
 import { PalcoVista, Ponte } from './galeria'
 import { aplicarMolde, moldesDe } from '../montagem/moldes'
 import { MiniMolde, ParedeFrente } from './parede'
+import { TIPOS_LUGAR, novoEspaco } from '../montagem/lugares'
 const CH = 'casamestre:espaco'
-export const TIPOS_LUGAR = [{ v: 'quiosque', nome: 'Quiosque', b: 'aberto' }, { v: 'varanda', nome: 'Varanda', b: 'externo' }, { v: 'externa', nome: 'Quintal', b: 'aberto' }, { v: 'cozinha', nome: 'Cozinha', b: 'interno' }, { v: 'lavanderia', nome: 'Lavanderia', b: 'interno' }, { v: 'garagem', nome: 'Garagem', b: 'interno' }, { v: 'banheiro', nome: 'Banheiro', b: 'interno' }, { v: 'sala', nome: 'Sala', b: 'interno' }, { v: 'quarto', nome: 'Quarto', b: 'interno' }] as const
+export { TIPOS_LUGAR, novoEspaco }
 const NL: Record<Lado, string> = { fundo: 'Fundo', esq: 'Esquerda', dir: 'Direita', frente: 'Frente' }, ORD: Lado[] = ['fundo', 'esq', 'dir', 'frente']
-export function novoEspaco(t: string, w = 4000, d = 3000, h = 2600): Montagem {
-  const b = TIPOS_LUGAR.find(x => x.v === t)?.b ?? 'interno', g = vazia(b, w, d, h), dentro = b === 'interno'
-  return { ...g, paredes: dentro ? { fundo: 'cheia', dir: 'cheia', frente: 'cheia', esq: 'cheia' } : { fundo: t === 'externa' ? 'nao' : 'cheia', dir: 'nao', frente: 'nao', esq: 'nao' }, destaque: '', cobertura: dentro || t === 'externa' ? 'nenhuma' : t === 'varanda' ? 'uma' : 'duas', pilares: t === 'quiosque' || t === 'varanda', ac: { ...estilo('claro', dentro), parede: 'tinta-branca', piso: dentro ? 'porcelanato' : 'cimento', pilar: 'rustica', telha: 'telha-ceramica', ...(dentro ? {} : { revest: 'tijolo', tampo: 'granito-preto' }) }, mods: [], real: { tipo: t, muros: {}, conferidas: false, sinais: [], duvidas: [] } }
-}
 const med = (v: number, c: boolean): Measurement => ({ valor: v, origem: 'usuario', verificacao: c ? 'confirmada' : 'aproximada', data: agora(), nota: '' })
 export const capaDe = (u: string) => new Promise<string | undefined>(ok => { const i = new Image(); i.onload = () => { const w = 640, h = 480, k = Math.max(w / i.width, h / i.height), c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d')!.drawImage(i, (w - i.width * k) / 2, (h - i.height * k) / 2, i.width * k, i.height * k); ok(c.toDataURL('image/jpeg', .72)) }; i.onerror = () => ok(undefined); i.src = u })
 
@@ -71,7 +67,7 @@ export function Capturar({ id }: { id?: string }) {
     muda({ ...g, mods: [...g.mods, n] }); setSel(n.id) }
   const guarda = async () => { setOc(true); const foto = api.current?.foto(), capa = foto ? await capaDe(foto) : room?.capa, em = agora(), nm = nome.trim() || TIPOS_LUGAR.find(t => t.v === r.tipo)?.nome || 'Meu espaço', x = { nome: nm, tipo: r.tipo, largura: med(g.w, r.conferidas), profundidade: med(g.d, r.conferidas), altura: med(g.h, r.conferidas), espaco: g, capa, atualizadoEm: em }
     const n: Room = room ? { ...room, ...x, cena: { ...room.cena, w: g.w, d: g.d, h: g.h } } : { id: uid(), andar: '', piso: '', paredes: '', forro: '', restricoes: '', naoPodeMudar: '', desconhecido: '', ...x, cena: { w: g.w, d: g.d, h: g.h, itens: [] }, fatos: [], fotoIds: [], demo: false, criadoEm: em }
-    const ok = await salvar('rooms', n); setOc(false); if (ok) { localStorage.removeItem(CH); avisar('Seu espaço foi salvo.'); ir(`/ambiente/${n.id}`, true) } }
+    const ok = await salvar('rooms', n); setOc(false); if (ok) { localStorage.removeItem(CH); avisar('Seu espaço foi salvo.'); ir(room ? `/ambiente/${n.id}` : `/prontas/${n.id}`, true) } }
   const troca = (t: string) => { const n = novoEspaco(t, g.w, g.d, g.h); muda(g.mods.length ? { ...g, base: n.base, cobertura: n.base === 'interno' ? 'nenhuma' : g.base === 'interno' ? n.cobertura : g.cobertura, pilares: n.base === 'interno' ? false : g.pilares, real: { ...r, tipo: t, ...(n.base === 'interno' ? { entrada: undefined } : {}) } } : n) }
   const parede = (l: Lado, v: Montagem['paredes'][Lado]) => { const n = { ...g, paredes: { ...g.paredes, [l]: v } }; n.mods = g.mods.filter(x => !(tipo(x.t)?.onde === 'vao' && ladoDe(x.rot) === l && (v === 'nao' || (v === 'meia' && !vaza(x.t))))); muda(n) }, muro = (l: Lado, x: { h?: number; mat?: string }) => mr({ muros: { ...r.muros, [l]: { ...r.muros[l], ...x } } })
   const comPar = ORD.filter(l => g.paredes[l] !== 'nao'), lado = comPar.includes(lp) ? lp : comPar[0], duplica = (x: Mod) => { const q = dims(x), n = { ...x, id: uid() }, l = ladoDe(x.rot), t = tipo(x.t)!; if (t.onde === 'livre' || t.onde === 'teto') { n.x = Math.min(g.w - q.w / 2, x.x + 300); n.y = Math.min(g.d - q.d / 2, x.y + 300) } else { const s = trechos(g, l, t.onde === 'vao' ? 100 : q.d, q.h, x.z ?? 0).find(([a, b]) => b - a >= q.w), y = s ? porEsquerda(n, g, l, Math.min(s[1] - q.w, s[0] + (s[0] > 0 ? 100 : 0))) : null; if (!y) return avisar('Não sobra lugar nesta parede para mais um.', { erro: true }); n.x = y.x; n.y = y.y } muda({ ...g, mods: [...g.mods, n] }); setSel(n.id) }

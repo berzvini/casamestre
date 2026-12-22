@@ -74,7 +74,7 @@ export const DESEJOS: Desejo[] = [
   D('lavatorio', 'Lavatório', 'lavatorio', 'Banheiro', 'parede', ['lavatorio'], { busca: 'lavabo pia' }), D('box', 'Box com chuveiro', 'box', 'Banheiro', 'parede', ['box']), D('sanitario', 'Vaso sanitário', 'vaso', 'Banheiro', 'parede', ['vaso']),
   D('ripado', 'Painel ripado', 'painel-ripado', 'Acabar e enfeitar', 'parede', ['painel-ripado'], { larguras: [1000, 1500, 2000, 2500], busca: 'madeira parede' }),
   D('guarda-corpo', 'Guarda-corpo', 'guarda-corpo', 'Acabar e enfeitar', 'parede', ['guarda-corpo'], { larguras: [1000, 1500, 2000, 2500], aberto: true, busca: 'grade proteção' }),
-  D('luz', 'Luzes', 'varal-luz', 'Acabar e enfeitar', 'livre', ['varal-luz', 'pendente', 'spots'])
+  D('luz', 'Luzes', 'varal-luz', 'Acabar e enfeitar', 'livre', ['varal-luz', 'varal-solar', 'pendente', 'spots'])
 ]
 export interface Ideia { id: string; titulo: string; lado: Lado | null; mods: Mod[]; nota: number; porque: string[]; atencao: string[]; medidas: string }
 export const NOME_LADO: Record<Lado, string> = { fundo: 'no fundo', dir: 'na direita', frente: 'na frente', esq: 'na esquerda' }

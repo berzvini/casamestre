@@ -5,8 +5,8 @@ Execução de 22/12/2026, Linux, Node 22, Chromium do Playwright.
 | Conjunto | Resultado |
 |---|---|
 | Tipos (`tsc` estrito) | sem erros |
-| Motor, risco, busca e armazenamento (`npm test`) | 841 de 841 |
-| Navegador real sobre o build (`npm run e2e`) | 34 de 34 |
+| Motor, risco, busca e armazenamento (`npm test`) | 871 de 871 |
+| Navegador real sobre o build (`npm run e2e`) | 36 de 36 |
 
 O teste de navegador serve o app em subpasta, como o GitHub Pages, e cobre: as três jornadas completas com recarga; croqui com arrastar e desfazer; mudança de medida com versão e reavaliação; mistura química bloqueada; SOS; foto com referência; backup, arquivo inválido e restauração; abertura e uso sem rede, incluindo 3D; 39 telas em 360, 390, 768, 1024 e 1440 px sem rolagem lateral; botões com pelo menos 44 px em 360 px; texto enorme com tema escuro; console sem erros.
 
@@ -59,3 +59,5 @@ A pia de inox e o tampo de madeira têm jornadas próprias: buscar a pia, confer
 - Celular Android físico: instalação, câmera, vibração, tela acesa, voz e desempenho.
 - Leitor de tela real e auditoria formal de contraste.
 - Safari e Firefox.
+
+Ideias prontas e móveis feitos em casa têm duas jornadas: salvar o espaço e ver as ideias com foto própria, filtrar, voltar; e trocar o visual, tirar peça, comprar pronto, criar o plano e abrir a lista de corte. No motor: 26 receitas em 9 tipos de lugar e 5 tamanhos, sem erro nem aviso novo de medida, com figura, ferramenta e imagem em toda etapa própria; água sempre com encanador; lista de corte dos 13 móveis em todas as larguras. Na bateria completa, 35 de 36 passaram; a falha era do próprio teste, que esperava a tela errada ao editar um espaço. Corrigido, passou sozinho. Depois disso só mudou o contraste do nome da peça tirada, conferido de novo na jornada dela. Acessibilidade (axe) sem violação nas quatro telas novas, claro e escuro. Os 5 filmes novos foram olhados em 6 momentos.

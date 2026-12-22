@@ -122,6 +122,7 @@ export const TIPOS: Tipo[] = [
   t('plafon', 'Plafon', 'Luz e ar', [450, 450, 100], 'teto', ['metal'], ['eletricista']),
   t('arandela', 'Arandela', 'Luz e ar', [140, 160, 300], 'alto', ['metal'], ['eletricista'], { z: 1700 }),
   t('luminaria', 'Luminária de piso', 'Luz e ar', [400, 400, 1600], 'livre', ['metal'], ['comprar']),
+  t('varal-solar', 'Varal de luz solar', 'Luz e ar', [4000, 200, 400], 'teto', ['metal'], ['comprar'], { lw: [1500, 10000], tags: 'sem fio sem eletricista' }),
   t('varal-luz', 'Varal de lâmpadas', 'Luz e ar', [4000, 200, 400], 'teto', ['metal'], ['eletricista'], { lw: [1500, 10000] }),
   t('ventilador', 'Ventilador de teto', 'Luz e ar', [1300, 1300, 400], 'teto', ['movel', 'metal'], ['eletricista']),
   t('tampo-mureta', 'Tampo sobre a mureta', 'Cozinha', [1800, 350, 40], 'parede', ['tampo'], ['marmoraria'], { z: 1000, lw: [600, 4000], ld: [250, 500] }),
@@ -265,7 +266,7 @@ export const temAgua = (m: Mod) => !!tipo(m.t)?.agua || temPia(m)
 export const temFogo = (m: Mod) => !!tipo(m.t)?.fogo || temItem(m, 'cooktop')
 /** Aparelho a gás de cozinha: fogão ou cooktop. */
 export const temGas = (m: Mod) => /^fogao$|^fogao-industrial$|^churrasqueira-gas$|^aquecedor-agua$/.test(m.t) || temItem(m, 'cooktop')
-export const servDe = (m: Mod): Servico[] => [...new Set([...(tipo(m.t)?.serv ?? []), ...itens(m).flatMap(i => tipoItem(i.t)!.serv.filter(s => s !== 'comprar')), ...(m.sob?.vaos ?? []).flatMap(v => tipoVao(v).serv ?? [])])]
+export const servDe = (m: Mod): Servico[] => m.eu ? [] : [...new Set([...(tipo(m.t)?.serv ?? []), ...itens(m).flatMap(i => tipoItem(i.t)!.serv.filter(s => s !== 'comprar')), ...(m.sob?.vaos ?? []).flatMap(v => tipoVao(v).serv ?? [])])]
 /** Só a pia ou só o cooktop, no lugar em que está no espaço, para medir distâncias. */
 export function soItem(m: Mod, i: Item): Mod { const a = -m.rot * Math.PI / 180, x = i.x - dims(m).w / 2, z = (i.t === 'cuba' ? 25 : 0) + centroZ(m), c = Math.round(Math.cos(a)), s = Math.round(Math.sin(a)); return { ...m, x: m.x + x * c + z * s, y: m.y - x * s + z * c, w: i.w, d: i.d, em: [], sob: undefined } }
 export const parte = (m: Mod, t: string): Mod => { const i = itens(m).find(x => x.t === t); return i ? soItem(m, i) : m }

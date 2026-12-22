@@ -13,6 +13,7 @@ import { Montar } from './features/montador'
 import { Capturar, MeusEspacos } from './features/espaco'
 import Escanear from './features/escanear'
 import { Ideias } from './features/ideias'
+import { Prontas } from './features/prontas'
 import { Criar, Novo } from './features/novo'
 import { ProjetoPg, Projetos } from './features/projetos'
 import { Ambiente, AmbienteForm, Casa, Estoque, FotoPg, Manutencao } from './features/casa'
@@ -28,6 +29,7 @@ function Tela() {
     case 'montar': return <Montar key={k} de={p[1]} id={p[2]} />
     case 'espaco': return p[1] ? <Capturar key={k} id={p[1] === 'novo' ? undefined : p[1]} /> : <MeusEspacos />
     case 'escanear': return <Escanear />
+    case 'prontas': return <Prontas key={p[1]} id={p[1]} />
     case 'ideias': return <Ideias key={p[1]} id={p[1]} />
     case 'explorar': return <Explorar />
     case 'aulas': return <AulasPg />
@@ -62,7 +64,7 @@ class Erro extends Component<{ rota: string; children: ReactNode }, { e: Error |
   render() { return this.state.e ? <><Topo titulo="Esta tela falhou" volta="/" /><Aviso tom="pare" titulo="Seus dados continuam guardados"><p>{this.state.e.message}</p></Aviso><Botao tipo="pri" onClick={() => window.location.reload()}>Recarregar</Botao></> : this.props.children }
 }
 const NAV = [['/', 'casa', 'Início'], ['/modelos', 'cubo', 'Modelos'], ['/espaco', 'planta', 'Meu espaço'], ['/projetos', 'camadas', 'Projetos'], ['/explorar', 'livro', 'Guias']]
-const GRUPO: Record<string, string> = { modelos: '/modelos', pronto: '/modelos', montar: '/modelos', espaco: '/espaco', escanear: '/espaco', ideias: '/espaco', ambiente: '/espaco', guia: '/explorar', modelo: '/explorar', explorar: '/explorar', aulas: '/explorar', aula: '/explorar', kit: '/explorar', criar: '/criar', novo: '/criar', casa: '/casa', estoque: '/casa', manutencao: '/casa', solucoes: '/casa', foto: '/casa', projeto: '/projetos', projetos: '/projetos', assistente: '/assistente', resolver: '/resolver', ferramentas: '/ferramentas', calculadora: '/ferramentas', glossario: '/ferramentas', treino: '/ferramentas', config: '/config' }
+const GRUPO: Record<string, string> = { modelos: '/modelos', pronto: '/modelos', montar: '/modelos', espaco: '/espaco', escanear: '/espaco', ideias: '/espaco', prontas: '/espaco', ambiente: '/espaco', guia: '/explorar', modelo: '/explorar', explorar: '/explorar', aulas: '/explorar', aula: '/explorar', kit: '/explorar', criar: '/criar', novo: '/criar', casa: '/casa', estoque: '/casa', manutencao: '/casa', solucoes: '/casa', foto: '/casa', projeto: '/projetos', projetos: '/projetos', assistente: '/assistente', resolver: '/resolver', ferramentas: '/ferramentas', calculadora: '/ferramentas', glossario: '/ferramentas', treino: '/ferramentas', config: '/config' }
 export function App() {
   const { rota, partes } = useRota(), { pronto, erro, settings: s, avisos } = useEstado(e => e), pwa = useInstalar(), [semRede, setRede] = useState(!navigator.onLine), [dispensou, setD] = useState(() => localStorage.getItem('casamestre:instalar') === 'nao')
   const { needRefresh: [novo, setNovo], updateServiceWorker } = useRegisterSW()

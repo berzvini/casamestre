@@ -5,7 +5,7 @@ Gerado por `npm run catalogo` a partir do código. Não edite à mão.
 | Conteúdo | Quantidade |
 |---|---|
 | Ambientes prontos em 3D | 61 |
-| Módulos para montar | 192 |
+| Módulos para montar | 193 |
 | Modelos paramétricos | 18 (10 executáveis, 8 só planejamento) |
 | Guias passo a passo | 61 |
 | Referências | 15 |
@@ -222,7 +222,7 @@ Nenhum conteúdo teve revisão profissional.
 - **Cozinha azul clássica**: Armários azuis, mármore e detalhes em latão.
 - **Cozinha integrada**: Cozinha e jantar juntos, com porta de vidro para o quintal.
 - **Kitnet**: Cozinha mínima completa em 2 metros.
-- **Cozinha de quem cozinha muito**: Pia e mesa de inox, fogão industrial e freezer.
+- **Cozinha de quem cozinha muito**: Pia e mesa de inox, fogão industrial e geladeira grande.
 - **Cozinha com tampo de madeira**: Tábuas com filete escuro, armário verde e canto do café.
 
 ### Banheiros
@@ -297,5 +297,5 @@ Nenhum conteúdo teve revisão profissional.
 - **Garagem**: carro, moto, bicicleta, suporte de bicicletas.
 - **Portas e janelas**: porta, porta de vidro de correr, janela, passagem aberta, abertura na parede, churrasqueira embutida, nicho na parede, passa-prato com tampo, parede de cobogó, janela basculante.
 - **Muros e fechamentos**: mureta de tijolo, floreira de tijolo, guarda-corpo de metal, pergolado de madeira, portão de correr, cerca de madeira, cerca viva.
-- **Luz e ar**: pendentes, trilho de spots, plafon, arandela, luminária de piso, varal de lâmpadas, ventilador de teto, ar-condicionado, exaustor de parede, ventilador de parede, aquecedor elétrico, refletor, poste de luz.
+- **Luz e ar**: pendentes, trilho de spots, plafon, arandela, luminária de piso, varal de luz solar, varal de lâmpadas, ventilador de teto, ar-condicionado, exaustor de parede, ventilador de parede, aquecedor elétrico, refletor, poste de luz.
 - **Do local**: pilar, parede no meio, outra coisa fixa, parte mais alta do piso, ponto de água, saída de esgoto, tomada, ponto de gás, quadro de luz, ralo.

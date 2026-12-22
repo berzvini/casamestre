@@ -6,7 +6,7 @@ Execução de 22/12/2026, Linux, Node 22, Chromium do Playwright.
 |---|---|
 | Tipos (`tsc` estrito) | sem erros |
 | Motor, risco, busca e armazenamento (`npm test`) | 530 de 530 |
-| Navegador real sobre o build (`npm run e2e`) | 25 de 25 |
+| Navegador real sobre o build (`npm run e2e`) | 26 de 26 |
 
 O teste de navegador serve o app em subpasta, como o GitHub Pages, e cobre: as três jornadas completas com recarga; croqui com arrastar e desfazer; mudança de medida com versão e reavaliação; mistura química bloqueada; SOS; foto com referência; backup, arquivo inválido e restauração; abertura e uso sem rede, incluindo 3D; 39 telas em 360, 390, 768, 1024 e 1440 px sem rolagem lateral; botões com pelo menos 44 px em 360 px; texto enorme com tema escuro; console sem erros.
 

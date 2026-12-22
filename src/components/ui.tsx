@@ -30,9 +30,9 @@ export function Dialogo({ aberto, fechar, titulo, children }: { aberto: boolean;
   useEffect(() => { const d = r.current!; if (aberto && !d.open) d.showModal(); if (!aberto && d.open) d.close() }, [aberto])
   return <dialog ref={r} aria-labelledby={id} onClose={fechar} onClick={e => { if (e.target === r.current) fechar() }}>{aberto && <div className="dlg"><header><h2 id={id}>{titulo}</h2><Botao tipo="texto" icone="fecha" rotulo="Fechar" onClick={fechar} /></header>{children}</div>}</dialog>
 }
-export function Confirmar({ rotulo, titulo, texto, acao, icone = 'lixo', tipo = 'texto', sim = 'Apagar' }: { rotulo: string; titulo: string; texto: string; acao: () => void; icone?: string; tipo?: 'texto' | 'sec' | 'perigo'; sim?: string }) {
+export function Confirmar({ rotulo, titulo, texto, acao, icone = 'lixo', tipo = 'texto', sim = 'Apagar', so }: { rotulo: string; so?: boolean; titulo: string; texto: string; acao: () => void; icone?: string; tipo?: 'texto' | 'sec' | 'perigo'; sim?: string }) {
   const [a, set] = useState(false)
-  return <><Botao tipo={tipo} icone={icone} onClick={() => set(true)}>{rotulo}</Botao><Dialogo aberto={a} fechar={() => set(false)} titulo={titulo}><p>{texto}</p><div className="linha fim"><Botao onClick={() => set(false)}>Cancelar</Botao><Botao tipo="perigo" onClick={() => { set(false); acao() }}>{sim}</Botao></div></Dialogo></>
+  return <><Botao tipo={tipo} icone={icone} rotulo={so ? rotulo : undefined} onClick={() => set(true)}>{so ? undefined : rotulo}</Botao><Dialogo aberto={a} fechar={() => set(false)} titulo={titulo}><p>{texto}</p><div className="linha fim"><Botao onClick={() => set(false)}>Cancelar</Botao><Botao tipo="perigo" onClick={() => { set(false); acao() }}>{sim}</Botao></div></Dialogo></>
 }
 export function Campo({ nome, ajuda, erro, children }: { nome: string; ajuda?: ReactNode; erro?: string | null; children: (p: { id: string; 'aria-describedby'?: string; 'aria-invalid'?: boolean }) => ReactNode }) {
   const id = useId(); return <div className="campo"><label htmlFor={id}>{nome}</label>{children({ id, 'aria-describedby': ajuda || erro ? id + 'd' : undefined, 'aria-invalid': erro ? true : undefined })}<div id={id + 'd'}>{erro ? <p className="erro">{erro}</p> : ajuda && <p className="ajuda">{ajuda}</p>}</div></div>

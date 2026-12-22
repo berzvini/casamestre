@@ -14,6 +14,7 @@
 - **Ver como vai ficar:** Modelos, escolha um ambiente, gire com o dedo, troque o estilo. Toque em **Usar assim** ou em **Personalizar**.
 - **Abertura na parede (churrasqueira embutida, nicho, passa-prato):** em Meu espaço, toque na parede do desenho. Escolha **Churrasqueira embutida** ou **Abertura na parede**. Arraste o quadrado e puxe as bolinhas até a medida certa, ou digite.
 - **Montar do seu jeito:** Modelos, Montar do meu jeito, diga o tamanho e encaixe os módulos. Toque numa peça para escolher; arraste para mover. O app avisa quando algo não cabe.
+- **Excluir um projeto:** em Projetos, toque na lixeira ao lado dele. Para apagar mais de um, toque em **Excluir vários**. Não há como desfazer.
 - **Algo deu errado:** Início, Resolver agora, responda às perguntas.
 - **Conhecer sem compromisso:** Início, Abrir casa de exemplo. Tudo nela é fictício e pode ser apagado em Configurações.
 

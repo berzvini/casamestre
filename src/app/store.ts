@@ -47,8 +47,9 @@ export const mudarAmbiente = (id: string, f: (r: Room) => Room) => { const r = e
 const fotosDoDesenho = (g?: { ac: Record<string, string>; real?: { muros: Partial<Record<string, { mat?: string }>> }; mods: { ac?: Record<string, string> }[] }) => g ? [...Object.values(g.ac), ...Object.values(g.real?.muros ?? {}).map(m => m?.mat ?? ''), ...g.mods.flatMap(m => Object.values(m.ac ?? {}))].filter(x => x.startsWith('foto:')).map(x => x.slice(5)) : []
 export const fotosDoProjeto = (p: Project) => [...new Set([...fotosDoDesenho(p.montagem), ...p.versoes.flatMap(v => fotosDoDesenho(v.montagem)), ...(p.capa ? [p.capa] : []), ...p.diario.flatMap(d => d.fotoIds), ...Object.values(p.etapas).flatMap(s => s.fotoIds), ...p.problemas.flatMap(i => i.fotoId ?? []), ...p.gastos.flatMap(g => g.fotoId ?? [])])]
 export const fotosDoAmbiente = (r: Room) => [...new Set([...r.fotoIds, ...fotosDoDesenho(r.espaco), ...r.fatos.flatMap(f => f.fotoId ?? [])])]
-const emUso = (menosP?: string, menosR?: string) => new Set([...e.projects.filter(p => p.id !== menosP).flatMap(fotosDoProjeto), ...e.rooms.filter(r => r.id !== menosR).flatMap(fotosDoAmbiente), ...e.inventory.flatMap(i => i.fotoId ?? [])])
-export const apagarProjeto = (p: Project) => { const u = emUso(p.id); return gravar({ apagar: { projects: [p.id], photos: fotosDoProjeto(p).filter(f => !u.has(f)) } }) }
+const emUso = (menosP: string[] = [], menosR?: string) => new Set([...e.projects.filter(p => !menosP.includes(p.id)).flatMap(fotosDoProjeto), ...e.rooms.filter(r => r.id !== menosR).flatMap(fotosDoAmbiente), ...e.inventory.flatMap(i => i.fotoId ?? [])])
+/** Foto usada em outro projeto, cômodo ou item do estoque fica. */
+export const apagarProjetos = (ps: Project[]) => { const ids = ps.map(p => p.id), u = emUso(ids); return gravar({ apagar: { projects: ids, photos: [...new Set(ps.flatMap(fotosDoProjeto))].filter(f => !u.has(f)) } }) }
 export const apagarAmbiente = (r: Room) => { const u = emUso(undefined, r.id); return gravar({ apagar: { rooms: [r.id], photos: fotosDoAmbiente(r).filter(f => !u.has(f)) }, gravar: { projects: e.projects.filter(p => p.roomId === r.id).map(p => ({ ...p, roomId: undefined })), maintenance: e.maintenance.filter(m => m.roomId === r.id).map(m => ({ ...m, roomId: undefined })) } }) }
 
 /** Redesenha a imagem: reduz o tamanho e descarta metadados como localização. */

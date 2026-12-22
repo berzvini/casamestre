@@ -9,7 +9,7 @@ import { vazia } from '../montagem/modelos'
 import { SINAIS } from '../domain/risk'
 import type { Measurement, Room } from '../domain/types'
 import { agora, trena, uid } from '../domain/util'
-import { Aviso, Botao, Dialogo, Escolhas, Marcavel, Medida, PegarFoto, Texto, Topo } from '../components/ui'
+import { Aviso, Botao, Confirmar, Dialogo, Escolhas, Marcavel, Medida, PegarFoto, Texto, Topo } from '../components/ui'
 import { Icone } from '../components/icons'
 import { avisar, salvar, useEstado } from '../app/store'
 import { ir, voltar } from '../app/router'
@@ -105,9 +105,9 @@ export function Capturar({ id }: { id?: string }) {
 }
 /** Entrada principal: os lugares da pessoa. */
 export function MeusEspacos() {
-  const rs = useEstado(e => e.rooms), ps = useEstado(e => e.projects), com = rs.filter(r => r.espaco), sem = rs.filter(r => !r.espaco), [rasc] = useState(() => { try { return JSON.parse(localStorage.getItem(CH) ?? 'null')?.chave === 'novo' } catch { return false } })
+  const rs = useEstado(e => e.rooms), ps = useEstado(e => e.projects), com = rs.filter(r => r.espaco), sem = rs.filter(r => !r.espaco), [rasc, setRasc] = useState(() => { try { return JSON.parse(localStorage.getItem(CH) ?? 'null')?.chave === 'novo' } catch { return false } })
   return <><Topo titulo="Meu espaço" sub="Desenhe o lugar que você tem. O app mostra o que cabe e como fazer." />
-    {rasc && <Botao tipo="terra" icone="seta" largo onClick={() => ir('/espaco/novo')}>Continuar o espaço que comecei</Botao>}
+    {rasc && <><Botao tipo="terra" icone="seta" largo onClick={() => ir('/espaco/novo')}>Continuar o espaço que comecei</Botao><Confirmar rotulo="Descartar o que comecei" titulo="Descartar este desenho?" texto="O espaço que você começou e ainda não salvou será apagado." sim="Descartar" acao={() => { localStorage.removeItem(CH); setRasc(false) }} /></>}
     {com.length > 0 && <div className="gms">{com.map((r, i) => <a key={r.id} className={`gm${i ? '' : ' g'}`} href={`#/ambiente/${r.id}`}>{r.capa ? <img src={r.capa} alt="" width={640} height={480} /> : <span className="cr-v"><Icone n="planta" t={40} /></span>}<span><strong>{r.nome}</strong><small>{trena(r.espaco!.w)} × {trena(r.espaco!.d)}{ps.some(p => p.roomId === r.id) && ` · ${ps.filter(p => p.roomId === r.id).length} projeto(s)`}</small></span></a>)}</div>}
     {!com.length && <ol className="como-e"><li><Icone n="planta" t={26} /><span><strong>Meça o lugar</strong>Largura, altura, paredes, portas, degraus.</span></li><li><Icone n="torneira" t={26} /><span><strong>Mostre o que já existe</strong>Churrasqueira, pilar, água, luz, gás.</span></li><li><Icone n="certo" t={26} /><span><strong>Escolha o que quer fazer</strong>Pia, balcão, fogão. O app acha o melhor lugar.</span></li><li><Icone n="lista" t={26} /><span><strong>Siga o passo a passo</strong>Com as suas medidas e os erros a evitar.</span></li></ol>}
     <Botao tipo={com.length ? 'sec' : 'terra'} icone="mais" largo onClick={() => ir('/espaco/novo')}>{com.length ? 'Desenhar outro espaço' : 'Desenhar meu espaço'}</Botao>

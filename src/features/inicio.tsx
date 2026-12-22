@@ -19,13 +19,13 @@ import { ir } from '../app/router'
 import { Resultado } from './explorar'
 import { CATS, PRONTOS, pronto } from '../montagem/modelos'
 import { Cartao, capa } from './galeria'
-import { CartaoProjeto, estadoNaCena } from './projetos'
+import { CartaoProjeto, ExcluirProjetos, estadoNaCena } from './projetos'
 import { Lembretes } from './casa'
 import { carregarDemo } from './demo'
 
 function Agora({ p }: { p: Project }) {
   const x = useMemo(() => { try { const pl = plano(p); return { pl, prox: proxima(pl, p), g: progresso(pl, p), cena: cenaDoProjeto(pl, p) } } catch { return null } }, [p]); if (!x?.prox) return <CartaoProjeto p={p} />
-  return <section className="agora hero"><div><p>{p.nome}{p.demo && ' · demonstração fictícia'}</p><h2>{x.prox.titulo}</h2><span>{x.prox.objetivo}</span><Botao tipo="terra" icone="seta" onClick={() => ir(`/projeto/${p.id}/executar/${x.prox!.id}`)}>{x.g.feitas ? 'Continuar' : 'Começar'}</Botao><small>{x.g.feitas} de {x.g.total} etapas</small></div>{p.montagem ? pronto(p.origem.id) && <img className="hero-i" src={capa(p.origem.id)} alt="" /> : x.pl.propostos.length > 0 && <Perspectiva cena={x.cena} de={estadoNaCena(x.pl, p, x.prox)} rotulo="Onde você está no projeto" />}</section>
+  return <section className="agora hero"><div><p>{p.nome}{p.demo && ' · demonstração fictícia'}</p><h2>{x.prox.titulo}</h2><span>{x.prox.objetivo}</span><Botao tipo="terra" icone="seta" onClick={() => ir(`/projeto/${p.id}/executar/${x.prox!.id}`)}>{x.g.feitas ? 'Continuar' : 'Começar'}</Botao><small>{x.g.feitas} de {x.g.total} etapas</small><ExcluirProjetos ps={[p]} /></div>{p.montagem ? pronto(p.origem.id) && <img className="hero-i" src={capa(p.origem.id)} alt="" /> : x.pl.propostos.length > 0 && <Perspectiva cena={x.cena} de={estadoNaCena(x.pl, p, x.prox)} rotulo="Onde você está no projeto" />}</section>
 }
 const TOPO = ['quiosque-tijolo', 'cozinha-ilha', 'quiosque-moderno', 'sala-tv', 'quarto-casal']
 function Vitrine() {

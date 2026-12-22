@@ -1,0 +1,106 @@
+import type { Mod, Montagem, Slot } from './tipos'
+export type Servico = 'pedreiro' | 'marmoraria' | 'marceneiro' | 'encanador' | 'gasista' | 'eletricista' | 'vidraceiro' | 'serralheiro' | 'comprar' | 'plantar'
+export interface Tipo {
+  id: string; nome: string; grupo: string; w: number; d: number; h: number
+  /** limites de largura, profundidade e altura; ausente = medida fixa */
+  lw?: [number, number]; ld?: [number, number]; lh?: [number, number]
+  /** parede = encosta; alto = preso na parede; vao = abre a parede; teto; livre */
+  onde: 'parede' | 'alto' | 'vao' | 'teto' | 'livre'
+  z?: number; slots: Slot[]; serv: Servico[]
+  /** espaço livre recomendado à frente, em mm */
+  frente?: number; chato?: boolean; fogo?: boolean; agua?: boolean; tags?: string
+}
+const t = (id: string, nome: string, grupo: string, [w, d, h]: [number, number, number], onde: Tipo['onde'], slots: Slot[], serv: Servico[], x: Partial<Tipo> = {}): Tipo => ({ id, nome, grupo, w, d, h, onde, slots, serv, ...x })
+const BAN = { ld: [450, 800] as [number, number], lh: [800, 1000] as [number, number], frente: 900 }
+export const GRUPOS = ['Churrasco e forno', 'Cozinha', 'Mesas e bancos', 'Sala', 'Quarto', 'Banheiro', 'Lavanderia', 'Jardim', 'Oficina', 'Portas e janelas', 'Luz e ar']
+export const TIPOS: Tipo[] = [
+  t('churrasqueira', 'Churrasqueira de tijolo', 'Churrasco e forno', [1000, 700, 2400], 'parede', ['revest', 'tampo'], ['pedreiro'], { lw: [800, 1600], lh: [2000, 3500], frente: 1000, fogo: true }),
+  t('churrasqueira-moderna', 'Churrasqueira reta com vidro', 'Churrasco e forno', [1100, 700, 2500], 'parede', ['revest', 'tampo', 'metal'], ['pedreiro', 'vidraceiro'], { lw: [900, 1600], lh: [2000, 3500], frente: 1000, fogo: true }),
+  t('forno-pizza', 'Forno de pizza', 'Churrasco e forno', [1200, 1200, 1900], 'livre', ['revest', 'tampo'], ['pedreiro'], { lw: [1000, 1500], ld: [1000, 1500], frente: 1000, fogo: true }),
+  t('fogao-lenha', 'Fogão a lenha', 'Churrasco e forno', [1400, 700, 850], 'parede', ['revest', 'tampo'], ['pedreiro'], { lw: [1100, 2000], frente: 1000, fogo: true }),
+  t('fogueira', 'Fogueira de piso', 'Churrasco e forno', [1000, 1000, 350], 'livre', ['revest'], ['pedreiro'], { lw: [800, 1500], ld: [800, 1500], fogo: true, frente: 0 }),
+  t('bancada', 'Bancada com portas', 'Cozinha', [1200, 600, 900], 'parede', ['tampo', 'movel', 'revest', 'metal'], ['marmoraria', 'marceneiro'], { lw: [300, 4000], ...BAN }),
+  t('bancada-gavetas', 'Gaveteiro com tampo', 'Cozinha', [600, 600, 900], 'parede', ['tampo', 'movel', 'revest', 'metal'], ['marmoraria', 'marceneiro'], { lw: [400, 1200], ...BAN }),
+  t('bancada-pia', 'Bancada com pia', 'Cozinha', [1200, 600, 900], 'parede', ['tampo', 'movel', 'revest', 'metal'], ['marmoraria', 'marceneiro', 'encanador'], { lw: [800, 4000], ...BAN, agua: true }),
+  t('bancada-cooktop', 'Bancada com cooktop', 'Cozinha', [900, 600, 900], 'parede', ['tampo', 'movel', 'revest', 'metal'], ['marmoraria', 'marceneiro', 'gasista'], { lw: [700, 3000], ...BAN, fogo: true }),
+  t('bancada-tijolo', 'Bancada de tijolo', 'Cozinha', [1500, 600, 900], 'parede', ['tampo', 'revest'], ['pedreiro', 'marmoraria'], { lw: [800, 4000], ...BAN }),
+  t('bancada-tijolo-pia', 'Bancada de tijolo com pia', 'Cozinha', [1500, 600, 900], 'parede', ['tampo', 'revest', 'metal'], ['pedreiro', 'marmoraria', 'encanador'], { lw: [900, 4000], ...BAN, agua: true }),
+  t('ilha', 'Ilha', 'Cozinha', [1800, 900, 900], 'livre', ['tampo', 'movel', 'metal'], ['marmoraria', 'marceneiro'], { lw: [1000, 3500], ld: [600, 1300], frente: 900 }),
+  t('ilha-cooktop', 'Ilha com cooktop', 'Cozinha', [2000, 1000, 900], 'livre', ['tampo', 'movel', 'metal'], ['marmoraria', 'marceneiro', 'gasista'], { lw: [1400, 3500], ld: [800, 1300], frente: 900, fogo: true }),
+  t('balcao', 'Balcão de bar', 'Cozinha', [2000, 450, 1100], 'livre', ['tampo', 'revest'], ['pedreiro', 'marmoraria'], { lw: [1000, 4000], ld: [350, 700], lh: [900, 1150], frente: 0 }),
+  t('geladeira', 'Geladeira', 'Cozinha', [700, 700, 1800], 'parede', ['metal'], ['comprar'], { lw: [550, 800], frente: 900 }),
+  t('geladeira-dupla', 'Geladeira lado a lado', 'Cozinha', [920, 750, 1800], 'parede', ['metal'], ['comprar'], { frente: 1000 }),
+  t('frigobar', 'Frigobar', 'Cozinha', [500, 520, 850], 'parede', ['metal'], ['comprar'], { frente: 700 }),
+  t('adega', 'Adega', 'Cozinha', [450, 560, 850], 'parede', ['metal'], ['comprar'], { frente: 700 }),
+  t('fogao', 'Fogão de piso', 'Cozinha', [600, 620, 900], 'parede', ['metal'], ['gasista'], { lw: [500, 900], frente: 900, fogo: true }),
+  t('torre-forno', 'Torre com forno e micro-ondas', 'Cozinha', [650, 600, 2200], 'parede', ['movel', 'metal'], ['marceneiro', 'eletricista'], { lh: [1900, 2700], frente: 900 }),
+  t('despensa', 'Armário despensa', 'Cozinha', [800, 550, 2200], 'parede', ['movel', 'metal'], ['marceneiro'], { lw: [400, 2000], ld: [350, 650], lh: [1800, 2700], frente: 700 }),
+  t('armario-alto', 'Armário aéreo', 'Cozinha', [1200, 350, 700], 'alto', ['movel', 'metal'], ['marceneiro'], { z: 1500, lw: [300, 4000], lh: [350, 1000] }),
+  t('prateleiras', 'Prateleiras com objetos', 'Cozinha', [1200, 250, 600], 'alto', ['movel', 'metal'], ['marceneiro'], { z: 1450, lw: [400, 3000] }),
+  t('coifa', 'Coifa', 'Cozinha', [700, 500, 900], 'alto', ['metal'], ['comprar', 'eletricista'], { z: 1600, lw: [600, 1200] }),
+  t('mesa', 'Mesa com cadeiras', 'Mesas e bancos', [1800, 1700, 750], 'livre', ['movel', 'tecido'], ['comprar'], { lw: [1200, 3200] }),
+  t('mesa-redonda', 'Mesa redonda', 'Mesas e bancos', [1800, 1800, 750], 'livre', ['movel', 'tecido'], ['comprar'], { lw: [1500, 2300], ld: [1500, 2300] }),
+  t('mesa-bancos', 'Mesa rústica com bancos', 'Mesas e bancos', [2000, 1500, 750], 'livre', ['movel'], ['comprar'], { lw: [1400, 3500] }),
+  t('mesa-bistro', 'Mesa pequena para dois', 'Mesas e bancos', [1400, 600, 750], 'livre', ['movel', 'metal', 'tecido'], ['comprar']),
+  t('banquetas', 'Banquetas', 'Mesas e bancos', [1600, 420, 750], 'livre', ['movel', 'metal', 'tecido'], ['comprar'], { lw: [500, 4000] }),
+  t('banco', 'Banco comprido', 'Mesas e bancos', [1500, 400, 450], 'livre', ['movel'], ['comprar'], { lw: [800, 3000] }),
+  t('sofa', 'Sofá', 'Sala', [2100, 900, 800], 'livre', ['tecido', 'movel'], ['comprar'], { lw: [1400, 3000], frente: 400 }),
+  t('sofa-l', 'Sofá em L', 'Sala', [2700, 1700, 800], 'livre', ['tecido', 'movel'], ['comprar'], { lw: [2200, 3600], ld: [1400, 2200], frente: 0 }),
+  t('poltrona', 'Poltrona', 'Sala', [800, 820, 850], 'livre', ['tecido', 'movel'], ['comprar'], { frente: 300 }),
+  t('painel-tv', 'Painel ripado com TV', 'Sala', [2200, 400, 2300], 'parede', ['movel', 'metal'], ['marceneiro', 'eletricista'], { lw: [1400, 4000], lh: [1600, 2700] }),
+  t('rack', 'Rack com TV', 'Sala', [1800, 400, 1350], 'parede', ['movel', 'metal'], ['comprar'], { lw: [1200, 3000] }),
+  t('estante', 'Estante com livros', 'Sala', [1200, 320, 2000], 'parede', ['movel'], ['marceneiro'], { lw: [600, 3000], lh: [900, 2700] }),
+  t('mesa-centro', 'Mesa de centro', 'Sala', [900, 600, 350], 'livre', ['tampo', 'metal'], ['comprar'], { lw: [500, 1400], ld: [400, 1000] }),
+  t('aparador', 'Aparador', 'Sala', [1200, 380, 800], 'parede', ['movel', 'metal'], ['comprar'], { lw: [700, 2000] }),
+  t('tapete', 'Tapete', 'Sala', [2400, 1700, 12], 'livre', ['tecido'], ['comprar'], { lw: [800, 5000], ld: [600, 4000], chato: true }),
+  t('quadros', 'Quadros', 'Sala', [1200, 40, 700], 'alto', ['movel'], ['comprar'], { z: 1250, lw: [400, 2400] }),
+  t('cortina', 'Cortina', 'Sala', [2000, 150, 2400], 'parede', ['tecido', 'metal'], ['comprar'], { lw: [800, 5000], lh: [1200, 3500], chato: true }),
+  t('cama-casal', 'Cama de casal', 'Quarto', [1700, 2150, 1100], 'parede', ['movel', 'tecido'], ['comprar'], { lw: [1500, 2100], frente: 600 }),
+  t('cama-solteiro', 'Cama de solteiro', 'Quarto', [980, 2050, 900], 'parede', ['movel', 'tecido'], ['comprar'], { frente: 600 }),
+  t('criado', 'Criado-mudo com luz', 'Quarto', [450, 400, 550], 'parede', ['movel', 'metal'], ['comprar']),
+  t('guarda-roupa', 'Guarda-roupa', 'Quarto', [2000, 600, 2300], 'parede', ['movel', 'metal'], ['marceneiro'], { lw: [900, 4500], lh: [1900, 2800], frente: 700 }),
+  t('closet', 'Closet aberto', 'Quarto', [1800, 550, 2300], 'parede', ['movel', 'metal', 'tecido'], ['marceneiro'], { lw: [900, 4500], lh: [1900, 2800], frente: 700 }),
+  t('comoda', 'Cômoda', 'Quarto', [1200, 450, 850], 'parede', ['movel', 'metal'], ['comprar'], { lw: [700, 1800], frente: 700 }),
+  t('escrivaninha', 'Mesa de trabalho', 'Quarto', [1300, 1050, 1150], 'parede', ['movel', 'metal', 'tecido'], ['comprar'], { lw: [900, 2400] }),
+  t('vaso', 'Vaso sanitário', 'Banheiro', [380, 660, 780], 'parede', [], ['encanador'], { frente: 600, agua: true }),
+  t('lavatorio', 'Lavatório com gabinete', 'Banheiro', [800, 480, 850], 'parede', ['tampo', 'movel', 'metal', 'revest'], ['marmoraria', 'marceneiro', 'encanador'], { lw: [500, 2200], ld: [380, 600], frente: 600, agua: true }),
+  t('box', 'Box com chuveiro', 'Banheiro', [1200, 900, 2100], 'parede', ['metal', 'revest'], ['vidraceiro', 'encanador', 'eletricista'], { lw: [800, 2500], ld: [800, 1500], frente: 600, agua: true }),
+  t('banheira', 'Banheira', 'Banheiro', [1700, 800, 580], 'livre', ['metal'], ['encanador'], { lw: [1400, 1900], frente: 600, agua: true }),
+  t('espelho', 'Espelho', 'Banheiro', [700, 40, 900], 'alto', ['metal'], ['vidraceiro'], { z: 1050, lw: [400, 2200], lh: [500, 1300] }),
+  t('toalheiro', 'Toalheiro', 'Banheiro', [600, 100, 550], 'alto', ['metal', 'tecido'], ['comprar'], { z: 850 }),
+  t('maquina', 'Máquina de lavar', 'Lavanderia', [620, 650, 870], 'parede', [], ['comprar', 'encanador'], { frente: 700, agua: true }),
+  t('lava-seca', 'Lavadora e secadora em torre', 'Lavanderia', [620, 680, 1740], 'parede', [], ['comprar', 'encanador'], { frente: 700, agua: true }),
+  t('tanque', 'Tanque com gabinete', 'Lavanderia', [600, 550, 900], 'parede', ['movel', 'metal', 'revest'], ['encanador', 'marceneiro'], { frente: 700, agua: true }),
+  t('varal', 'Varal de teto', 'Lavanderia', [1400, 600, 500], 'teto', ['metal', 'tecido'], ['comprar'], { lw: [900, 2500] }),
+  t('planta', 'Vaso com folhagem', 'Jardim', [500, 500, 1200], 'livre', ['revest'], ['plantar'], { lw: [250, 900], ld: [250, 900], lh: [400, 2400] }),
+  t('palmeira', 'Palmeira em vaso', 'Jardim', [900, 900, 2200], 'livre', ['revest'], ['plantar'], { lh: [1400, 3500] }),
+  t('arvore', 'Árvore', 'Jardim', [2000, 2000, 3500], 'livre', [], ['plantar'], { lw: [1200, 4000], ld: [1200, 4000], lh: [2000, 6000] }),
+  t('canteiro', 'Canteiro com plantas', 'Jardim', [1800, 600, 450], 'livre', ['revest'], ['plantar'], { lw: [600, 6000], ld: [300, 1500] }),
+  t('horta', 'Horta em caixotes', 'Jardim', [1600, 800, 600], 'livre', ['movel'], ['plantar'], { lw: [800, 3000], ld: [500, 1200] }),
+  t('jardim-vertical', 'Jardim vertical', 'Jardim', [1500, 230, 1600], 'alto', ['movel'], ['plantar', 'serralheiro'], { z: 500, lw: [700, 5000], lh: [800, 2400] }),
+  t('deck-mod', 'Deck elevado', 'Jardim', [3000, 2000, 120], 'livre', ['movel'], ['marceneiro'], { lw: [1000, 8000], ld: [1000, 6000], chato: true }),
+  t('espreguicadeira', 'Espreguiçadeira', 'Jardim', [700, 1900, 800], 'livre', ['movel', 'tecido'], ['comprar']),
+  t('rede', 'Rede com suporte', 'Jardim', [3000, 1100, 1300], 'livre', ['movel', 'tecido'], ['comprar']),
+  t('ombrelone', 'Ombrelone', 'Jardim', [2600, 2600, 2500], 'livre', ['movel', 'tecido'], ['comprar'], { chato: true }),
+  t('ducha', 'Ducha de jardim', 'Jardim', [900, 900, 2200], 'livre', ['movel', 'metal'], ['encanador'], { agua: true }),
+  t('bancada-oficina', 'Bancada de oficina', 'Oficina', [1800, 650, 900], 'parede', ['movel', 'metal'], ['comprar'], { lw: [1000, 3500], frente: 900 }),
+  t('painel-ferramentas', 'Painel de ferramentas', 'Oficina', [1600, 60, 900], 'alto', ['movel'], ['comprar'], { z: 1150, lw: [800, 3000] }),
+  t('estante-metal', 'Estante de aço com caixas', 'Oficina', [1000, 450, 1900], 'parede', ['metal'], ['comprar'], { lw: [700, 2400] }),
+  t('porta', 'Porta', 'Portas e janelas', [800, 140, 2100], 'vao', ['movel', 'metal'], ['marceneiro'], { lw: [600, 1200] }),
+  t('porta-vidro', 'Porta de vidro de correr', 'Portas e janelas', [2000, 140, 2200], 'vao', ['metal'], ['vidraceiro'], { lw: [1400, 5000], lh: [2000, 2700] }),
+  t('janela', 'Janela', 'Portas e janelas', [1200, 140, 1100], 'vao', ['metal'], ['vidraceiro'], { z: 1050, lw: [500, 3500], lh: [400, 1800] }),
+  t('passagem', 'Passagem aberta', 'Portas e janelas', [900, 140, 2200], 'vao', [], ['pedreiro'], { lw: [700, 4000] }),
+  t('pendente', 'Pendentes', 'Luz e ar', [1000, 300, 900], 'teto', ['metal'], ['eletricista'], { lw: [300, 3000] }),
+  t('spots', 'Trilho de spots', 'Luz e ar', [1500, 100, 180], 'teto', ['metal'], ['eletricista'], { lw: [600, 4000] }),
+  t('plafon', 'Plafon', 'Luz e ar', [450, 450, 100], 'teto', ['metal'], ['eletricista']),
+  t('arandela', 'Arandela', 'Luz e ar', [140, 160, 300], 'alto', ['metal'], ['eletricista'], { z: 1700 }),
+  t('luminaria', 'Luminária de piso', 'Luz e ar', [400, 400, 1600], 'livre', ['metal'], ['comprar']),
+  t('varal-luz', 'Varal de lâmpadas', 'Luz e ar', [4000, 200, 400], 'teto', ['metal'], ['eletricista'], { lw: [1500, 10000] }),
+  t('ventilador', 'Ventilador de teto', 'Luz e ar', [1300, 1300, 400], 'teto', ['movel', 'metal'], ['eletricista'])
+]
+const M = new Map(TIPOS.map(x => [x.id, x]))
+export const tipo = (id: string): Tipo | undefined => M.get(id)
+export const dims = (m: Mod) => { const x = tipo(m.t); return { w: m.w ?? x?.w ?? 500, d: m.d ?? x?.d ?? 500, h: m.h ?? x?.h ?? 500 } }
+export const base = (m: Mod, g: Pick<Montagem, 'h'>) => { const x = tipo(m.t); return m.z ?? (x?.onde === 'teto' ? Math.max(0, g.h - dims(m).h) : x?.z ?? 0) }
+/** retângulo ocupado em planta */
+export const planta = (m: Mod) => { const { w, d } = dims(m), q = Math.round(m.rot / 90) % 2 !== 0, a = q ? d : w, b = q ? w : d; return { x: m.x - a / 2, y: m.y - b / 2, w: a, d: b } }

@@ -2,7 +2,7 @@
 
 Da ideia ao feito. Sua casa, passo a passo.
 
-Aplicativo web instalável (PWA) para planejar e executar pequenas melhorias em casa. Funciona no celular, sem conta, sem servidor e sem internet depois da primeira abertura.
+Aplicativo web instalável (PWA) para ver, montar em 3D e planejar melhorias em casa: ambientes prontos, montador por módulos, plano de obra e guias. Funciona no celular, sem conta, sem servidor e sem internet depois da primeira abertura.
 
 - **Usar:** [COMO-USAR.md](COMO-USAR.md)
 - **Situação e pendências:** [STATUS.md](STATUS.md)

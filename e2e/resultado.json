@@ -1,85 +1,100 @@
 {
- "data": "2026-12-22T00:56:59.231Z",
+ "data": "2026-12-22T11:47:43.551Z",
  "testes": [
+  {
+   "nome": "Jornada 1: quiosque de 4 × 3 m, do cômodo ao plano, mudança de medida e recarga",
+   "passou": true,
+   "ms": 13046
+  },
   {
    "nome": "Jornada 2: mancha de café no sofá, com química perigosa bloqueada e resultado registrado",
    "passou": true,
-   "ms": 2708
+   "ms": 3254
+  },
+  {
+   "nome": "Montador: tocar e arrastar no 3D move a peça, e o projeto guarda versões",
+   "passou": true,
+   "ms": 19412
+  },
+  {
+   "nome": "Modelos: da galeria ao projeto, com 3D, estilo e plano de obra",
+   "passou": true,
+   "ms": 20016
   },
   {
    "nome": "Guardião: gás e estrutura não recebem instrução de execução",
    "passou": true,
-   "ms": 1086
-  },
-  {
-   "nome": "SOS: problema de segurança trava a etapa até registro de avaliação",
-   "passou": true,
-   "ms": 4793
+   "ms": 1131
   },
   {
    "nome": "Fotos: anexar, anotar com referência e medir aproximado",
    "passou": true,
-   "ms": 1651
+   "ms": 1716
   },
   {
-   "nome": "Jornada 1: quiosque de 4 × 3 m, do cômodo ao plano, mudança de medida e recarga",
+   "nome": "SOS: problema de segurança trava a etapa até registro de avaliação",
    "passou": true,
-   "ms": 6859
-  },
-  {
-   "nome": "Backup: exportar, recusar arquivo inválido, apagar tudo e restaurar",
-   "passou": true,
-   "ms": 2364
+   "ms": 4697
   },
   {
    "nome": "Jornada 3: sobras viram caixa, com reserva, plano de corte e baixa no estoque",
    "passou": true,
-   "ms": 7193
+   "ms": 8242
   },
   {
    "nome": "Calculadora: vírgula, tinta por demão, erro explicado",
    "passou": true,
-   "ms": 404
+   "ms": 397
+  },
+  {
+   "nome": "Backup: exportar, recusar arquivo inválido, apagar tudo e restaurar",
+   "passou": true,
+   "ms": 2315
   },
   {
    "nome": "Busca na casa: “qual foi a tinta da sala?”",
    "passou": true,
-   "ms": 4211
+   "ms": 4305
   },
   {
    "nome": "Offline: depois da primeira visita, abre e funciona sem rede",
    "passou": true,
-   "ms": 2922
+   "ms": 8801
   },
   {
    "nome": "Todas as telas em 360 px: sem erro e sem rolagem lateral",
    "passou": true,
-   "ms": 7783
+   "ms": 14545
   },
   {
    "nome": "Todas as telas em 390 px: sem erro e sem rolagem lateral",
    "passou": true,
-   "ms": 8293
+   "ms": 17855
   },
   {
    "nome": "Todas as telas em 768 px: sem erro e sem rolagem lateral",
    "passou": true,
-   "ms": 7696
-  },
-  {
-   "nome": "Todas as telas em 1024 px: sem erro e sem rolagem lateral",
-   "passou": true,
-   "ms": 7710
+   "ms": 12594
   },
   {
    "nome": "Texto enorme e tema escuro a 360 px",
    "passou": true,
-   "ms": 2921
+   "ms": 3100
+  },
+  {
+   "nome": "Todas as telas em 1024 px: sem erro e sem rolagem lateral",
+   "passou": true,
+   "ms": 11862
+  },
+  {
+   "nome": "Montador: do zero, parede pronta, módulo, medida, desfazer, recuperar e salvar",
+   "passou": true,
+   "ms": 60001
   },
   {
    "nome": "Todas as telas em 1440 px: sem erro e sem rolagem lateral",
    "passou": true,
-   "ms": 8682
+   "ms": 14519
   },
   {
    "nome": "Console sem erros durante todos os testes",

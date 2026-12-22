@@ -27,7 +27,7 @@ export default defineConfig({
           { name: 'Meus projetos', url: './#/projetos', icons: [{ src: 'icon-192.png', sizes: '192x192' }] }
         ]
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], cleanupOutdatedCaches: true }
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'], cleanupOutdatedCaches: true }
     })
   ],
   build: { target: 'es2022', chunkSizeWarningLimit: 900 },

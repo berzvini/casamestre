@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { zMontagem } from '../montagem/tipos'
 
 /* Fonte única de verdade dos dados. Medidas geométricas SEMPRE em milímetros. */
 
@@ -119,13 +120,15 @@ export type StepState = z.infer<typeof zStepState>
 
 const zVersion = z.object({
   n: z.number(), data: z.string(), motivo: z.string(), params: z.record(z.string(), z.union([z.number(), z.string()])),
-  mudancas: z.array(z.string()), custo: z.number().nullable()
+  mudancas: z.array(z.string()), custo: z.number().nullable(), montagem: zMontagem.optional()
 })
 export type PlanVersion = z.infer<typeof zVersion>
 
 export const zProject = z.object({
   id: z.string(), nome: z.string().min(1).max(120), objetivo: z.string().default(''),
-  origem: z.object({ tipo: z.enum(['modelo', 'guia']), id: z.string() }),
+  origem: z.object({ tipo: z.enum(['modelo', 'guia', 'montagem']), id: z.string() }),
+  /** projeto feito no Montador: o desenho completo fica aqui */
+  montagem: zMontagem.optional(),
   roomId: z.string().optional(), estado: z.enum(['ativo', 'pausado', 'concluido', 'arquivado']),
   params: z.record(z.string(), z.union([z.number(), z.string()])),
   confirmados: z.array(z.string()),

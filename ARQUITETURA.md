@@ -5,6 +5,8 @@ React + TypeScript estrito + Vite. Sem servidor. Rotas por hash e base relativa.
 | Pasta | Papel |
 |---|---|
 | `src/domain` | Regras puras, sem tela: tipos (zod), cálculos, risco, compilador de planos, compras, exportações |
+| `src/montagem` | Ambientes prontos, módulos, acabamentos, regras de encaixe e circulação, plano de obra a partir do desenho |
+| `src/render` | 3D realista (three.js): texturas desenhadas por código, peças, luz de dia e de noite |
 | `src/content` | Acervo: guias, árvores de problema, glossário, lições, fontes |
 | `src/storage` | IndexedDB com migrações. Cada gravação é uma transação única |
 | `src/app` | Estado em memória ligado ao IndexedDB, rotas, instalação |
@@ -17,6 +19,9 @@ React + TypeScript estrito + Vite. Sem servidor. Rotas por hash e base relativa.
 - **Medidas em milímetros** em todo o modelo. A unidade só existe no campo de digitação.
 - **Uma cena só.** Planta, frente, perspectiva e 3D leem a mesma `Scene`. O 3D é carregado apenas quando aberto; sem WebGL, fica a perspectiva.
 - **Plano é derivado.** O projeto guarda parâmetros; `compilar()` gera etapas, materiais e desenho. Mudar medida mostra a diferença, cria versão e marca etapas feitas para rever.
+- **Montagem.** Projeto do Montador guarda o desenho (`montagem`) e cada versão dele; `planoMontagem()` gera etapas, quantidades e quem faz. Fogo, gás, água, elétrica e estrutura sempre viram etapa de profissional.
+- **Todo ambiente pronto passa por `conferir()`** sem erro nem aviso; o teste falha se um modelo novo não passar. As distâncias são recomendações usuais, não norma.
+- **Imagens saem do próprio 3D.** Mudou módulo ou modelo: `npx vite --port 5199` e `node scripts/miniaturas.mjs`. `estudio.html` só existe em desenvolvimento.
 - **Ids de etapa são estáveis.** Renomear um id quebra o progresso salvo de quem usa o app.
 - **Risco falha fechado.** `avaliar()` roda antes de busca, criação, SOS e assistente.
 - **Sem preço não é zero.** Totais incompletos aparecem como parciais.

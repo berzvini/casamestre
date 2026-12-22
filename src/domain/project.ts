@@ -5,8 +5,11 @@ import { modelo, type Params } from './templates'
 import { guia } from '../content'
 import { agora, num, uid } from './util'
 import { avaliar } from './risk'
+import { planoMontagem } from '../montagem/plano'
+import type { Montagem } from '../montagem/tipos'
 
-export const plano = (pj: Pick<Project, 'origem' | 'params' | 'confirmados' | 'sinais'>): Plan => {
+export const plano = (pj: Pick<Project, 'origem' | 'params' | 'confirmados' | 'sinais' | 'montagem'>): Plan => {
+  if (pj.origem.tipo === 'montagem') { if (!pj.montagem) throw new Error('O desenho deste projeto não foi encontrado.'); return planoMontagem(pj.montagem as Montagem, pj.sinais) }
   if (pj.origem.tipo === 'guia') { const g = guia(pj.origem.id); if (!g) throw new Error('Guia não encontrado.'); return planoDeGuia(g, pj.sinais) }
   return compilar(pj.origem.id, pj.params, pj)
 }
@@ -17,6 +20,14 @@ export function novoProjeto(d: { nome: string; objetivo?: string; origem: Projec
   const p: Project = { id: uid(), nome: d.nome, objetivo: d.objetivo ?? '', origem: d.origem, roomId: r?.id, estado: 'ativo', params: d.params ?? {}, confirmados: d.confirmados ?? [], ambiente: amb, existente: r ? structuredClone(r.cena) : undefined, posicoes: {}, extras: [], etapas: {}, versoes: [], precos: {}, compras: {}, reservas: [], gastos: [], cotacoes: [], orcamento: d.orcamento ?? null, contingencia: 10, problemas: [], diario: [], profissionais: [], sinais: d.sinais ?? [], demo: d.demo ?? false, acertoFeito: false, criadoEm: em, atualizadoEm: em }
   p.versoes = [{ n: 1, data: em, motivo: 'Plano inicial', params: p.params, mudancas: [], custo: null }]
   return p
+}
+export function projetoMontagem(nome: string, g: Montagem, modelo: string): Project { const p = novoProjeto({ nome, origem: { tipo: 'montagem', id: modelo } }); return { ...p, montagem: g, versoes: [{ ...p.versoes[0], montagem: g }] } }
+/** Grava um desenho alterado. Etapas já feitas que dependem do tamanho ou do que mudou voltam para conferência. */
+export function trocarMontagem(pj: Project, g: Montagem, motivo: string): Project {
+  const a = pj.montagem as Montagem, antes = plano(pj), novo = { ...pj, montagem: g }, dep = plano(novo), c = (p: Plan) => new Map(p.propostos.map(x => [x.id, x])), A = c(antes), B = c(dep), med = (['w', 'd', 'h'] as const).some(k => a[k] !== g[k]), etapas = structuredClone(pj.etapas)
+  const texto = new Map(antes.tarefas.map(t => [t.id, JSON.stringify([t.titulo, t.acoes, t.componentes.map(i => { const x = A.get(i); return x && [x.x, x.y, x.z, x.w, x.d, x.h, x.rot] })])])); for (const t of dep.tarefas) if (etapas[t.id]?.feita && texto.get(t.id) !== JSON.stringify([t.titulo, t.acoes, t.componentes.map(i => { const x = B.get(i); return x && [x.x, x.y, x.z, x.w, x.d, x.h, x.rot] })])) etapas[t.id].reavaliar = med ? 'As medidas do desenho mudaram.' : 'O desenho mudou nesta parte.'
+  const mud = [...(med ? [`Espaço: ${num(g.w / 1000)} × ${num(g.d / 1000)} × ${num(g.h / 1000)} m`] : []), ...[...B.values()].filter(x => !A.has(x.id)).map(x => `Novo: ${x.nome}`), ...[...A.values()].filter(x => !B.has(x.id)).map(x => `Saiu: ${x.nome}`)]
+  const reservas = pj.reservas.filter(r => dep.requisitos.some(x => x.id === r.reqId)); return { ...novo, etapas, reservas, atualizadoEm: agora(), versoes: [...pj.versoes, { n: (pj.versoes.at(-1)?.n ?? 0) + 1, data: agora(), motivo, params: {}, mudancas: mud, custo: null, montagem: g }] }
 }
 const q = (n: number, u: string) => `${num(n)} ${u}`
 /** Prévia da mudança, para a pessoa decidir antes de aplicar. */

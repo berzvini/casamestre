@@ -7,6 +7,8 @@ import { Aviso, Botao, Link, Topo } from './components/ui'
 import { Icone, Marca } from './components/icons'
 import { Assistente, Inicio, Resolver, ResolverPg, Solucoes } from './features/inicio'
 import { Explorar, GuiaPg, ModeloPg } from './features/explorar'
+import { Galeria, ProntoPg } from './features/galeria'
+import { Montar } from './features/montador'
 import { Criar, Novo } from './features/novo'
 import { ProjetoPg, Projetos } from './features/projetos'
 import { Ambiente, AmbienteForm, Casa, Estoque, FotoPg, Manutencao } from './features/casa'
@@ -16,6 +18,9 @@ function Tela() {
   const { partes: p } = useRota(), k = p.join('/')
   switch (p[0]) {
     case undefined: return <Inicio />
+    case 'modelos': return <Galeria />
+    case 'pronto': return <ProntoPg key={p[1]} id={p[1]} />
+    case 'montar': return <Montar key={k} de={p[1]} id={p[2]} />
     case 'explorar': return <Explorar />
     case 'guia': return <GuiaPg key={p[1]} id={p[1]} modo={p[2]} />
     case 'modelo': return <ModeloPg id={p[1]} />
@@ -45,8 +50,8 @@ class Erro extends Component<{ rota: string; children: ReactNode }, { e: Error |
   componentDidUpdate(a: { rota: string }) { if (a.rota !== this.props.rota && this.state.e) this.setState({ e: null }) }
   render() { return this.state.e ? <><Topo titulo="Esta tela falhou" volta="/" /><Aviso tom="pare" titulo="Seus dados continuam guardados"><p>{this.state.e.message}</p></Aviso><Botao tipo="pri" onClick={() => window.location.reload()}>Recarregar</Botao></> : this.props.children }
 }
-const NAV = [['/', 'casa', 'Início'], ['/explorar', 'bussola', 'Explorar'], ['/criar', 'mais', 'Criar'], ['/casa', 'planta', 'Minha casa'], ['/assistente', 'conversa', 'Assistente']]
-const GRUPO: Record<string, string> = { guia: '/explorar', modelo: '/explorar', explorar: '/explorar', criar: '/criar', novo: '/criar', casa: '/casa', ambiente: '/casa', estoque: '/casa', manutencao: '/casa', solucoes: '/casa', foto: '/casa', projeto: '/projetos', projetos: '/projetos', assistente: '/assistente', resolver: '/resolver', ferramentas: '/ferramentas', calculadora: '/ferramentas', glossario: '/ferramentas', treino: '/ferramentas', config: '/config' }
+const NAV = [['/', 'casa', 'Início'], ['/modelos', 'cubo', 'Modelos'], ['/montar/novo', 'mais', 'Montar'], ['/projetos', 'camadas', 'Projetos'], ['/explorar', 'livro', 'Guias']]
+const GRUPO: Record<string, string> = { modelos: '/modelos', pronto: '/modelos', montar: '/montar/novo', guia: '/explorar', modelo: '/explorar', explorar: '/explorar', criar: '/criar', novo: '/criar', casa: '/casa', ambiente: '/casa', estoque: '/casa', manutencao: '/casa', solucoes: '/casa', foto: '/casa', projeto: '/projetos', projetos: '/projetos', assistente: '/assistente', resolver: '/resolver', ferramentas: '/ferramentas', calculadora: '/ferramentas', glossario: '/ferramentas', treino: '/ferramentas', config: '/config' }
 export function App() {
   const { rota, partes } = useRota(), { pronto, erro, settings: s, avisos } = useEstado(e => e), pwa = useInstalar(), [semRede, setRede] = useState(!navigator.onLine), [dispensou, setD] = useState(() => localStorage.getItem('casamestre:instalar') === 'nao')
   const { needRefresh: [novo, setNovo], updateServiceWorker } = useRegisterSW()
@@ -54,11 +59,11 @@ export function App() {
   useEffect(() => { const f = () => setRede(!navigator.onLine); addEventListener('online', f); addEventListener('offline', f); return () => { removeEventListener('online', f); removeEventListener('offline', f) } }, [])
   useEffect(() => { const r = document.documentElement, mq = matchMedia('(prefers-color-scheme: dark)'), f = () => { const esc = s.tema === 'escuro' || (s.tema === 'auto' && mq.matches); r.dataset.tema = esc ? 'escuro' : 'claro'; document.querySelector('meta[name=theme-color]')?.setAttribute('content', esc ? '#141A17' : '#F7F7F2') }; f(); r.dataset.texto = s.texto; r.dataset.contraste = s.contraste ? 'alto' : ''; mq.addEventListener('change', f); return () => mq.removeEventListener('change', f) }, [s.tema, s.texto, s.contraste])
   const temDados = useEstado(e => e.projects.length + e.rooms.length > 0); useEffect(() => { if (temDados) void navigator.storage?.persist?.().catch(() => false) }, [temDados])
-  const at = partes[0] ? GRUPO[partes[0]] : '/', foco = partes[2] === 'fazer' || (partes[0] === 'projeto' && !!partes[3]), inst = pwa.pode && !dispensou && !partes[0]
+  const at = partes[0] ? GRUPO[partes[0]] : '/', foco = partes[0] === 'montar' || partes[2] === 'fazer' || (partes[0] === 'projeto' && !!partes[3]), inst = pwa.pode && !dispensou && !partes[0]
   return <div className={`app${foco ? ' foco' : ''}`}><a className="pular" href="#conteudo" onClick={e => { e.preventDefault(); document.querySelector<HTMLElement>('main h1')?.focus() }}>Pular para o conteúdo</a>
-    <aside className="lado"><Link a="/" className="logo"><Marca /><b>CasaMestre</b></Link><nav aria-label="Principal">{[...NAV, ['/projetos', 'camadas', 'Projetos'], ['/resolver', 'alerta', 'Resolver agora'], ['/ferramentas', 'calc', 'Ferramentas'], ['/config', 'ajuste', 'Configurações']].map(([r, i, n]) => <a key={r} href={'#' + r} aria-current={at === r ? 'page' : undefined}><Icone n={i} />{n}</a>)}</nav></aside>
+    <aside className="lado"><Link a="/" className="logo"><Marca /><b>CasaMestre</b></Link><nav aria-label="Principal">{[...NAV, ['/criar', 'lista', 'Plano sob medida'], ['/casa', 'planta', 'Minha casa'], ['/assistente', 'conversa', 'Assistente'], ['/resolver', 'alerta', 'Resolver agora'], ['/ferramentas', 'calc', 'Ferramentas'], ['/config', 'ajuste', 'Configurações']].map(([r, i, n]) => <a key={r} href={'#' + r} aria-current={at === r ? 'page' : undefined}><Icone n={i} />{n}</a>)}</nav></aside>
     {!foco && <header className="cab"><Link a="/" className="logo"><Marca t={32} /><b>CasaMestre</b></Link><Link a="/config" className="bt texto so" rotulo="Configurações"><Icone n="ajuste" /></Link></header>}
     <main id="conteudo">{semRede && !foco && <p className="rede"><Icone n="nuvem" t={18} />Sem internet. O app continua funcionando.</p>}{inst && <div className="inst"><Marca /><p><strong>Use como aplicativo</strong>Abre pela tela inicial e funciona sem internet.</p><Botao tipo="pri" onClick={pwa.instalar}>Instalar</Botao><Botao tipo="texto" icone="fecha" rotulo="Agora não" onClick={() => { localStorage.setItem('casamestre:instalar', 'nao'); setD(true) }} /></div>}{erro && <Aviso tom="pare" titulo="Problema com seus dados"><p>{erro}</p><Botao onClick={() => void carregar()}>Tentar de novo</Botao></Aviso>}{pronto ? <Erro rota={rota}><Tela /></Erro> : <p className="abrindo" role="status"><Marca t={48} />Abrindo…</p>}</main>
-    {!foco && <nav className="base" aria-label="Principal">{NAV.map(([r, i, n]) => <a key={r} href={'#' + r} aria-current={at === r ? 'page' : undefined} className={r === '/criar' ? 'cen-n' : ''}><span><Icone n={i} /></span>{n}</a>)}</nav>}
+    {!foco && <nav className="base" aria-label="Principal">{NAV.map(([r, i, n]) => <a key={r} href={'#' + r} aria-current={at === r ? 'page' : undefined} className={r === '/montar/novo' ? 'cen-n' : ''}><span><Icone n={i} /></span>{n}</a>)}</nav>}
     <div className="toasts" aria-live="polite">{novo && <div className="toast"><span>Há uma versão nova do app.</span><button type="button" onClick={() => void updateServiceWorker(true)}>Atualizar</button><button type="button" aria-label="Depois" onClick={() => setNovo(false)}><Icone n="fecha" t={18} /></button></div>}{avisos.map(a => <div key={a.id} className={`toast${a.erro ? ' err' : ''}`} role={a.erro ? 'alert' : undefined}><span>{a.texto}</span>{a.desfazer && <button type="button" onClick={() => { a.desfazer!(); fechar(a.id) }}>Desfazer</button>}<button type="button" aria-label="Fechar aviso" onClick={() => fechar(a.id)}><Icone n="fecha" t={18} /></button></div>)}</div></div>
 }

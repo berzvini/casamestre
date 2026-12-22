@@ -4,11 +4,16 @@
 2. Toque em **Instalar**. Se o botão não aparecer: menu ⋮ e depois **Adicionar à tela inicial**.
 3. Abra pelo ícone. Depois da primeira abertura, funciona sem internet.
 
-## Três caminhos para começar
+## Caminhos para começar
 
+- **Ver como vai ficar:** Modelos, escolha um ambiente, gire com o dedo, troque o estilo. Toque em **Usar assim** ou em **Personalizar**.
+- **Montar do seu jeito:** Montar, diga o tamanho e encaixe os módulos. Toque numa peça para escolher; arraste para mover. O app avisa quando algo não cabe.
 - **Algo deu errado:** Início, Resolver agora, responda às perguntas.
-- **Quero fazer algo:** Criar, escolha um modelo, informe as medidas, toque em Estou pronto.
 - **Conhecer sem compromisso:** Início, Abrir casa de exemplo. Tudo nela é fictício e pode ser apagado em Configurações.
+
+## Atualizar
+
+Feche e abra o app com internet. Quando aparecer **Há uma versão nova do app**, toque em **Atualizar**.
 
 ## Não perca seus dados
 

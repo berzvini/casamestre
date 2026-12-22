@@ -134,8 +134,9 @@ export function comparar(a: Plan, b: Plan, feitas: string[], fmt: (n: number, un
 }
 
 /** Cena do projeto = cópia do ambiente existente + peças do plano (com posições escolhidas) + extras da pessoa. */
-export function cenaDoProjeto(plan: Plan, pj: Pick<Project, 'existente' | 'posicoes' | 'extras' | 'params'>): Scene {
+export function cenaDoProjeto(plan: Plan, pj: Pick<Project, 'montagem' | 'existente' | 'posicoes' | 'extras' | 'params'>): Scene {
   const props = plan.propostos.map((x): Component => { const p = pj.posicoes[x.id]; return p ? { ...x, ...p } : x })
+  if (pj.montagem) return { w: pj.montagem.w, d: pj.montagem.d, h: pj.montagem.h, itens: plan.propostos }
   const obj = modelo(plan.modeloId)?.cena === 'objeto'
   const itens = [...(obj ? [] : pj.existente?.itens ?? []), ...props, ...pj.extras]
   const ext = (k: 'x' | 'y', s: 'w' | 'd') => Math.max(1, ...props.map(i => i[k] + i[s]))

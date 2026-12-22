@@ -14,25 +14,35 @@ import { Icone } from '../components/icons'
 import { Perspectiva } from '../components/cena'
 import { avisar, config, estado, salvar, salvarLote, useEstado } from '../app/store'
 import { ir } from '../app/router'
-import { CartaoModelo, Resultado } from './explorar'
+import { Resultado } from './explorar'
+import { CATS, PRONTOS, pronto } from '../montagem/modelos'
+import { Cartao, capa } from './galeria'
 import { CartaoProjeto, estadoNaCena } from './projetos'
 import { Lembretes } from './casa'
 import { carregarDemo } from './demo'
 
 function Agora({ p }: { p: Project }) {
   const x = useMemo(() => { try { const pl = plano(p); return { pl, prox: proxima(pl, p), g: progresso(pl, p), cena: cenaDoProjeto(pl, p) } } catch { return null } }, [p]); if (!x?.prox) return <CartaoProjeto p={p} />
-  return <section className="agora hero"><div><p>{p.nome}{p.demo && ' · demonstração fictícia'}</p><h2>{x.prox.titulo}</h2><span>{x.prox.objetivo}</span><Botao tipo="terra" icone="seta" onClick={() => ir(`/projeto/${p.id}/executar/${x.prox!.id}`)}>{x.g.feitas ? 'Continuar' : 'Começar'}</Botao><small>{x.g.feitas} de {x.g.total} etapas</small></div>{x.pl.propostos.length > 0 && <Perspectiva cena={x.cena} de={estadoNaCena(x.pl, p, x.prox)} rotulo="Onde você está no projeto" />}</section>
+  return <section className="agora hero"><div><p>{p.nome}{p.demo && ' · demonstração fictícia'}</p><h2>{x.prox.titulo}</h2><span>{x.prox.objetivo}</span><Botao tipo="terra" icone="seta" onClick={() => ir(`/projeto/${p.id}/executar/${x.prox!.id}`)}>{x.g.feitas ? 'Continuar' : 'Começar'}</Botao><small>{x.g.feitas} de {x.g.total} etapas</small></div>{p.montagem ? pronto(p.origem.id) && <img className="hero-i" src={capa(p.origem.id)} alt="" /> : x.pl.propostos.length > 0 && <Perspectiva cena={x.cena} de={estadoNaCena(x.pl, p, x.prox)} rotulo="Onde você está no projeto" />}</section>
+}
+const TOPO = ['quiosque-tijolo', 'cozinha-ilha', 'quiosque-moderno', 'sala-tv', 'quarto-casal']
+function Vitrine() {
+  const cs = CATS.map(c => ({ ...c, ps: PRONTOS.filter(p => p.cat === c.id) }))
+  return <><section className="vit"><div className="linha entre"><h2>Modelos prontos</h2><Link a="/modelos" className="lk">Ver os {PRONTOS.length}</Link></div><div className="gms trilho-g">{TOPO.map(pronto).filter(p => !!p).map(p => <Cartao key={p.id} p={p} />)}</div>
+    <div className="amb-g">{cs.map(c => <Link key={c.id} a={`/modelos?cat=${c.id}`}><img src={capa(c.ps[1]?.id ?? c.ps[0].id)} alt="" loading="lazy" /><span><strong>{c.nome}</strong><small>{c.ps.length} modelos</small></span></Link>)}</div></section>
+    <Link a="/montar/novo" className="zero"><Icone n="camadas" t={30} /><span><strong>Montar do meu jeito</strong><span>Diga o tamanho e encaixe pia, churrasqueira, armários…</span></span><Icone n="seta" /></Link></>
 }
 export function Inicio() {
   const { projects, maintenance, rooms, settings } = useEstado(e => e), at = projects.filter(p => p.estado === 'ativo').sort((a, b) => b.atualizadoEm.localeCompare(a.atualizadoEm)), venc = maintenance.filter(m => situacao(m).estado !== 'emdia'), vistos = settings.vistos.map(v => guia(v.slice(5))).filter(Boolean).slice(0, 3), novo = !projects.length && !rooms.length, [c, setC] = useState(false)
   const semBackup = projects.length > 0 && !projects.every(p => p.demo) && (!settings.ultimoBackup || Date.now() - Date.parse(settings.ultimoBackup) > 14 * 864e5)
   return <><header className="ini"><h1 tabIndex={-1}>{at.length ? 'Vamos continuar?' : 'O que vamos resolver em casa?'}</h1><Busca exemplo="Ex.: derrubei café no sofá" aoBuscar={t => ir(`/explorar?q=${encodeURIComponent(t)}`)} /></header>
     {at[0] && <Agora p={at[0]} />}
-    <div className="atalhos tres"><Link a="/resolver" className="at t"><Icone n="alerta" /><strong>Resolver agora</strong><span>Mancha, vazamento, porta</span></Link><Link a="/criar" className="at v"><Icone n="mais" /><strong>Criar projeto</strong><span>Com as suas medidas</span></Link><Link a="/ferramentas" className="at"><Icone n="calc" /><strong>Calcular</strong><span>Tinta, piso, energia</span></Link></div>
+    <Vitrine />
+    <div className="atalhos tres"><Link a="/resolver" className="at t"><Icone n="alerta" /><strong>Resolver agora</strong><span>Mancha, vazamento, porta</span></Link><Link a="/casa" className="at"><Icone n="planta" /><strong>Minha casa</strong><span>Medidas, estoque, cuidados</span></Link><Link a="/ferramentas" className="at"><Icone n="calc" /><strong>Calcular</strong><span>Tinta, piso, energia</span></Link></div>
+    <div className="linha"><Link a="/criar" className="bt sec"><Icone n="lista" t={20} />Plano sob medida</Link><Link a="/assistente" className="bt sec"><Icone n="conversa" t={20} />Assistente</Link></div>
     {venc.length > 0 && <section><h2>Cuidados desta semana</h2><Lembretes ms={venc.slice(0, 3)} /></section>}
     {at.length > 1 && <section><div className="linha entre"><h2>Outros projetos</h2><Link a="/projetos" className="lk">Ver todos</Link></div><div className="cps">{at.slice(1, 4).map(p => <CartaoProjeto key={p.id} p={p} />)}</div></section>}
     {vistos.length > 0 && <section><h2>Vistos há pouco</h2>{vistos.map(g => <Link key={g!.id} a={`/guia/${g!.id}`} className="cg"><strong>{g!.titulo}</strong><span>{g!.resumo}</span></Link>)}</section>}
-    <section><div className="linha entre"><h2>Modelos para começar</h2><Link a="/explorar?tipo=modelo" className="lk">Ver todos</Link></div><div className="cms trilha">{['caixa', 'pintura', 'quiosque', 'nicho', 'canteiro'].map(i => <CartaoModelo key={i} id={i} />)}</div></section>
     {novo && <section className="cartao"><h2>Quer ver funcionando antes?</h2><p>Abra uma casa de exemplo, com dados fictícios. Você apaga quando quiser.</p><Botao disabled={c} onClick={() => { setC(true); void carregarDemo().then(ok => { setC(false); if (ok) { avisar('Exemplo carregado. Tudo nele é fictício.'); window.scrollTo(0, 0) } }) }}>Abrir casa de exemplo</Botao></section>}
     {semBackup && <Aviso titulo="Seus dados estão só neste aparelho"><p>Salve uma cópia de vez em quando.</p><Link a="/config" className="lk">Fazer backup</Link></Aviso>}</>
 }

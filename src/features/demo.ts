@@ -1,6 +1,7 @@
 import type { Component, InventoryItem, Maintenance, Room } from '../domain/types'
 import { agora, hojeISO, uid } from '../domain/util'
-import { novoProjeto } from '../domain/project'
+import { pronto } from '../montagem/modelos'
+import { novoProjeto, projetoMontagem } from '../domain/project'
 import { modelo } from '../domain/templates'
 import { padroes } from '../domain/compiler'
 import { estado, salvarLote } from '../app/store'
@@ -14,7 +15,8 @@ export async function carregarDemo() {
   const tq = modelo('quiosque')!, tc = modelo('caixa')!, conf = (t: typeof tq) => t.params.filter(p => p.confirmar).map(p => p.k)
   const pq = novoProjeto({ nome: 'Quiosque da família (exemplo)', objetivo: 'Pintar, ganhar uma bancada e iluminar para usar à noite.', origem: { tipo: 'modelo', id: 'quiosque' }, room: q, params: { ...padroes(tq), largura: 4000, profundidade: 3000, altura: 2600, aberturas: 18, rendimento: 10 }, confirmados: conf(tq), orcamento: 4000, demo: true })
   const pc = novoProjeto({ nome: 'Caixa dos controles (exemplo)', objetivo: 'Usar o retalho da garagem.', origem: { tipo: 'modelo', id: 'caixa' }, params: { ...padroes(tc), material: 'mdf-15' }, confirmados: conf(tc), demo: true })
+  const pm = { ...projetoMontagem('Quiosque novo (exemplo)', structuredClone(pronto('quiosque-tijolo')!.g), 'quiosque-tijolo'), demo: true, atualizadoEm: new Date(Date.now() + 1000).toISOString() }
   const man: Maintenance = { id: uid(), titulo: 'Limpar filtro do ar-condicionado (exemplo)', intervaloDias: 30, fonte: 'Exemplo fictício', roomId: s.id, inicio: hojeISO(), feitos: [], demo: true }
-  return salvarLote({ gravar: { rooms: [q, s], inventory: inv, projects: [pc, pq], maintenance: [man] } })
+  return salvarLote({ gravar: { rooms: [q, s], inventory: inv, projects: [pc, pq, pm], maintenance: [man] } })
 }
 export function apagarDemo() { const e = estado(), ids = (x: { id: string; demo: boolean }[]) => x.filter(y => y.demo).map(y => y.id), inv = new Set(ids(e.inventory)); return salvarLote({ apagar: { rooms: ids(e.rooms), projects: ids(e.projects), inventory: [...inv], maintenance: ids(e.maintenance) }, gravar: { projects: e.projects.filter(p => !p.demo && p.reservas.some(r => inv.has(r.itemId))).map(p => ({ ...p, reservas: p.reservas.filter(r => !inv.has(r.itemId)) })) } }) }

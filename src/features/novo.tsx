@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Icone } from '../components/icons'
 import { modelo, TEMPLATES, type ParamDef, type Params } from '../domain/templates'
 import { guia, DOCS } from '../content'
 import { compilar, erroParam, padroes, vazio } from '../domain/compiler'
@@ -36,9 +37,10 @@ export function Criar() {
   const { query } = useRota(), q = query.get('q') ?? '', d = useMemo(() => avaliar(q), [q])
   const achados = useMemo(() => q ? buscar(DOCS.filter(x => x.tipo === 'modelo' || x.tipo === 'guia' || x.tipo === 'problema'), q, 8) : [], [q])
   return <><Topo titulo="O que vamos fazer?" sub="Conte com suas palavras. Eu procuro um caminho pronto e adapto às suas medidas." /><Busca inicial={q} exemplo="Ex.: fazer uma caixa com sobras de MDF" aoBuscar={t => ir(`/criar?q=${encodeURIComponent(t)}`)} />
-    {q ? <><PainelRisco d={d} />{d.bloqueia && !d.emergencia && <section><h2>Posso ajudar a preparar</h2><p>Monte o pedido com medidas, croqui e perguntas para o profissional.</p>{achados.filter(a => a.doc.tipo === 'modelo' && modelo(a.doc.id.slice(7))!.uso === 'planejamento').map(a => <Resultado key={a.doc.id} d={a.doc} />)}<Link a="/guia/contratar" className="lk">Como pedir e comparar orçamentos</Link></section>}
+    {q ? <><PainelRisco d={d} />{d.bloqueia && !d.emergencia && <section><h2>Posso ajudar a preparar</h2><p>Monte o pedido com medidas, croqui e perguntas para o profissional.</p>{achados.filter(a => a.doc.tipo === 'modelo' && modelo(a.doc.id.slice(7))?.uso === 'planejamento').map(a => <Resultado key={a.doc.id} d={a.doc} />)}<Link a="/guia/contratar" className="lk">Como pedir e comparar orçamentos</Link></section>}
       {!d.bloqueia && (achados.length ? <section><h2>Caminhos possíveis</h2>{achados.map(a => <Resultado key={a.doc.id} d={a.doc} porque={a.porque} />)}</section> : <Aviso titulo="Ainda não tenho um modelo para isso"><p>Não vou inventar um passo a passo. Tente descrever de outro jeito, ou veja os modelos abaixo.</p></Aviso>)}</> : <div className="atalhos"><Link a="/resolver" className="at"><strong>Algo deu errado em casa</strong><span>Mancha, porta raspando, vazamento</span></Link><Link a="/ambiente/novo" className="at"><strong>Medir um cômodo</strong><span>Guarde uma vez e use em todos os projetos</span></Link></div>}
-    <section><h2>Comece por um modelo</h2><div className="cms">{TEMPLATES.map(t => <CartaoModelo key={t.id} id={t.id} />)}</div></section></>
+    {!q && <Link a="/modelos" className="zero"><Icone n="cubo" t={30} /><span><strong>Ver ambientes prontos em 3D</strong><span>Quiosque, cozinha, banheiro, sala, quarto</span></span><Icone n="seta" /></Link>}
+    <section><h2>Planos sob medida</h2><div className="cms">{TEMPLATES.map(t => <CartaoModelo key={t.id} id={t.id} />)}</div></section></>
 }
 
 export function Novo({ tipo, id }: { tipo: string; id: string }) {

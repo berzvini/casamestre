@@ -4,6 +4,8 @@ Gerado por `npm run catalogo` a partir do código. Não edite à mão.
 
 | Conteúdo | Quantidade |
 |---|---|
+| Ambientes prontos em 3D | 52 |
+| Módulos para montar | 83 |
 | Modelos paramétricos | 18 (10 executáveis, 8 só planejamento) |
 | Guias passo a passo | 61 |
 | Referências | 15 |
@@ -189,3 +191,95 @@ Nenhum conteúdo teve revisão profissional.
 - Preparar serviço de telhado (referência)
 - Quero tirar uma parede (referência)
 - Preparar instalação de cooktop ou aquecedor (referência)
+
+## Ambientes prontos
+
+### Quiosques e churrasco
+
+- **Quiosque de tijolo com churrasqueira**: O clássico: churrasqueira, bancada de tijolo com pia e mesa para oito.
+- **Quiosque em L com balcão**: Cozinha em L nos fundos e balcão de bar para receber de frente.
+- **Área gourmet moderna**: Laje reta, parede de pedra, churrasqueira com vidro e ilha com cooktop.
+- **Quiosque de sapê**: Cobertura de sapê, balcão e rede, sem fogo embaixo da palha.
+- **Quiosque com forno de pizza**: Forno abobadado de canto, churrasqueira e mesa comprida.
+- **Cantinho do churrasco**: Para quintal pequeno: tudo em 3 metros de parede.
+- **Churrasco no pergolado**: Pergolado de madeira, churrasqueira reta e varal de luzes.
+- **Cozinha caipira**: Fogão a lenha, bancada de demolição e mesa rústica.
+- **Espaço da família**: Churrasco, sofá e TV: dois ambientes debaixo do mesmo telhado.
+- **Bar do quintal**: Balcão, prateleiras, frigobar e adega para servir bebidas.
+- **Apoio da piscina**: Bancada leve, ducha ao lado e espreguiçadeiras na sombra.
+- **Quiosque com mureta**: Mureta de tijolo em volta, bom para vento e para criança pequena.
+
+### Cozinhas
+
+- **Cozinha linear**: Tudo numa parede só. Ideal para espaço estreito.
+- **Cozinha em L com mesa**: Bancada em L, janela sobre a pia e mesa no centro.
+- **Cozinha com ilha**: Parede de armários, ilha com banquetas e pendentes.
+- **Cozinha em U**: Muita bancada: três lados de trabalho e despensa.
+- **Cozinha corredor**: Duas bancadas de frente, com passagem livre no meio.
+- **Cozinha de tijolinho**: Parede de tijolo, prateleiras abertas e fogão de piso.
+- **Cozinha azul clássica**: Armários azuis, mármore e detalhes em latão.
+- **Cozinha integrada**: Cozinha e jantar juntos, com porta de vidro para o quintal.
+- **Kitnet**: Cozinha mínima completa em 2 metros.
+
+### Banheiros
+
+- **Banheiro social**: Medidas enxutas, com box, vaso e lavatório em linha.
+- **Banheiro da suíte**: Bancada com duas cubas e box amplo.
+- **Banheiro com banheira**: Banheira solta, parede de destaque e plantas.
+- **Banheiro retrô**: Ladrilho no piso, metrô nas paredes e gabinete verde.
+- **Lavabo**: Pequeno e marcante, para visitas.
+- **Banheiro de cimento queimado**: Cinza, madeira e metal preto.
+
+### Salas
+
+- **Sala com painel ripado**: Painel com TV, sofá e luz indireta.
+- **Sala com sofá em L**: Para juntar a família: sofá grande, estante e tapete.
+- **Sala de jantar**: Mesa para oito, aparador e pendentes.
+- **Canto de leitura**: Estante de parede inteira, poltrona e luz boa.
+- **Loft de tijolo**: Estar, jantar e tijolo aparente num espaço só.
+- **Sala pequena bem usada**: Rack, sofá de dois lugares e mesa para dois.
+
+### Quartos
+
+- **Quarto de casal**: Cama ao centro, criados com luz e guarda-roupa.
+- **Suíte com closet**: Closet aberto iluminado e poltrona de leitura.
+- **Quarto com escritório**: Cama de solteiro e mesa de trabalho perto da janela.
+- **Quarto para dois**: Duas camas, criado no meio e cômoda.
+- **Quarto de tijolinho**: Cabeceira na parede de tijolo e luz de arandela.
+- **Escritório em casa**: Mesa de frente para a janela, estante e poltrona.
+
+### Varandas
+
+- **Varanda gourmet**: Churrasqueira, pia e mesa na sacada.
+- **Varanda de descanso**: Rede, poltronas e muita planta.
+- **Cantinho do café**: Mesa para dois, horta e luzes penduradas.
+- **Lounge coberto**: Sofá em L, mesa de centro e fogueira do lado de fora.
+- **Varanda com bancada de tijolo**: Bancada corrida, forno e banquetas.
+
+### Jardim e quintal
+
+- **Praça da fogueira**: Fogueira no centro, bancos em volta e varal de luzes.
+- **Deck com ombrelone**: Deck, espreguiçadeiras, ducha e palmeiras.
+- **Horta em casa**: Caixotes altos com corredor para cuidar sem abaixar.
+- **Pergolado com jantar**: Mesa comprida sob o pergolado, cercada de canteiros.
+- **Redário**: Duas redes à sombra, sobre deck.
+
+### Lavanderia e oficina
+
+- **Lavanderia com armários**: Máquina, tanque, bancada de dobrar e varal de teto.
+- **Lavanderia de corredor**: Torre de lavar e secar para espaço mínimo.
+- **Oficina na garagem**: Bancada, painel de ferramentas e estantes de aço.
+
+## Módulos
+
+- **Churrasco e forno**: churrasqueira de tijolo, churrasqueira reta com vidro, forno de pizza, fogão a lenha, fogueira de piso.
+- **Cozinha**: bancada com portas, gaveteiro com tampo, bancada com pia, bancada com cooktop, bancada de tijolo, bancada de tijolo com pia, ilha, ilha com cooktop, balcão de bar, geladeira, geladeira lado a lado, frigobar, adega, fogão de piso, torre com forno e micro-ondas, armário despensa, armário aéreo, prateleiras com objetos, coifa.
+- **Mesas e bancos**: mesa com cadeiras, mesa redonda, mesa rústica com bancos, mesa pequena para dois, banquetas, banco comprido.
+- **Sala**: sofá, sofá em l, poltrona, painel ripado com tv, rack com tv, estante com livros, mesa de centro, aparador, tapete, quadros, cortina.
+- **Quarto**: cama de casal, cama de solteiro, criado-mudo com luz, guarda-roupa, closet aberto, cômoda, mesa de trabalho.
+- **Banheiro**: vaso sanitário, lavatório com gabinete, box com chuveiro, banheira, espelho, toalheiro.
+- **Lavanderia**: máquina de lavar, lavadora e secadora em torre, tanque com gabinete, varal de teto.
+- **Jardim**: vaso com folhagem, palmeira em vaso, árvore, canteiro com plantas, horta em caixotes, jardim vertical, deck elevado, espreguiçadeira, rede com suporte, ombrelone, ducha de jardim.
+- **Oficina**: bancada de oficina, painel de ferramentas, estante de aço com caixas.
+- **Portas e janelas**: porta, porta de vidro de correr, janela, passagem aberta.
+- **Luz e ar**: pendentes, trilho de spots, plafon, arandela, luminária de piso, varal de lâmpadas, ventilador de teto.

@@ -4,6 +4,9 @@ Atualizado em 22/12/2026.
 
 ## Funciona
 
+- 52 ambientes prontos em 3D realista, 83 módulos, 53 acabamentos, 7 estilos, luz de dia e de noite.
+- Montador: paredes prontas, encaixe automático, arrastar, medidas, materiais por peça, desfazer, conferência de espaço, rascunho recuperado.
+- Desenho vira projeto com etapas, quantidades, briefing e versões.
 - Três jornadas completas: quiosque 4 × 3 m, mancha de café, sobras que viram caixa.
 - Cômodos com origem de cada medida, croqui 2D por toque, perspectiva, 3D, antes e depois.
 - Planos com versões, diferença antes de aplicar, etapas a rever, três opções comparadas por objetivo.
@@ -14,6 +17,7 @@ Atualizado em 22/12/2026.
 
 ## Limites conhecidos
 
+- O 3D foi medido só com vídeo por software. As distâncias conferidas são recomendações usuais; estrutura, chaminé, gás, água e elétrica não são calculadas.
 - Assistente é busca por regras, não IA. O contrato em `src/ai` não está ligado a provedor nem à interface.
 - Só uma fonte oficial foi lida (ver FONTES.md). Acervo sem revisão profissional.
 - Lembrete com o app fechado depende da agenda do celular.
@@ -22,6 +26,6 @@ Atualizado em 22/12/2026.
 
 ## Próximos passos
 
-1. Testar num Android real.
+1. Testar num Android real, principalmente a fluidez do 3D em aparelhos simples.
 2. Ler NR-10, NR-35 e outras fontes oficiais e registrar a data em `src/content/fontes.ts`.
 3. Ampliar guias por categoria, com revisão de profissionais.

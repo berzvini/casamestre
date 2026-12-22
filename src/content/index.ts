@@ -1,6 +1,7 @@
 import type { Doc } from '../domain/search'
 import type { Room, InventoryItem } from '../domain/types'
 import { TEMPLATES } from '../domain/templates'
+import { CATS, PRONTOS } from '../montagem/modelos'
 import { GUIAS } from './guias'
 import { PROBLEMAS } from './problemas'
 import { GLOSSARIO } from './glossario'
@@ -11,6 +12,7 @@ import { nomeCat, nomeLocal } from './taxonomia'
 export const guia = (id: string) => GUIAS.find(g => g.id === id)
 export const DOCS: Doc[] = [
   ...PROBLEMAS.map((p): Doc => ({ id: `problema:${p.id}`, tipo: 'problema', titulo: p.titulo, resumo: p.resumo, tags: p.tags, rota: `/resolver/${p.id}` })),
+  ...PRONTOS.map((p): Doc => ({ id: `pronto:${p.id}`, tipo: 'modelo', titulo: p.nome, resumo: p.resumo, tags: [...p.tags, CATS.find(c => c.id === p.cat)!.nome, 'modelo pronto', '3d'], rota: `/pronto/${p.id}` })),
   ...TEMPLATES.map((t): Doc => ({ id: `modelo:${t.id}`, tipo: 'modelo', titulo: t.titulo, resumo: t.resumo, tags: [...t.tags, nomeCat(t.categoria), ...t.locais.map(nomeLocal)], rota: `/modelo/${t.id}` })),
   ...GUIAS.map((g): Doc => ({ id: `guia:${g.id}`, tipo: g.tipo === 'referencia' ? 'referencia' : 'guia', titulo: g.titulo, resumo: g.resumo, tags: [...g.tags, nomeCat(g.categoria), ...g.locais.map(nomeLocal)], rota: `/guia/${g.id}` })),
   ...CALCS.map((c): Doc => ({ id: `calc:${c.id}`, tipo: 'calculadora', titulo: `Calculadora: ${c.nome}`, resumo: c.resumo, tags: c.tags, rota: `/calculadora/${c.id}` })),

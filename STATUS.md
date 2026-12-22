@@ -7,9 +7,10 @@ Atualizado em 22/12/2026.
 - **Meu espaço:** a pessoa mede o lugar real em 8 partes (lados, portas e aberturas, degraus, o que existe, água, luz, gás, sinais de risco), com 3D ao vivo e rascunho guardado.
 - **Montar o espaço ficou mais direto:** 13 desenhos de partida (`moldes.ts`), toque na parede do 3D para abrir a parede de frente (`src/features/parede.tsx`), arrastar e esticar com o dedo e com medida ao vivo, tamanhos comuns, duplicar.
 - **Aberturas:** churrasqueira embutida (só o quadrado), abertura livre, nicho, passa-prato, cobogó e janela basculante. Largura, altura, fundo e altura do piso editáveis; uma pode ficar em cima da outra. Abrir parede é sempre etapa de profissional, depois da avaliação.
-- **O que dá para fazer:** 53 construções em 10 grupos, com busca (pia, balcão, embutida, mureta, floreira, banco de tijolo, lareira e outras), avaliadas nesse espaço, com lugares ordenados, motivos, cuidados e "não cabe porque".
+- **O que dá para fazer:** 54 construções em 10 grupos, com busca (pia, balcão, embutida, mureta, floreira, banco de tijolo, lareira e outras), avaliadas nesse espaço, com lugares ordenados, motivos, cuidados e "não cabe porque".
 - **Excluir projetos:** na lista, no início e dentro do projeto, um ou vários, sempre com confirmação. Foto usada em outro lugar fica.
 - **Bancada primeiro, peças depois:** a bancada nasce vazia e pequena (a partir de 40 cm). Pia, cooktop, micro-ondas e lixeira entram um a um (`Mod.em`), com arraste numa vista de cima (`src/features/bancada.tsx`). Os apoios se afastam dos furos e dos canos marcados.
+- **Sob medida** (`src/montagem/sob.ts`, `src/features/sob-medida.tsx`): vista de frente editável com o dedo. Apoios ou divisões à mão, conteúdo e largura exata de cada vão, tampo passando da base em qualquer lado, fundo aberto ou fechado, continuação em L ou U, desfazer. Bancada solta em qualquer lugar (`bancada-tijolo-solta`); o balcão pronto pode ser convertido. Fica em `Mod.sob`; sem esse campo, tudo funciona como antes.
 - **Perguntas do app** (`src/montagem/perguntas.ts`): usar a parede que já existe como fundo ou ponta, fechar fresta, altura em blocos inteiros, fundo com menos corte, pia mais perto do cano, pia e cooktop mais afastados. Parede usada vira etapa de conferência; ponta apoiada na parede é etapa de profissional.
 - **Medidas do que foi comprado:** tijolo e junta, grossura do tampo, peça e caixa de revestimento, rendimento dos sacos, barra de ferro, cuba, cooktop e aparelhos. Mudam desenho, fiadas e quantidades.
 - **Plano no espaço real:** só o que é novo, com 3D por etapa, planta cotada, vista da base, contagem de blocos e 62 erros comuns filtrados pela obra.
@@ -17,7 +18,7 @@ Atualizado em 22/12/2026.
 - **Tampo de concreto feito na obra:** bancada de tijolo com vão de até 90 cm. Confirmação do profissional, fôrma, ferro, amarração, concreto, cura, desforma e selador, com 3D e quantidades por etapa.
 - **Imagens:** 167 figuras próprias (`public/figuras`). No plano feito no espaço da pessoa, cada tipo de ação tem figura. 18 tutoriais em `/aulas`.
 - **Ferramentas:** ficha com imagem, uso e saída para quem não tem. Proteção pessoal não tem substituto. O que a pessoa marca vale para todos os projetos.
-- 52 ambientes prontos em 3D realista, 103 módulos, 53 acabamentos, 7 estilos, luz de dia e de noite.
+- 52 ambientes prontos em 3D realista, 104 módulos, 53 acabamentos, 7 estilos, luz de dia e de noite.
 - Montador: paredes prontas, encaixe automático, arrastar, medidas, materiais por peça, desfazer, conferência de espaço, rascunho recuperado.
 - Desenho vira projeto com etapas, quantidades, briefing e versões.
 - Três jornadas completas: quiosque 4 × 3 m, mancha de café, sobras que viram caixa.
@@ -31,6 +32,7 @@ Atualizado em 22/12/2026.
 ## Limites conhecidos
 
 - O app não sabe se a parede existente aguenta: ele manda conferir e, na dúvida, chamar profissional. Tampo com um lado apoiado na parede não tem cálculo de suporte.
+- Sob medida: vão acima de 90 cm e tampo passando mais de 5 cm da base geram aviso, não cálculo. Quem define o suporte é a marmoraria. Balcão em dois níveis e formato curvo ou inclinado ainda não existem.
 - Tampo de concreto: 6 cm, ferro de 6,3 mm a cada 15 cm e cobrimento de 2,5 cm são ponto de partida, sem cálculo. A etapa do profissional trava a fôrma. Prazo de cura e de escora não é informado: nenhuma fonte oficial foi lida.
 - Os 61 guias antigos e os planos dos ambientes prontos ainda têm poucas figuras; só os planos no espaço da pessoa têm figura por ação.
 - Passo a passo completo para fazer sozinho: bancadas, balcão, mureta, floreira, banco e lenheiro de tijolo. As outras construções novas (lareira, grelha, pergolado, guarda-corpo, painel, mesa fixa, casinha do botijão, casa de cachorro) têm roteiro para o profissional: o que mostrar, perguntar e conferir.

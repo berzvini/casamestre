@@ -1,7 +1,7 @@
 import type { Lado, Mod, Montagem } from './tipos'
 import { LADOS } from './tipos'
-import { base, dims, nivel, nomeMod, passaGente, planta, itens, parte, temAgua, temFogo, temGas, tipo, tipoItem } from './modulos'
-import { ALV, SEM_TAMPO, vaos } from './alvenaria'
+import { base, dims, nivel, nomeMod, passaGente, planta, fundoUtil, itens, parte, sobraDe, temAgua, temFogo, temGas, tipo, tipoItem, tipoVao } from './modulos'
+import { ALV, SEM_TAMPO, blocoDe, eixos, furosDe, noEixo, partes, temVaos, vaos } from './alvenaria'
 import { medida } from '../domain/util'
 
 const lim = (v: number, a: number, b: number) => Math.min(Math.max(v, a), Math.max(a, b))
@@ -51,14 +51,29 @@ export const ativos = (g: Montagem) => g.mods.filter(m => !m.sai && tipo(m.t))
 /** Conferência geométrica. As distâncias são recomendações usuais de projeto, não norma técnica. */
 /** Pia, cooktop e o resto cabem nesta bancada, sem um em cima do outro? */
 function emCima(m: Mod, g: Montagem): Ponto[] {
-  if (!m.em?.length) return []; const o: Ponto[] = [], { w, d } = dims(m), its = itens(m), N = (t: string) => tipoItem(t)!.nome, P = (nivel: Ponto['nivel'], texto: string) => o.push({ nivel, texto, ids: [m.id] })
-  for (const i of its) { const q = tipoItem(i.t)!, b = q.furo ? beiraItem(m, g) : 0; if (i.d > d - q.folga + 1) P('erro', `${N(i.t)} de ${medida(i.d)} de fundo não cabe numa bancada de ${medida(d)}. Precisa de ${medida(i.d + q.folga)}.`); else if (i.x - i.w / 2 < b - 1 || i.x + i.w / 2 > w - b + 1) P('erro', `${N(i.t)} fica em cima do apoio da ponta ou sai da bancada. Mude o lugar ou aumente a bancada.`) }
+  if (!m.em?.length) return []; const o: Ponto[] = [], { w } = dims(m), d = fundoUtil(m), [be, bd] = beiras(m, g), its = itens(m), N = (t: string) => tipoItem(t)!.nome, P = (nivel: Ponto['nivel'], texto: string) => o.push({ nivel, texto, ids: [m.id] })
+  for (const i of its) { const q = tipoItem(i.t)!, b0 = q.furo ? be : 0, b1 = q.furo ? bd : 0; if (i.d > d - q.folga + 1) P('erro', `${N(i.t)} de ${medida(i.d)} de fundo não cabe numa bancada de ${medida(d)}. Precisa de ${medida(i.d + q.folga)}.`); else if (i.x - i.w / 2 < b0 - 1 || i.x + i.w / 2 > w - b1 + 1) P('erro', `${N(i.t)} fica em cima do apoio da ponta ou sai da bancada. Mude o lugar ou aumente a bancada.`) }
   for (let a = 0; a < its.length; a++) for (let b = a + 1; b < its.length; b++) { const p = its[a], q = its[b], v = Math.abs(p.x - q.x) - (p.w + q.w) / 2; if (v < 40) P('erro', `${N(p.t)} e ${N(q.t).toLowerCase()} estão perto demais: precisa sobrar pelo menos 4 cm de tampo entre os dois.`); else if (v < 300 && [p.t, q.t].sort().join() === 'cooktop,cuba') P('aviso', `A pia está a ${medida(v)} do cooktop. Com menos de 30 cm, respinga água na panela quente.`) }
-  const v = ALV.has(m.t) && !SEM_TAMPO.has(m.t) ? Math.max(...vaos(m, g)) : 0; if (v > 901) P('aviso', `Um pedaço de ${medida(v)} fica sem apoio embaixo, porque os furos estão juntos. O app pede até 90 cm. Afaste um do outro ou use peças menores.`)
+  const v = ALV.has(m.t) && !SEM_TAMPO.has(m.t) ? Math.max(...vaos(m, g)) : 0; if (v > 901 && !m.sob?.ap) P('aviso', `Um pedaço de ${medida(v)} fica sem apoio embaixo, porque os furos estão juntos. O app pede até 90 cm. Afaste um do outro ou use peças menores.`)
+  return o
+}
+/** O que a pessoa escolheu à mão nos apoios, nos vãos e no tampo. */
+function sobMedida(m: Mod, g: Montagem): Ponto[] {
+  if (!m.sob) return []; const o: Ponto[] = [], P = (nivel: Ponto['nivel'], texto: string) => o.push({ nivel, texto, ids: [m.id] }), { w, d } = dims(m), s = sobraDe(m), fs = furosDe(m), N = (t: string) => tipoItem(t)!.nome.toLowerCase()
+  if (ALV.has(m.t) && !SEM_TAMPO.has(m.t)) {
+    const e = blocoDe(g).e, x = eixos(m, g).x; if (d - s.frente - s.tras < e * 2) P('erro', `A base ficou com ${medida(Math.max(0, d - s.frente - s.tras))} de fundo. Diminua o que o tampo passa ou aumente o fundo.`); if (w - s.esq - s.dir < e * 2 + 100) P('erro', 'A base ficou curta demais para dois apoios. Diminua o que o tampo passa para os lados.')
+    for (const f of fs) if (x.some(v => Math.abs(v - f.x) < (f.w + e) / 2 - 1)) P('erro', `Um apoio fica bem embaixo: ${N(f.t)}. Arraste o apoio, mude o lugar da peça ou toque em Arrumar sozinho.`)
+    if (m.sob.ap) { const v = Math.max(...vaos(m, g)); if (v > 901) P('aviso', `Um vão ficou com ${medida(v)}. O app pede até 90 cm: ponha mais um apoio ou confirme com a marmoraria.`); for (const p of g.mods.filter(p => !p.sai && ['ponto-agua', 'ponto-esgoto'].includes(p.t) && ladoDe(p.rot) === ladoDe(m.rot) && longe(m, p) < 60 && base(p, g) < base(m, g) + dims(m).h)) if (x.some(v => Math.abs(v - noEixo(m, p.x, p.y)) < e / 2 + 20)) P('aviso', `Um apoio cai em cima do cano que você marcou: ${nomeMod(p).toLowerCase()}. Mova o apoio.`) }
+    const fora = ([['frente', 'na frente'], ['tras', 'atrás'], ['esq', 'à esquerda'], ['dir', 'à direita']] as const).filter(([k]) => s[k] > 50); if (fora.length) P('aviso', `O tampo passa da base ${fora.map(([k, n]) => `${medida(s[k])} ${n}`).join(', ')}. A marmoraria define se precisa de suporte embaixo.`)
+  }
+  if (temVaos(m) && m.sob.vaos) partes(m, g).forEach((v, i) => { const em = (t: string) => itens(m).some(q => q.t === t && q.x + q.w / 2 > v.a + 20 && q.x - q.w / 2 < v.b - 20), n = tipoVao(v.t).nome.toLowerCase()
+    if (em('cuba') && v.t === 'gavetas') P('aviso', `Vão ${i + 1}: gavetas embaixo da pia. A cuba e o sifão ocupam esse lugar. Portas funcionam melhor.`); if (em('cuba') && v.t === 'fechado') P('aviso', `Vão ${i + 1}: fechado com tijolo embaixo da pia. Ninguém alcança o sifão para limpar ou consertar.`); if (em('cuba') && v.t === 'aparelho') P('aviso', `Vão ${i + 1}: aparelho elétrico embaixo da pia. Um vazamento cai em cima dele. Escolha outro vão.`)
+    if (em('cooktop') && v.t === 'lenha') P('erro', `Vão ${i + 1}: lenha embaixo do cooktop pode pegar fogo. Escolha outro vão.`); if (em('cooktop') && ['portas', 'gavetas', 'fechado', 'aparelho'].includes(v.t)) P('aviso', `Vão ${i + 1}: ${n} embaixo do cooktop. Pergunte ao profissional de gás sobre ventilação e acesso ao registro.`); if (v.w < 150 && v.t !== 'fechado') P('aviso', `O vão ${i + 1} tem só ${medida(Math.round(v.w))}. É difícil de limpar e de assentar os blocos.`) })
   return o
 }
 /** Quanto o buraco precisa ficar longe da ponta: a grossura do apoio e mais 2 cm. */
-export const beiraItem = (m: Mod, g: Montagem) => /tijolo|^balcao/.test(m.t) ? (g.real?.bloco?.e ?? 90) + 20 : 40
+export const beiras = (m: Mod, g: Montagem): [number, number] => { const s = sobraDe(m), b = /tijolo|^balcao/.test(m.t) ? (g.real?.bloco?.e ?? 90) + 20 : 40; return [s.esq + b, s.dir + b] }
+export const beiraItem = (m: Mod, g: Montagem) => Math.max(...beiras(m, g))
 export function conferir(g: Montagem): Ponto[] {
   const o: Ponto[] = [], ms = ativos(g), N = nomeMod, V = (m: Mod) => tipo(m.t)!.onde === 'vao'
   const vol = (m: Mod) => ({ p: planta(m), z: base(m, g), h: dims(m).h })
@@ -82,7 +97,7 @@ export function conferir(g: Montagem): Ponto[] {
     const mf = parte(m, 'cooktop'); if (temFogo(m) && ms.some(x => x.t === 'cortina' && cruza({ x: planta(mf).x - 600, y: planta(mf).y - 600, w: planta(mf).w + 1200, d: planta(mf).d + 1200 }, planta(x)))) o.push({ nivel: 'aviso', texto: `Cortina perto demais de ${t.nome.toLowerCase()}.`, ids: [m.id] })
     if (temFogo(m) && ms.some(x => (x.t.startsWith('geladeira') || x.t === 'frigobar') && cruza({ x: planta(mf).x - 60, y: planta(mf).y - 60, w: planta(mf).w + 120, d: planta(mf).d + 120 }, planta(x)))) o.push({ nivel: 'aviso', texto: `Geladeira encostada em ${t.nome.toLowerCase()}. Deixe um módulo entre os dois.`, ids: [m.id] })
   }
-  for (const m of ms) o.push(...emCima(m, g))
+  for (const m of ms) o.push(...emCima(m, g), ...sobMedida(m, g))
   if (g.real) return doLugar(g, ms, o)
   if (g.base === 'interno' && !ms.some(passaGente) && LADOS.every(l => g.paredes[l] === 'cheia')) o.push({ nivel: 'erro', texto: 'Falta uma porta ou passagem.', ids: [] })
   if (!o.some(x => x.nivel === 'erro')) o.push({ nivel: 'bom', texto: 'Tudo cabe: nenhum módulo bate em outro nem sai do espaço.', ids: [] })

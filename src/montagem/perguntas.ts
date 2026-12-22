@@ -2,7 +2,7 @@ import type { Mod, Montagem } from './tipos'
 import { ALV, SEM_TAMPO, baseAlvenaria, blocoDe, espTampo, noEixo, paredeEm, usaFundo, usaPonta, type Ponta } from './alvenaria'
 import { nomeAcab } from './acabamentos'
 import { base, dims, itens, temPia, tipo, tipoItem } from './modulos'
-import { beiraItem, compLado, conferir, daEsquerda, ladoDe, porEsquerda } from './regras'
+import { beiras, compLado, conferir, daEsquerda, ladoDe, porEsquerda } from './regras'
 import { ajeitar, porItem, trechos } from './ideias'
 import { trena } from '../domain/util'
 /* O app olha o desenho, nota o que dá para aproveitar e pergunta. Cada resposta já é a peça pronta com aquela escolha. */
@@ -22,7 +22,7 @@ export function perguntas(m: Mod, g: Montagem): Pergunta[] {
   }
   if (parede && t.lw) {
     const L = compLado(g, l), e = daEsquerda(m, g), sem = { ...g, mods: g.mods.filter(x => x.id !== m.id) }, s = trechos(sem, l, q.d, q.h, base(m, g)).find(([a, b]) => a <= e + 6 && b >= e + q.w - 6)
-    if (s) for (const [k, v] of [['esquerda', e - s[0]], ['direita', s[1] - e - q.w]] as const) if (v > 15 && v < 350 && q.w + v <= t.lw[1]) { const esq = k === 'esquerda', n = porEsquerda({ ...m, w: q.w + v, ...(m.em && esq ? { em: m.em.map(i => ({ ...i, x: i.x + v })) } : {}) }, g, l, esq ? s[0] : e); if (semErro(n, g)) o.push({ id: 'folga-' + k, some: true, titulo: `Sobram ${cm(v)} à ${k}. Fechar esse espaço?`, texto: 'Fresta estreita junta sujeira e é difícil de limpar.', op: [{ nome: `Esticar até ${(esq ? s[0] < 6 : s[1] > L - 6) ? 'a parede' : 'encostar'}`, nota: `${cm(q.w + v)} de largura`, on: false, m: n }, { nome: 'Deixar assim', on: false, m }] }) }
+    if (s) for (const [k, v] of [['esquerda', e - s[0]], ['direita', s[1] - e - q.w]] as const) if (v > 15 && v < 350 && q.w + v <= t.lw[1]) { const esq = k === 'esquerda', n = porEsquerda({ ...m, w: q.w + v, ...(m.em && esq ? { em: m.em.map(i => ({ ...i, x: i.x + v })) } : {}), ...(m.sob?.ap && esq ? { sob: { ...m.sob, ap: m.sob.ap.map(x => x + v) } } : {}) }, g, l, esq ? s[0] : e); if (semErro(n, g)) o.push({ id: 'folga-' + k, some: true, titulo: `Sobram ${cm(v)} à ${k}. Fechar esse espaço?`, texto: 'Fresta estreita junta sujeira e é difícil de limpar.', op: [{ nome: `Esticar até ${(esq ? s[0] < 6 : s[1] > L - 6) ? 'a parede' : 'encostar'}`, nota: `${cm(q.w + v)} de largura`, on: false, m: n }, { nome: 'Deixar assim', on: false, m }] }) }
   }
   if (alv && t.lh) {
     const b = blocoDe(g), B = baseAlvenaria(m, g), passo = b.h + b.j, op = [B.fiadas, B.fiadas + 1].map(n => n * passo + espTampo(m, g)).filter(h => h >= t.lh![0] && h <= t.lh![1]).sort((x, y) => Math.abs(x - q.h) - Math.abs(y - q.h))[0]
@@ -34,7 +34,7 @@ export function perguntas(m: Mod, g: Montagem): Pergunta[] {
     if (a !== undefined && a > -400 && a < q.w + 400 && n && x !== undefined && Math.abs(i.x - a) - Math.abs(x - a) > 80) o.push({ id: 'agua', some: true, titulo: `A água chega a ${cm(Math.abs(i.x - a))} do meio da pia. Pôr a pia mais perto do cano?`, op: [{ nome: 'Sim, mudar a pia', on: false, m: ajeitar(n, g) }, { nome: 'Deixar onde está', on: false, m }] })
   }
   if (m.em) {
-    const c = m.em.find(x => x.t === 'cuba'), f = m.em.find(x => x.t === 'cooktop'); if (c && f) { const [a, b] = c.x < f.x ? [c, f] : [f, c], v = b.x - a.x - (a.w + b.w) / 2, k = beiraItem(m, g), xa = Math.ceil(k + a.w / 2), xb = Math.floor(q.w - k - b.w / 2), n = { ...m, em: m.em.map(i => i.id === a.id ? { ...i, x: xa } : i.id === b.id ? { ...i, x: xb } : i) }, v1 = xb - xa - (a.w + b.w) / 2; if (v < 300 && v1 > v + 40 && semErro(n, g)) o.push({ id: 'perto', some: true, titulo: `Pia e cooktop estão a ${cm(v)}. Afastar para não respingar?`, op: [{ nome: `Afastar para ${cm(v1)}`, on: false, m: n }, { nome: 'Deixar assim', on: false, m }] }) }
+    const c = m.em.find(x => x.t === 'cuba'), f = m.em.find(x => x.t === 'cooktop'); if (c && f) { const [a, b] = c.x < f.x ? [c, f] : [f, c], v = b.x - a.x - (a.w + b.w) / 2, [ke, kd] = beiras(m, g), xa = Math.ceil(ke + a.w / 2), xb = Math.floor(q.w - kd - b.w / 2), n = { ...m, em: m.em.map(i => i.id === a.id ? { ...i, x: xa } : i.id === b.id ? { ...i, x: xb } : i) }, v1 = xb - xa - (a.w + b.w) / 2; if (v < 300 && v1 > v + 40 && semErro(n, g)) o.push({ id: 'perto', some: true, titulo: `Pia e cooktop estão a ${cm(v)}. Afastar para não respingar?`, op: [{ nome: `Afastar para ${cm(v1)}`, on: false, m: n }, { nome: 'Deixar assim', on: false, m }] }) }
   }
   return o
 }

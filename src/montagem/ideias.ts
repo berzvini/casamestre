@@ -1,8 +1,8 @@
 import type { Lado, Mod, Montagem } from './tipos'
 import { LADOS } from './tipos'
-import { base, dims, nivel, nomeMod, passaGente, planta, parte, soltar, temAgua, temFogo, temGas, temPia, itens, tipo, tipoItem } from './modulos'
-import { noEixo } from './alvenaria'
-import { ativos, beiraItem, compLado, conferir, daEsquerda, ladoDe, livreNaFrente, longe, pegada, perto1, porEsquerda, rotDe, type Ponto } from './regras'
+import { base, dims, fundoUtil, nivel, nomeMod, passaGente, planta, parte, soltar, temAgua, temFogo, temGas, temPia, itens, tipo, tipoItem } from './modulos'
+import { ALV, blocoDe, eixos, noEixo } from './alvenaria'
+import { ativos, beiras, compLado, conferir, daEsquerda, ladoDe, livreNaFrente, longe, pegada, perto1, porEsquerda, rotDe, type Ponto } from './regras'
 import { CONJUNTOS, colocar } from './colocar'
 import { trena, uid } from '../domain/util'
 /* Sugestões calculadas em cima do espaço real. Cada motivo exibido vem de uma medida do desenho; nada é opinião solta. */
@@ -11,6 +11,7 @@ const D = (id: string, nome: string, img: string, grupo: string, modo: Desejo['m
 export const GRUPOS_D = ['Pia e bancada', 'Fogo', 'Abrir na parede', 'Feito de tijolo', 'Mesas e bancos', 'Guardar', 'Aparelhos e lavanderia', 'Jardim e lazer', 'Banheiro', 'Acabar e enfeitar']
 export const DESEJOS: Desejo[] = [
   D('bancada', 'Bancada', 'bancada-tijolo', 'Pia e bancada', 'parede', ['bancada-tijolo', 'bancada'], { larguras: [600, 800, 1000, 1200, 1500, 2000], pref: 1200, busca: 'balcão apoio pia cooktop' }),
+  D('solta', 'Balcão solto ou ilha de tijolo', 'bancada-tijolo-solta', 'Pia e bancada', 'livre', ['bancada-tijolo-solta'], { busca: 'península ilha bancada sob medida meio' }),
   D('pia', 'Pia', 'bancada-tijolo-pia', 'Pia e bancada', 'parede', ['bancada-tijolo', 'bancada'], { larguras: [700, 800, 1000, 1200, 1500], pref: 1000, com: ['cuba'], busca: 'cuba torneira' }),
   D('balcao', 'Balcão', 'balcao', 'Pia e bancada', 'balcao', ['balcao'], { larguras: [1000, 1200, 1500, 2000, 2500], pref: 1500, busca: 'bar' }),
   D('churrasqueira', 'Churrasqueira', 'churrasqueira', 'Fogo', 'parede', ['churrasqueira', 'churrasqueira-moderna'], { larguras: [900, 1000, 1200] }),
@@ -113,14 +114,14 @@ function posicoes(g: Montagem, l: Lado, [a, b]: [number, number], w: number): nu
 }
 /** Lugar livre em cima da bancada para mais uma peça: perto do cano ou do gás, e com pia longe do fogo. */
 export function porItem(m: Mod, t: string, g: Montagem, fixo?: { w: number; d: number }): Mod | null {
-  const q = tipoItem(t)!, { w, d } = dims(m), b = q.furo ? beiraItem(m, g) : 0, its = itens(m), op = fixo ? [fixo] : [{ w: q.w, d: q.d }, ...[...q.tam].reverse().map(([, a, c]) => ({ w: a, d: c })).filter(x => x.w < q.w), { w: Math.max(q.lw[0], Math.floor((w - 2 * b) / 10) * 10), d: Math.max(q.ld[0], Math.min(q.d, d - q.folga)) }], ao = (p: string) => { const x = g.mods.filter(k => k.t === p && !k.sai && ladoDe(k.rot) === ladoDe(m.rot)).map(k => noEixo(m, k.x, k.y) + w / 2).sort((i, j) => Math.abs(i - w / 2) - Math.abs(j - w / 2))[0]; return x === undefined ? undefined : Math.min(w, Math.max(0, x)) }
+  const q = tipoItem(t)!, { w } = dims(m), d = fundoUtil(m), [be, bd] = q.furo ? beiras(m, g) : [0, 0], ex = q.furo && m.sob?.ap && ALV.has(m.t) ? eixos(m, g).x.map(v => v + w / 2) : [], eb = blocoDe(g).e, its = itens(m), op = fixo ? [fixo] : [{ w: q.w, d: q.d }, ...[...q.tam].reverse().map(([, a, c]) => ({ w: a, d: c })).filter(x => x.w < q.w), { w: Math.max(q.lw[0], Math.floor((w - be - bd) / 10) * 10), d: Math.max(q.ld[0], Math.min(q.d, d - q.folga)) }], ao = (p: string) => { const x = g.mods.filter(k => k.t === p && !k.sai && ladoDe(k.rot) === ladoDe(m.rot)).map(k => noEixo(m, k.x, k.y) + w / 2).sort((i, j) => Math.abs(i - w / 2) - Math.abs(j - w / 2))[0]; return x === undefined ? undefined : Math.min(w, Math.max(0, x)) }
   for (const o of op) { if (o.d > d - q.folga) o.d = d - q.folga; if (o.d < q.ld[0]) continue; const outro = its.find(i => i.t === (t === 'cuba' ? 'cooktop' : 'cuba')), alvo = (t === 'cuba' ? ao('ponto-agua') : t === 'cooktop' ? ao('ponto-gas') : undefined) ?? (outro ? (outro.x > w / 2 ? 0 : w) : its.length ? w : w >= 1500 ? w * .3 : w / 2); let best = -1, nota = 9e9
-    for (let x = Math.ceil((b + o.w / 2) / 10) * 10; x <= w - b - o.w / 2; x += 10) { let n = Math.abs(x - alvo); for (const i of its) { const v = Math.abs(x - i.x) - (o.w + i.w) / 2; if (v < 40) n = 9e9; else if (v < 300 && t !== i.t && ['cuba', 'cooktop'].includes(t) && ['cuba', 'cooktop'].includes(i.t)) n += 5000 - v } if (n < nota) { nota = n; best = x } }
+    for (let x = Math.ceil((be + o.w / 2) / 10) * 10; x <= w - bd - o.w / 2; x += 10) { let n = Math.abs(x - alvo); if (ex.some(v => Math.abs(v - x) < (o.w + eb) / 2)) n = 9e9; for (const i of its) { const v = Math.abs(x - i.x) - (o.w + i.w) / 2; if (v < 40) n = 9e9; else if (v < 300 && t !== i.t && ['cuba', 'cooktop'].includes(t) && ['cuba', 'cooktop'].includes(i.t)) n += 5000 - v } if (n < nota && n < 9e9) { nota = n; best = x } }
     if (best >= 0 && nota < 9e9) return { ...m, em: [...its, { id: uid(), t, x: best, w: o.w, d: o.d }] } }
   return null
 }
 /** Depois de mudar o tamanho da bancada, traz de volta para dentro o que ficou para fora. */
-export function ajeitar(m: Mod, g: Montagem): Mod { if (!m.em?.length) return m; const w = dims(m).w; return { ...m, em: m.em.map(i => { const b = (tipoItem(i.t)?.furo ? beiraItem(m, g) : 0) + i.w / 2; return { ...i, x: b > w / 2 ? w / 2 : Math.min(w - b, Math.max(b, i.x)) } }) } }
+export function ajeitar(m: Mod, g: Montagem): Mod { if (!m.em?.length && !m.sob?.ap) return m; const w = dims(m).w, [e, d] = beiras(m, g), ap = m.sob?.ap?.filter(v => v > e && v < w - d); return { ...m, ...(m.sob?.ap ? { sob: { ...m.sob, ap, vaos: m.sob.vaos?.slice(0, ap!.length + 1) } } : {}), ...(m.em ? { em: m.em.map(i => { const f = tipoItem(i.t)?.furo, a = (f ? e : 0) + i.w / 2, b = w - (f ? d : 0) - i.w / 2; return { ...i, x: a > b ? (a + b) / 2 : Math.min(b, Math.max(a, i.x)) } }) } : {}) } }
 export function sugerir(d: Desejo, g: Montagem, max = 6): { ideias: Ideia[]; nao?: string } {
   if (d.fora && g.base === 'interno') return { ideias: [], nao: d.fora }
   const o: Ideia[] = []; let motivo = ''

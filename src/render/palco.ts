@@ -5,8 +5,8 @@ import { construir, semente } from './pecas'
 import { aoMudar, limparMateriais, material, sorteio } from './texturas'
 import type { Lado, Mod, Montagem, Slot } from '../montagem/tipos'
 import { LADOS, SLOTS } from '../montagem/tipos'
-import { planta, base, dims, itens, tipo } from '../montagem/modulos'
-import { ALV, SEM_TAMPO, TC, baseAlvenaria, blocoDe, concreto, eixos, usaFundo, espTampo } from '../montagem/alvenaria'
+import { planta, base, centroZ, dims, itens, sobraDe, tipo } from '../montagem/modulos'
+import { ALV, SEM_TAMPO, TC, baseAlvenaria, blocoDe, concreto, eixos, partes, temVaos, usaFundo, espTampo } from '../montagem/alvenaria'
 import { assentar, ladoDe, vaza } from '../montagem/regras'
 
 const ESP = 130, K = .001
@@ -94,7 +94,7 @@ function fazFase(m: Mod, g: Montagem, f: number): T.Group {
 }
 const matParede = (g: Montagem, l: Lado) => g.real?.muros[l]?.mat ?? (g.destaque === l ? g.ac.destaque : g.ac.parede)
 export function fazModulo(m: Mod, g: Montagem): { grupo: T.Group; luzes: T.Vector4[] } {
-  const o = new Obra(), t = tipo(m.t), q = dims(m), s = (x: Slot) => m.ac?.[x] ?? (x === 'parede' && t?.onde === 'vao' ? matParede(g, ladoDe(m.rot)) : g.ac[x]), sm = semente(m.id + m.t); construir(m.t, { o, ...q, s, parede: !g.real && t?.onde !== 'livre' && g.paredes[ladoDe(m.rot)] === 'cheia', r: sm.r, n: sm.n, its: itens(m), b: g.real && ALV.has(m.t) && !SEM_TAMPO.has(m.t) && m.t !== 'balcao' ? (B => ({ muros: B.muros, x: eixos(m, g).x, alvo: B.alvo, e: blocoDe(g).e }))(baseAlvenaria(m, g)) : undefined, leve: /^[jk]/.test(m.id) })
+  const o = new Obra(), t = tipo(m.t), q = dims(m), s = (x: Slot) => m.ac?.[x] ?? (x === 'parede' && t?.onde === 'vao' ? matParede(g, ladoDe(m.rot)) : g.ac[x]), sm = semente(m.id + m.t); construir(m.t, { o, ...q, s, parede: !g.real && t?.onde !== 'livre' && g.paredes[ladoDe(m.rot)] === 'cheia', r: sm.r, n: sm.n, its: itens(m), v: temVaos(m) && (ALV.has(m.t) ? !!g.real || !!m.sob : !!m.sob) ? partes(m, g) : undefined, sob: m.sob ? { ...sobraDe(m), cz: centroZ(m) } : undefined, b: (g.real || m.sob) && ALV.has(m.t) && !SEM_TAMPO.has(m.t) && m.t !== 'balcao' ? (B => ({ muros: B.muros, x: eixos(m, g).x, alvo: B.alvo, e: blocoDe(g).e }))(baseAlvenaria(m, g)) : undefined, leve: /^[jk]/.test(m.id) })
   const G = o.fim(); G.name = m.id; posicionar(G, m, g); if (t && t.onde !== 'teto' && t.onde !== 'alto' && t.onde !== 'vao' && !t.chato) G.add(sombra(q.w, q.d, t.id === 'arvore' ? .25 : .55))
   const a = -m.rot * Math.PI / 180, by = base(m, g); return { grupo: G, luzes: o.luzes.map(l => new T.Vector4((m.x + l.x * Math.cos(a) + l.z * Math.sin(a)) * K, (by + l.y) * K, (m.y - l.x * Math.sin(a) + l.z * Math.cos(a)) * K, l.f)) }
 }
@@ -122,7 +122,7 @@ export class Palco {
   pedir() { if (!this.pend && this.vivo) this.pend = requestAnimationFrame(() => { this.pend = 0; this.desenhar() }) }
   mostrar(g: Montagem, op: Opcoes = {}) {
     const novo = !this.g; this.g = g; this.op = { ...this.op, ...op }; const dentro = g.base === 'interno'
-    const sm = (m: Mod) => { const t = tipo(m.t), l = ladoDe(m.rot); return JSON.stringify([m.t, m.w, m.d, m.h, t?.onde !== 'livre' && g.paredes[l] === 'cheia', SLOTS.filter(s => t?.slots.includes(s)).map(s => m.ac?.[s] ?? g.ac[s]), /churrasq|lenha/.test(m.t) ? g.ac.revest : 0, t?.onde === 'vao' ? matParede(g, l) : 0, this.op.fases?.[m.id], g.real && ALV.has(m.t) ? [m.em, m.usa, g.real.bloco, g.real.compras?.tampo, m.ac, eixos(m, g), usaFundo(m, g)] : m.em]) }
+    const sm = (m: Mod) => { const t = tipo(m.t), l = ladoDe(m.rot); return JSON.stringify([m.t, m.w, m.d, m.h, t?.onde !== 'livre' && g.paredes[l] === 'cheia', SLOTS.filter(s => t?.slots.includes(s)).map(s => m.ac?.[s] ?? g.ac[s]), /churrasq|lenha/.test(m.t) ? g.ac.revest : 0, t?.onde === 'vao' ? matParede(g, l) : 0, this.op.fases?.[m.id], g.real && ALV.has(m.t) ? [m.em, m.usa, m.sob, g.real.bloco, g.real.compras?.tampo, m.ac, eixos(m, g), usaFundo(m, g)] : [m.em, m.sob]]) }
     const vivos = new Set(g.mods.map(m => m.id)); for (const [id, x] of this.mods) if (!vivos.has(id)) { this.tirar(x.grupo); this.mods.delete(id) }
     for (const m of g.mods) { const s = sm(m), a = this.mods.get(m.id), pos = JSON.stringify([m.x, m.y, m.rot, base(m, g)]); if (a && a.sig === s && a.grupo.userData.pos === pos) continue; if (a?.sig === s) { posicionar(a.grupo, m, g); a.luzes = fazLuz(m, g, a.luzes, a.grupo.userData.m as Mod); a.grupo.userData = { pos, m } } else { if (a) this.tirar(a.grupo); const fs = this.op.fases?.[m.id], n = fs === undefined ? fazModulo(m, g) : { grupo: fazFase(m, g, fs), luzes: [] }; n.grupo.userData = { pos, m }; this.cena.add(n.grupo); this.mods.set(m.id, { sig: s, ...n }) } }
     const se = JSON.stringify([g.base, g.w, g.d, g.h, g.paredes, g.destaque, g.cobertura, g.pilares, g.ac, g.real?.muros, g.real?.entrada, g.mods.filter(m => tipo(m.t)?.onde === 'vao'), g.mods.filter(m => tipo(m.t)?.onde === 'vao' && this.op.fases?.[m.id] === 0).map(m => m.id)])

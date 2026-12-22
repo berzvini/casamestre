@@ -12,7 +12,7 @@ export interface Tipo {
   /** ponto de instalação: só marca onde fica */ ponto?: boolean
 }
 const t = (id: string, nome: string, grupo: string, [w, d, h]: [number, number, number], onde: Tipo['onde'], slots: Slot[], serv: Servico[], x: Partial<Tipo> = {}): Tipo => ({ id, nome, grupo, w, d, h, onde, slots, serv, ...x })
-const BAN = { ld: [350, 800] as [number, number], lh: [800, 1000] as [number, number], frente: 900 }
+const BAN = { ld: [250, 1200] as [number, number], lh: [400, 1200] as [number, number], frente: 900 }
 export const GRUPOS = ['Churrasco e forno', 'Cozinha', 'Mesas e bancos', 'Sala', 'Quarto', 'Banheiro', 'Lavanderia', 'Jardim', 'Oficina', 'Portas e janelas', 'Muros e fechamentos', 'Luz e ar', 'Do local']
 export const TIPOS: Tipo[] = [
   t('churrasqueira', 'Churrasqueira de tijolo', 'Churrasco e forno', [1000, 700, 2400], 'parede', ['revest', 'tampo'], ['pedreiro'], { lw: [800, 1600], lh: [2000, 3500], frente: 1000, fogo: true }),
@@ -20,11 +20,12 @@ export const TIPOS: Tipo[] = [
   t('forno-pizza', 'Forno de pizza', 'Churrasco e forno', [1200, 1200, 1900], 'livre', ['revest', 'tampo'], ['pedreiro'], { lw: [1000, 1500], ld: [1000, 1500], frente: 1000, fogo: true }),
   t('fogao-lenha', 'Fogão a lenha', 'Churrasco e forno', [1400, 700, 850], 'parede', ['revest', 'tampo'], ['pedreiro'], { lw: [1100, 2000], frente: 1000, fogo: true }),
   t('fogueira', 'Fogueira de piso', 'Churrasco e forno', [1000, 1000, 350], 'livre', ['revest'], ['pedreiro'], { lw: [800, 1500], ld: [800, 1500], fogo: true, frente: 0 }),
-  t('bancada', 'Bancada com portas', 'Cozinha', [1200, 600, 900], 'parede', ['tampo', 'movel', 'revest', 'metal'], ['marmoraria', 'marceneiro'], { lw: [300, 4000], ...BAN }),
+  t('bancada', 'Bancada com portas', 'Cozinha', [1200, 600, 900], 'parede', ['tampo', 'movel', 'revest', 'metal'], ['marmoraria', 'marceneiro'], { lw: [300, 6000], ...BAN }),
   t('bancada-gavetas', 'Gaveteiro com tampo', 'Cozinha', [600, 600, 900], 'parede', ['tampo', 'movel', 'revest', 'metal'], ['marmoraria', 'marceneiro'], { lw: [400, 1200], ...BAN }),
   t('bancada-pia', 'Bancada com pia', 'Cozinha', [1200, 600, 900], 'parede', ['tampo', 'movel', 'revest', 'metal'], ['marmoraria', 'marceneiro', 'encanador'], { lw: [800, 4000], ...BAN, agua: true }),
   t('bancada-cooktop', 'Bancada com cooktop', 'Cozinha', [900, 600, 900], 'parede', ['tampo', 'movel', 'revest', 'metal'], ['marmoraria', 'marceneiro', 'gasista'], { lw: [700, 3000], ...BAN, fogo: true }),
-  t('bancada-tijolo', 'Bancada de tijolo', 'Cozinha', [1500, 600, 900], 'parede', ['tampo', 'revest', 'metal'], ['pedreiro', 'marmoraria'], { lw: [400, 4000], ...BAN }),
+  t('bancada-tijolo', 'Bancada de tijolo', 'Cozinha', [1500, 600, 900], 'parede', ['tampo', 'revest', 'movel', 'metal'], ['pedreiro', 'marmoraria'], { lw: [300, 6000], ...BAN }),
+  t('bancada-tijolo-solta', 'Bancada solta de tijolo', 'Cozinha', [1800, 700, 900], 'livre', ['tampo', 'revest', 'movel', 'metal'], ['pedreiro', 'marmoraria'], { lw: [300, 6000], ...BAN, ld: [250, 1800], tags: 'ilha península balcão' }),
   t('bancada-tijolo-pia', 'Bancada de tijolo com pia', 'Cozinha', [1500, 600, 900], 'parede', ['tampo', 'revest', 'metal'], ['pedreiro', 'marmoraria', 'encanador'], { lw: [900, 4000], ...BAN, agua: true }),
   t('ilha', 'Ilha', 'Cozinha', [1800, 900, 900], 'livre', ['tampo', 'movel', 'metal'], ['marmoraria', 'marceneiro'], { lw: [1000, 3500], ld: [600, 1300], frente: 900 }),
   t('ilha-cooktop', 'Ilha com cooktop', 'Cozinha', [2000, 1000, 900], 'livre', ['tampo', 'movel', 'metal'], ['marmoraria', 'marceneiro', 'gasista'], { lw: [1400, 3500], ld: [800, 1300], frente: 900, fogo: true }),
@@ -147,6 +148,19 @@ export const ITENS: TipoItem[] = [
   { id: 'microondas', nome: 'Micro-ondas', w: 480, d: 360, lw: [350, 700], ld: [250, 600], serv: ['comprar', 'eletricista'], furo: false, folga: 0, tam: [['45 × 34', 450, 340], ['52 × 42', 520, 420]] },
   { id: 'lixeira', nome: 'Lixeira embutida', w: 250, d: 250, lw: [150, 400], ld: [150, 400], serv: [], furo: true, folga: 150, tam: [['20 × 20', 200, 200], ['25 × 25', 250, 250]] }
 ]
+/* ---- o que vai em cada vão, embaixo do tampo ---- */
+export interface TipoVao { id: string; nome: string; img: string; serv?: Servico; /** só em base de tijolo */ tij?: boolean }
+export const VAOS_T: TipoVao[] = [
+  { id: 'livre', nome: 'Aberto', img: 'abrir' }, { id: 'prat', nome: 'Prateleira', img: 'prat' }, { id: 'prat2', nome: '2 prateleiras', img: 'prat2' }, { id: 'portas', nome: 'Portas', img: 'portas', serv: 'marceneiro' }, { id: 'gavetas', nome: 'Gavetas', img: 'gavetas', serv: 'marceneiro' },
+  { id: 'lenha', nome: 'Lenha', img: 'lenha' }, { id: 'aparelho', nome: 'Frigobar ou aparelho', img: 'aparelho', serv: 'eletricista' }, { id: 'fechado', nome: 'Fechado com tijolo', img: 'fechado', tij: true }
+]
+export const tipoVao = (id: string) => VAOS_T.find(v => v.id === id) ?? VAOS_T[0]
+/** Quanto o tampo passa da base. Na frente, 3 cm de saída para a água pingar fora. */
+export const sobraDe = (m: Mod) => ({ frente: m.sob?.sobra?.frente ?? 30, tras: m.sob?.sobra?.tras ?? 0, esq: m.sob?.sobra?.esq ?? 0, dir: m.sob?.sobra?.dir ?? 0 })
+/** Meio da base, no fundo da bancada, quando o tampo passa mais de um lado que do outro. */
+export const centroZ = (m: Mod) => { const s = sobraDe(m); return (s.tras - (s.frente - 30)) / 2 }
+/** Fundo que tem base embaixo: é onde cabe pia e cooktop. */
+export const fundoUtil = (m: Mod) => { const s = sobraDe(m); return dims(m).d - s.tras - Math.max(0, s.frente - 30) }
 export const tipoItem = (id: string) => ITENS.find(x => x.id === id)
 export const recebe = (t: string) => /^bancada(?!-oficina)|^ilha|^balcao/.test(t)
 /** Onde fica a cuba nos módulos antigos, que já vinham com ela. */
@@ -165,9 +179,9 @@ export const temAgua = (m: Mod) => !!tipo(m.t)?.agua || temPia(m)
 export const temFogo = (m: Mod) => !!tipo(m.t)?.fogo || temItem(m, 'cooktop')
 /** Aparelho a gás de cozinha: fogão ou cooktop. */
 export const temGas = (m: Mod) => m.t === 'fogao' || temItem(m, 'cooktop')
-export const servDe = (m: Mod): Servico[] => [...new Set([...(tipo(m.t)?.serv ?? []), ...itens(m).flatMap(i => tipoItem(i.t)!.serv.filter(s => s !== 'comprar'))])]
+export const servDe = (m: Mod): Servico[] => [...new Set([...(tipo(m.t)?.serv ?? []), ...itens(m).flatMap(i => tipoItem(i.t)!.serv.filter(s => s !== 'comprar')), ...(m.sob?.vaos ?? []).flatMap(v => tipoVao(v).serv ?? [])])]
 /** Só a pia ou só o cooktop, no lugar em que está no espaço, para medir distâncias. */
-export function soItem(m: Mod, i: Item): Mod { const a = -m.rot * Math.PI / 180, x = i.x - dims(m).w / 2, z = i.t === 'cuba' ? 25 : 0, c = Math.round(Math.cos(a)), s = Math.round(Math.sin(a)); return { ...m, x: m.x + x * c + z * s, y: m.y - x * s + z * c, w: i.w, d: i.d, em: [] } }
+export function soItem(m: Mod, i: Item): Mod { const a = -m.rot * Math.PI / 180, x = i.x - dims(m).w / 2, z = (i.t === 'cuba' ? 25 : 0) + centroZ(m), c = Math.round(Math.cos(a)), s = Math.round(Math.sin(a)); return { ...m, x: m.x + x * c + z * s, y: m.y - x * s + z * c, w: i.w, d: i.d, em: [], sob: undefined } }
 export const parte = (m: Mod, t: string): Mod => { const i = itens(m).find(x => x.t === t); return i ? soItem(m, i) : m }
 export const nomeMod = (m: Mod) => { if (m.nome) return m.nome; const n = tipo(m.t)?.nome ?? m.t, q = m.em ? [...new Set(itens(m).map(i => tipoItem(i.t)!.nome.toLowerCase()))] : []; return q.length ? `${n} com ${q.length > 1 ? `${q.slice(0, -1).join(', ')} e ${q.at(-1)}` : q[0]}` : n }
 /** retângulo ocupado em planta */

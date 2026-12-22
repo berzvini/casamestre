@@ -5,7 +5,7 @@ Gerado por `npm run catalogo` a partir do código. Não edite à mão.
 | Conteúdo | Quantidade |
 |---|---|
 | Ambientes prontos em 3D | 52 |
-| Módulos para montar | 114 |
+| Módulos para montar | 115 |
 | Modelos paramétricos | 18 (10 executáveis, 8 só planejamento) |
 | Guias passo a passo | 61 |
 | Referências | 15 |
@@ -273,7 +273,7 @@ Nenhum conteúdo teve revisão profissional.
 ## Módulos
 
 - **Churrasco e forno**: churrasqueira de tijolo, churrasqueira reta com vidro, forno de pizza, fogão a lenha, fogueira de piso, lenheiro de tijolo, grelha argentina, lareira de tijolo.
-- **Cozinha**: bancada com portas, gaveteiro com tampo, bancada com pia, bancada com cooktop, bancada de tijolo, bancada de tijolo com pia, ilha, ilha com cooktop, balcão de bar, geladeira, geladeira lado a lado, frigobar, adega, fogão de piso, torre com forno e micro-ondas, armário despensa, armário aéreo, prateleiras com objetos, coifa, casinha do botijão, tampo sobre a mureta.
+- **Cozinha**: bancada com portas, gaveteiro com tampo, bancada com pia, bancada com cooktop, bancada de tijolo, bancada solta de tijolo, bancada de tijolo com pia, ilha, ilha com cooktop, balcão de bar, geladeira, geladeira lado a lado, frigobar, adega, fogão de piso, torre com forno e micro-ondas, armário despensa, armário aéreo, prateleiras com objetos, coifa, casinha do botijão, tampo sobre a mureta.
 - **Mesas e bancos**: mesa com cadeiras, mesa redonda, mesa rústica com bancos, mesa pequena para dois, banquetas, banco comprido, banco de tijolo, mesa fixa com pés de tijolo, mesa dobrável de parede.
 - **Sala**: sofá, sofá em l, poltrona, painel ripado com tv, rack com tv, estante com livros, mesa de centro, aparador, tapete, quadros, cortina, painel ripado de madeira.
 - **Quarto**: cama de casal, cama de solteiro, criado-mudo com luz, guarda-roupa, closet aberto, cômoda, mesa de trabalho.

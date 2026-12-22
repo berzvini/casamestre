@@ -7,6 +7,7 @@
 ## Caminhos para começar
 
 - **Usar o lugar que você já tem:** Meu espaço, **Desenhar meu espaço**. Tenha uma trena na mão. Depois toque em **O que dá para fazer aqui**, escolha pia, balcão ou fogão e toque em **Ver como fazer**. Mediu errado? Corrija em Meu espaço e, no projeto, toque em **Atualizar o plano**.
+- **Sob medida:** na bancada, vá em **Faça do seu jeito**. Arraste os apoios. Toque num vão para pôr prateleira, portas, gavetas, lenha ou aparelho e digite a largura exata. Em **Tampo passando da base**, deixe sobra para sentar. **Fazer canto** continua em L ou U. No balcão pronto, toque em **Personalizar tudo**.
 - **Bancada do seu jeito:** em **O que dá para fazer aqui**, toque em **Bancada**. Escolha a largura e responda às perguntas do app, como usar a parede que já existe de fundo. Em **O que vai em cima?**, toque em **Pia** ou **Cooktop** e arraste até o lugar.
 - **Comprou tijolo de outro tamanho?** Na mesma tela, ou em Materiais no projeto, abra **Medidas do que você comprou**. A conta e o desenho mudam.
 - **Escolher o estilo e receber tudo:** na sugestão, toque num estilo ou no material de cada parte. Depois, **Ver como fazer** e **Criar passo a passo**. Em Materiais há a lista de compra e a de ferramentas. Marque **Não tenho** e o app mostra o que usar no lugar.

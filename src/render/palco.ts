@@ -17,15 +17,16 @@ export interface Eventos { tocar?: (id: string | null) => void; parede?: (l: Lad
 
 /* ---------- estrutura: piso, paredes, pilares e cobertura ---------- */
 /** Parede inteira numa peça só, com todos os buracos. Sem emenda, não aparece risco de sombra. f0 é a face de menor coordenada. */
-function parede(o: Obra, mat: string, ini: number, fim: number, H: number, cort: { a: number; b: number; z0: number; z1: number }[], hor: boolean, f0: number) {
-  const ord = (v: number[]) => [...new Set(v)].sort((a, b) => a - b), us = ord([ini, fim, ...cort.flatMap(c => [c.a, c.b])]), zs = ord([0, H, ...cort.flatMap(c => [Math.min(H, Math.max(0, c.z0)), Math.min(H, Math.max(0, c.z1))])]), v: number[] = [], nu = us.length - 1, nz = zs.length - 1
+function parede(o: Obra, mat: string, liso: string, ini: number, fim: number, H: number, cort: { a: number; b: number; z0: number; z1: number }[], hor: boolean, f0: number) {
+  const ord = (v: number[]) => [...new Set(v)].sort((a, b) => a - b), us = ord([ini, fim, ...cort.flatMap(c => [c.a, c.b])]), zs = ord([0, H, ...cort.flatMap(c => [Math.min(H, Math.max(0, c.z0)), Math.min(H, Math.max(0, c.z1))])]), v: number[] = [], resto: number[] = [], nu = us.length - 1, nz = zs.length - 1
   const cheio = (i: number, j: number) => { if (i < 0 || j < 0 || i >= nu || j >= nz) return false; const u = (us[i] + us[i + 1]) / 2, z = (zs[j] + zs[j + 1]) / 2; return !cort.some(c => u > c.a && u < c.b && z > c.z0 && z < c.z1) }, P = (u: number, z: number, f: number) => hor ? [u * K, z * K, f * K] : [f * K, z * K, u * K]
-  const face = (q: number[][], n: number[]) => { const [a, b, c, d] = q, e = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], h = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], k = (e[1] * h[2] - e[2] * h[1]) * n[0] + (e[2] * h[0] - e[0] * h[2]) * n[1] + (e[0] * h[1] - e[1] * h[0]) * n[2]; for (const p of k > 0 ? [a, b, c, a, c, d] : [a, c, b, a, d, c]) v.push(...p) }, N = (u: number, z: number, f: number) => hor ? [u, z, f] : [f, z, u]
+  const chapa = mat.includes('@', 5), face = (q: number[][], n: number[], dentro = false) => { const [a, b, c, d] = q, e = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], h = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], k = (e[1] * h[2] - e[2] * h[1]) * n[0] + (e[2] * h[0] - e[0] * h[2]) * n[1] + (e[0] * h[1] - e[1] * h[0]) * n[2]; for (const p of k > 0 ? [a, b, c, a, c, d] : [a, c, b, a, d, c]) (dentro || !chapa ? v : resto).push(...p) }, N = (u: number, z: number, f: number) => hor ? [u, z, f] : [f, z, u]
   for (let i = 0; i < nu; i++) for (let j = 0; j < nz; j++) { if (!cheio(i, j)) continue; const [a, b, z, y] = [us[i], us[i + 1], zs[j], zs[j + 1]], f1 = f0 + ESP
-    for (const [f, n] of [[f0, -1], [f1, 1]]) face([P(a, z, f), P(b, z, f), P(b, y, f), P(a, y, f)], N(0, 0, n))
+    for (const [f, n] of [[f0, -1], [f1, 1]]) face([P(a, z, f), P(b, z, f), P(b, y, f), P(a, y, f)], N(0, 0, n), f0 < 0 ? n > 0 : n < 0)
     for (const [u, k, n] of [[a, i - 1, -1], [b, i + 1, 1]]) if (!cheio(k, j)) face([P(u, z, f0), P(u, z, f1), P(u, y, f1), P(u, y, f0)], N(n, 0, 0))
     for (const [w, k, n] of [[z, j - 1, -1], [y, j + 1, 1]]) if (!cheio(i, k)) face([P(a, w, f0), P(b, w, f0), P(b, w, f1), P(a, w, f1)], N(0, n, 0)) }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); o.geo(mat, g)
+  // foto da parede só na face de dentro; topo, beiras e lado de fora ficam lisos
+  for (const [mt, p] of [[mat, v], [liso, resto]] as const) if (p.length) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); o.geo(mt, g) }
 }
 function paredes(g: Montagem, fases?: Record<string, number>): Record<Lado, T.Group> {
   const out = {} as Record<Lado, T.Group>
@@ -34,8 +35,8 @@ function paredes(g: Montagem, fases?: Record<string, number>): Record<Lado, T.Gr
       const hor = l === 'fundo' || l === 'frente', L = hor ? g.w : g.d, H = t === 'meia' ? g.real?.muros[l]?.h ?? 1000 : g.h, m = g.real?.muros[l]?.mat ?? (g.destaque === l ? g.ac.destaque : g.ac.parede)
       const cort = g.mods.filter(x => (t === 'meia' ? vaza(x.t) : tipo(x.t)?.onde === 'vao') && ladoDe(x.rot) === l && fases?.[x.id] !== 0).map(x => { const q = dims(x), c = hor ? x.x : x.y, z = base(x, g); return { a: Math.max(0, c - q.w / 2), b: Math.min(L, c + q.w / 2), z0: z, z1: Math.min(H, z + q.h) } }).sort((a, b) => a.a - b.a)
       const ini = hor ? -ESP : 0, fim = hor ? L + ESP : L, bl = (a: number, b: number, y: number, h: number, mt = m, esp = ESP, des = 0) => { if (b - a < 1 || h < 1) return; const c = (a + b) / 2, f = l === 'fundo' ? -ESP / 2 + des : l === 'frente' ? g.d + ESP / 2 - des : l === 'esq' ? -ESP / 2 + des : g.w + ESP / 2 - des; if (hor) o.cx(mt, c, y, f, b - a + 4, h, esp); else o.cx(mt, f, y, c, esp, h, b - a + 4) }
-      const rod = g.base === 'interno' && !/tijolo|pedra|metro|ripado|porcelanato|ladrilho|marmore/.test(m)
-      parede(o, m, ini, fim, H, cort, hor, l === 'fundo' ? -ESP : l === 'frente' ? g.d : l === 'esq' ? -ESP : g.w)
+      const rod = g.base === 'interno' && !/tijolo|pedra|metro|ripado|porcelanato|ladrilho|marmore|@/.test(m)
+      parede(o, m, g.ac.parede, ini, fim, H, cort, hor, l === 'fundo' ? -ESP : l === 'frente' ? g.d : l === 'esq' ? -ESP : g.w)
       if (rod) { let x = 0; for (const c of cort.filter(c => c.z0 < 100)) { bl(x, c.a, 0, 85, '@rodape', 14, ESP / 2 + 7); x = Math.max(x, c.b) } bl(x, L, 0, 85, '@rodape', 14, ESP / 2 + 7) }
       if (t === 'meia') { let a = ini; for (const c of cort.filter(c => c.z1 > H - 5)) { bl(a, c.a, H, 35, g.ac.tampo, ESP + 50); a = Math.max(a, c.b) } bl(a, fim, H, 35, g.ac.tampo, ESP + 50) }
     }
@@ -145,6 +146,8 @@ export class Palco {
     const l = [...this.mods.values()].flatMap(m => m.luzes).sort((a, b) => b.w - a.w), esc: T.Vector4[] = []; for (const q of l) if (esc.length < 6 && esc.every(e => Math.hypot(e.x - q.x, e.y - q.y, e.z - q.z) > .9)) esc.push(q); this.luzes.forEach((p, i) => { const q = esc[i]; if (q) p.position.set(q.x, q.y, q.z); p.intensity = q ? (noite ? 8 : dentro ? .9 : .7) * q.w : 0 }); if (noite && !esc.length) { this.luzes[0].position.set(cx, g.h * K * .85, cz); this.luzes[0].intensity = 6 }
     material('@luz').emissiveIntensity = noite ? 5 : 1.5; material('@brasa').emissiveIntensity = noite ? 3 : 1.3; material('@fogo').emissiveIntensity = noite ? 2.6 : 1
   }
+  /** Só para teste: fotografa de um ponto conhecido (metros, radianos). */
+  sonda(c: { gira: number; sobe: number; tomba: number; x: number; y: number; z: number; f35: number }) { const w = this.el.clientWidth, h = this.el.clientHeight; if (this.pend) cancelAnimationFrame(this.pend); this.cam.fov = 2 * Math.atan(h / 2 / (c.f35 / 43.27 * Math.hypot(w, h))) * 180 / Math.PI; this.cam.position.set(c.x, c.y, c.z); this.cam.rotation.set(c.sobe, c.gira, c.tomba, 'YXZ'); this.cam.near = .02; this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld(); if (this.forro) this.forro.visible = true; for (const l of LADOS) this.lados[l].visible = true; this.lados.frente.visible = false; this.r.render(this.cena, this.cam); return this.r.domElement.toDataURL('image/jpeg', .9) }
   selecionar(id: string | null) { this.op.sel = id; if (this.marca) { this.marca.geometry.dispose(); this.marca.removeFromParent(); this.marca = null } const m = id ? this.g?.mods.find(x => x.id === id) : null; if (m && this.g) { const q = dims(m), a = this.mods.get(m.id)!; const l = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry((q.w + 30) * K, (q.h + 30) * K, (q.d + 30) * K)), new T.LineBasicMaterial({ color: '#F28A2E', depthTest: false, transparent: true, opacity: .95 })); l.position.y = q.h / 2 * K; l.renderOrder = 9; a.grupo.add(l); this.marca = l } this.pedir() }
   ver(v: Vista) {
     const g = this.g; if (!g) return; const W = g.w * K, D = g.d * K, H = g.h * K, a = this.cam.aspect, dentro = g.base === 'interno', cx = W / 2, cz = D / 2; this.ctl.minDistance = .6; this.ctl.maxDistance = 30; this.cam.fov = v === 'dentro' ? 68 : dentro ? 34 : 40

@@ -1,5 +1,6 @@
 import { um } from '../storage/db'
 import * as T from 'three'
+import { avulsas } from './avulsas'
 import { acabamento } from '../montagem/acabamentos'
 /* Texturas desenhadas por código, em escala real: nenhuma imagem baixada, funciona sem internet. */
 type C2 = CanvasRenderingContext2D
@@ -74,10 +75,12 @@ export function material(id: string): T.MeshStandardMaterial {
   }
   m.name = id; cache.set(id, m); return m
 }
-/** Foto do piso ou da parede da pessoa, repetida a cada metro. Fica só no aparelho. */
+/** Foto do piso ou da parede da pessoa. "foto:id" se repete a cada metro; "foto:id@4200x2600" cobre a superfície inteira uma vez só, em mm. Fica só no aparelho. */
 export const aoMudar = new Set<() => void>()
 function daFoto(id: string) {
-  const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d')!; x.fillStyle = '#C9C2B4'; x.fillRect(0, 0, 512, 512); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.MirroredRepeatWrapping; t.anisotropy = 8; t.colorSpace = T.SRGBColorSpace; const m = new T.MeshStandardMaterial({ map: t, roughness: .75 }); m.name = id; cache.set(id, m)
-  void um('photos', id.slice(5)).then(p => p && createImageBitmap(p.blob)).then(b => { if (!b || cache.get(id) !== m) return; const q = Math.min(b.width, b.height); x.drawImage(b, (b.width - q) / 2, (b.height - q) / 2, q, q, 0, 0, 512, 512); b.close(); t.needsUpdate = true; aoMudar.forEach(f => f()) }).catch(() => undefined); return m
+  const [f, tam] = id.slice(5).split('@'), q = tam?.split('x').map(Number), chapa = q?.length === 2 && q.every(v => v > 0) ? q : null, W = chapa ? 1024 : 512, H = chapa ? Math.max(64, Math.min(2048, Math.round(1024 * chapa[1] / chapa[0]))) : 512
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d')!; x.fillStyle = '#C9C2B4'; x.fillRect(0, 0, W, H); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = chapa ? T.ClampToEdgeWrapping : T.MirroredRepeatWrapping; if (chapa) t.repeat.set(1000 / chapa[0], 1000 / chapa[1]); t.anisotropy = 8; t.colorSpace = T.SRGBColorSpace; const m = new T.MeshStandardMaterial({ map: t, roughness: .8, ...(chapa ? { envMapIntensity: .6 } : {}) }); m.name = id; cache.set(id, m)
+  const pinta = (b: HTMLCanvasElement | ImageBitmap) => { if (chapa) x.drawImage(b, 0, 0, W, H); else { const l = Math.min(b.width, b.height); x.drawImage(b, (b.width - l) / 2, (b.height - l) / 2, l, l, 0, 0, 512, 512) } t.needsUpdate = true; aoMudar.forEach(f => f()) }
+  const ja = avulsas.get(f); if (ja) pinta(ja); else void um('photos', f).then(p => p && createImageBitmap(p.blob)).then(b => { if (!b || cache.get(id) !== m) return; pinta(b); b.close() }).catch(() => undefined); return m
 }
 export function limparMateriais() { for (const m of cache.values()) { m.map?.dispose(); m.bumpMap?.dispose(); m.dispose() } cache.clear() }

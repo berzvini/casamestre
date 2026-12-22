@@ -5,8 +5,8 @@ Execução de 22/12/2026, Linux, Node 22, Chromium do Playwright.
 | Conjunto | Resultado |
 |---|---|
 | Tipos (`tsc` estrito) | sem erros |
-| Motor, risco, busca e armazenamento (`npm test`) | 576 de 576 |
-| Navegador real sobre o build (`npm run e2e`) | 29 de 29 |
+| Motor, risco, busca e armazenamento (`npm test`) | 591 de 591 |
+| Navegador real sobre o build (`npm run e2e`) | 30 de 30 |
 
 O teste de navegador serve o app em subpasta, como o GitHub Pages, e cobre: as três jornadas completas com recarga; croqui com arrastar e desfazer; mudança de medida com versão e reavaliação; mistura química bloqueada; SOS; foto com referência; backup, arquivo inválido e restauração; abertura e uso sem rede, incluindo 3D; 39 telas em 360, 390, 768, 1024 e 1440 px sem rolagem lateral; botões com pelo menos 44 px em 360 px; texto enorme com tema escuro; console sem erros.
 
@@ -24,7 +24,11 @@ As aberturas têm jornada própria: escolher um desenho de partida, tocar na par
 
 A bancada tem jornada própria: nasce vazia, muda de largura, usa a parede como fundo, recebe pia e cooktop soltos, arrasta, troca o tamanho do cooktop, usa tijolo e tampo de outra medida, volta para editar e vira plano com a etapa de conferir a parede. No motor: 64 bancadas sem apoio embaixo de furo; vão maior que 90 cm sempre avisado; nenhuma resposta das perguntas cria erro nas seis construções testadas; desenhos antigos continuam válidos.
 
+Montar pela foto tem jornada própria: arquivo errado recusado, marcar os cantos com o dedo e a lupa, desfazer e refazer, informar a altura, marcar uma janela, ver em 3D, salvar e reabrir com a foto da parede. A imagem foi feita no 3D do próprio app, com parede de 4,2 m: informando só a altura, a largura saiu dentro de 15 cm. No motor: câmeras e ambientes de medida conhecida, marcas tremidas, foto sem dado da lente, marcas impossíveis recusadas, lado certo de cada parede e de cada coisa. **Nenhuma foto real de câmera foi testada.** A sugestão automática dos cantos acerta lugares vazios e simples; com móveis na frente, quase sempre a pessoa precisa arrastar.
+
 ## Defeitos achados e corrigidos
+
+- Montar pela foto: marcas muito erradas podiam dar o dobro da profundidade. Agora o app recusa quando só fecha com uma lente fora do normal.
 
 - A sugestão de pia esticava a bancada até ocupar a parede toda.
 - O apoio do meio podia cair em cima de um cano marcado.

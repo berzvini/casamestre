@@ -8,6 +8,7 @@ React + TypeScript estrito + Vite. Sem servidor. Rotas por hash e base relativa.
 | `src/features/parede.tsx` | Parede vista de frente: arrastar, esticar e cotas ao vivo. Usada em Meu espaço e nas sugestões |
 | `src/montagem/moldes.ts` | Desenhos de partida do espaço |
 | `src/montagem` | Ambientes prontos, módulos, acabamentos, regras de encaixe e circulação, plano de obra a partir do desenho |
+| `src/foto3d` | Montar pela foto: câmera e medidas (`camera.ts`), busca das beiras (`achar.ts`, em worker), foto esticada e espaço (`montar.ts`), lente (`exif.ts`) |
 | `src/render` | 3D realista (three.js): texturas desenhadas por código, peças, luz de dia e de noite |
 | `src/content` | Acervo: guias, árvores de problema, glossário, lições, fontes |
 | `src/storage` | IndexedDB com migrações. Cada gravação é uma transação única |

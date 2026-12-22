@@ -11,6 +11,7 @@ import { Explorar, GuiaPg, ModeloPg } from './features/explorar'
 import { Galeria, ProntoPg } from './features/galeria'
 import { Montar } from './features/montador'
 import { Capturar, MeusEspacos } from './features/espaco'
+import Escanear from './features/escanear'
 import { Ideias } from './features/ideias'
 import { Criar, Novo } from './features/novo'
 import { ProjetoPg, Projetos } from './features/projetos'
@@ -26,6 +27,7 @@ function Tela() {
     case 'pronto': return <ProntoPg key={p[1]} id={p[1]} />
     case 'montar': return <Montar key={k} de={p[1]} id={p[2]} />
     case 'espaco': return p[1] ? <Capturar key={k} id={p[1] === 'novo' ? undefined : p[1]} /> : <MeusEspacos />
+    case 'escanear': return <Escanear />
     case 'ideias': return <Ideias key={p[1]} id={p[1]} />
     case 'explorar': return <Explorar />
     case 'aulas': return <AulasPg />
@@ -60,7 +62,7 @@ class Erro extends Component<{ rota: string; children: ReactNode }, { e: Error |
   render() { return this.state.e ? <><Topo titulo="Esta tela falhou" volta="/" /><Aviso tom="pare" titulo="Seus dados continuam guardados"><p>{this.state.e.message}</p></Aviso><Botao tipo="pri" onClick={() => window.location.reload()}>Recarregar</Botao></> : this.props.children }
 }
 const NAV = [['/', 'casa', 'Início'], ['/modelos', 'cubo', 'Modelos'], ['/espaco', 'planta', 'Meu espaço'], ['/projetos', 'camadas', 'Projetos'], ['/explorar', 'livro', 'Guias']]
-const GRUPO: Record<string, string> = { modelos: '/modelos', pronto: '/modelos', montar: '/modelos', espaco: '/espaco', ideias: '/espaco', ambiente: '/espaco', guia: '/explorar', modelo: '/explorar', explorar: '/explorar', aulas: '/explorar', aula: '/explorar', kit: '/explorar', criar: '/criar', novo: '/criar', casa: '/casa', estoque: '/casa', manutencao: '/casa', solucoes: '/casa', foto: '/casa', projeto: '/projetos', projetos: '/projetos', assistente: '/assistente', resolver: '/resolver', ferramentas: '/ferramentas', calculadora: '/ferramentas', glossario: '/ferramentas', treino: '/ferramentas', config: '/config' }
+const GRUPO: Record<string, string> = { modelos: '/modelos', pronto: '/modelos', montar: '/modelos', espaco: '/espaco', escanear: '/espaco', ideias: '/espaco', ambiente: '/espaco', guia: '/explorar', modelo: '/explorar', explorar: '/explorar', aulas: '/explorar', aula: '/explorar', kit: '/explorar', criar: '/criar', novo: '/criar', casa: '/casa', estoque: '/casa', manutencao: '/casa', solucoes: '/casa', foto: '/casa', projeto: '/projetos', projetos: '/projetos', assistente: '/assistente', resolver: '/resolver', ferramentas: '/ferramentas', calculadora: '/ferramentas', glossario: '/ferramentas', treino: '/ferramentas', config: '/config' }
 export function App() {
   const { rota, partes } = useRota(), { pronto, erro, settings: s, avisos } = useEstado(e => e), pwa = useInstalar(), [semRede, setRede] = useState(!navigator.onLine), [dispensou, setD] = useState(() => localStorage.getItem('casamestre:instalar') === 'nao')
   const { needRefresh: [novo, setNovo], updateServiceWorker } = useRegisterSW()
@@ -68,7 +70,7 @@ export function App() {
   useEffect(() => { const f = () => setRede(!navigator.onLine); addEventListener('online', f); addEventListener('offline', f); return () => { removeEventListener('online', f); removeEventListener('offline', f) } }, [])
   useEffect(() => { const r = document.documentElement, mq = matchMedia('(prefers-color-scheme: dark)'), f = () => { const esc = s.tema === 'escuro' || (s.tema === 'auto' && mq.matches); r.dataset.tema = esc ? 'escuro' : 'claro'; document.querySelector('meta[name=theme-color]')?.setAttribute('content', esc ? '#141A17' : '#F7F7F2') }; f(); r.dataset.texto = s.texto; r.dataset.contraste = s.contraste ? 'alto' : ''; mq.addEventListener('change', f); return () => mq.removeEventListener('change', f) }, [s.tema, s.texto, s.contraste])
   const temDados = useEstado(e => e.projects.length + e.rooms.length > 0); useEffect(() => { if (temDados) void navigator.storage?.persist?.().catch(() => false) }, [temDados])
-  const at = partes[0] ? GRUPO[partes[0]] : '/', foco = partes[0] === 'montar' || (partes[0] === 'espaco' && !!partes[1]) || partes[2] === 'fazer' || (partes[0] === 'projeto' && !!partes[3]), edita = partes[0] === 'montar' || (partes[0] === 'espaco' && !!partes[1]), inst = pwa.pode && !dispensou && !partes[0]
+  const at = partes[0] ? GRUPO[partes[0]] : '/', foco = partes[0] === 'montar' || partes[0] === 'escanear' || (partes[0] === 'espaco' && !!partes[1]) || partes[2] === 'fazer' || (partes[0] === 'projeto' && !!partes[3]), edita = partes[0] === 'montar' || partes[0] === 'escanear' || (partes[0] === 'espaco' && !!partes[1]), inst = pwa.pode && !dispensou && !partes[0]
   useEffect(() => { if (edita) return; const f = (e: KeyboardEvent) => { if (!(e.ctrlKey || e.metaKey) || (e.target as HTMLElement).closest?.('input,textarea,select,dialog')) return; const k = e.key.toLowerCase(), l = estado().local; if (k === 'z' && !e.shiftKey) { e.preventDefault(); if (l) l.volta?.(); else void desfazer() } else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); if (l) l.vai?.(); else void refazer() } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [edita])
   return <div className={`app${foco ? ' foco' : ''}`}><a className="pular" href="#conteudo" onClick={e => { e.preventDefault(); document.querySelector<HTMLElement>('main h1')?.focus() }}>Pular para o conteúdo</a>
     <aside className="lado"><Link a="/" className="logo"><Marca /><b>CasaMestre</b></Link>{!edita && <Voltas />}<nav aria-label="Principal">{[...NAV, ['/montar/novo', 'mais', 'Montar do zero'], ['/criar', 'lista', 'Plano sob medida'], ['/casa', 'casa', 'Minha casa'], ['/assistente', 'conversa', 'Assistente'], ['/resolver', 'alerta', 'Resolver agora'], ['/ferramentas', 'calc', 'Ferramentas'], ['/config', 'ajuste', 'Configurações']].map(([r, i, n]) => <a key={r} href={'#' + r} aria-current={at === r ? 'page' : undefined}><Icone n={i} />{n}</a>)}</nav></aside>

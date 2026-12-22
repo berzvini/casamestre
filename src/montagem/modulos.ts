@@ -13,7 +13,7 @@ export interface Tipo {
 }
 const t = (id: string, nome: string, grupo: string, [w, d, h]: [number, number, number], onde: Tipo['onde'], slots: Slot[], serv: Servico[], x: Partial<Tipo> = {}): Tipo => ({ id, nome, grupo, w, d, h, onde, slots, serv, ...x })
 const BAN = { ld: [450, 800] as [number, number], lh: [800, 1000] as [number, number], frente: 900 }
-export const GRUPOS = ['Churrasco e forno', 'Cozinha', 'Mesas e bancos', 'Sala', 'Quarto', 'Banheiro', 'Lavanderia', 'Jardim', 'Oficina', 'Portas e janelas', 'Luz e ar', 'Do local']
+export const GRUPOS = ['Churrasco e forno', 'Cozinha', 'Mesas e bancos', 'Sala', 'Quarto', 'Banheiro', 'Lavanderia', 'Jardim', 'Oficina', 'Portas e janelas', 'Muros e fechamentos', 'Luz e ar', 'Do local']
 export const TIPOS: Tipo[] = [
   t('churrasqueira', 'Churrasqueira de tijolo', 'Churrasco e forno', [1000, 700, 2400], 'parede', ['revest', 'tampo'], ['pedreiro'], { lw: [800, 1600], lh: [2000, 3500], frente: 1000, fogo: true }),
   t('churrasqueira-moderna', 'Churrasqueira reta com vidro', 'Churrasco e forno', [1100, 700, 2500], 'parede', ['revest', 'tampo', 'metal'], ['pedreiro', 'vidraceiro'], { lw: [900, 1600], lh: [2000, 3500], frente: 1000, fogo: true }),
@@ -91,6 +91,26 @@ export const TIPOS: Tipo[] = [
   t('porta-vidro', 'Porta de vidro de correr', 'Portas e janelas', [2000, 140, 2200], 'vao', ['metal'], ['vidraceiro'], { lw: [1400, 5000], lh: [2000, 2700] }),
   t('janela', 'Janela', 'Portas e janelas', [1200, 140, 1100], 'vao', ['metal'], ['vidraceiro'], { z: 1050, lw: [500, 3500], lh: [400, 1800] }),
   t('passagem', 'Passagem aberta', 'Portas e janelas', [900, 140, 2200], 'vao', [], ['pedreiro'], { lw: [700, 4000] }),
+  t('abertura', 'Abertura na parede', 'Portas e janelas', [1000, 140, 1000], 'vao', ['parede'], ['pedreiro'], { z: 900, lw: [100, 8000], lh: [100, 6000], tags: 'buraco vão quadrado recorte' }),
+  t('boca-churrasqueira', 'Churrasqueira embutida', 'Portas e janelas', [800, 600, 700], 'vao', ['parede'], ['pedreiro'], { z: 900, lw: [300, 2500], ld: [200, 1200], lh: [250, 1800], fogo: true, tags: 'boca buraco quadrado lareira forno parede' }),
+  t('nicho', 'Nicho na parede', 'Portas e janelas', [600, 120, 400], 'vao', ['parede'], ['pedreiro'], { z: 1200, lw: [150, 4000], ld: [50, 1000], lh: [150, 2600] }),
+  t('passa-prato', 'Passa-prato com tampo', 'Portas e janelas', [1500, 350, 900], 'vao', ['tampo', 'parede'], ['pedreiro', 'marmoraria'], { z: 1050, lw: [600, 4000], ld: [200, 600], lh: [400, 1500] }),
+  t('cobogo', 'Parede de cobogó', 'Portas e janelas', [1000, 140, 1200], 'vao', ['revest'], ['pedreiro'], { z: 900, lw: [400, 5000], lh: [400, 3000], tags: 'elemento vazado ventilação' }),
+  t('janela-alta', 'Janela basculante', 'Portas e janelas', [600, 140, 500], 'vao', ['metal'], ['vidraceiro'], { z: 1600, lw: [300, 2000], lh: [300, 900], tags: 'vitrô banheiro' }),
+  t('mureta', 'Mureta de tijolo', 'Muros e fechamentos', [2000, 150, 900], 'parede', ['revest'], ['pedreiro'], { lw: [600, 8000], lh: [300, 1000] }),
+  t('floreira-tijolo', 'Floreira de tijolo', 'Muros e fechamentos', [1800, 500, 500], 'parede', ['revest'], ['pedreiro'], { lw: [800, 6000], ld: [400, 900], lh: [300, 700] }),
+  t('guarda-corpo', 'Guarda-corpo de metal', 'Muros e fechamentos', [2000, 60, 1100], 'parede', ['metal'], ['serralheiro'], { lw: [600, 8000], lh: [1000, 1300], tags: 'grade corrimão' }),
+  t('pergolado-mod', 'Pergolado de madeira', 'Muros e fechamentos', [3000, 2500, 2500], 'livre', ['pilar'], ['marceneiro'], { lw: [1800, 6000], ld: [1500, 5000], lh: [2200, 3200], chato: true }),
+  t('banco-tijolo', 'Banco de tijolo', 'Mesas e bancos', [1800, 450, 450], 'parede', ['tampo', 'revest'], ['pedreiro', 'marmoraria'], { lw: [800, 4000], ld: [350, 600], lh: [380, 520], frente: 500, tags: 'alvenaria assento' }),
+  t('mesa-tijolo', 'Mesa fixa com pés de tijolo', 'Mesas e bancos', [1800, 900, 780], 'livre', ['tampo', 'revest'], ['pedreiro', 'marmoraria'], { lw: [1200, 3000], ld: [700, 1200] }),
+  t('mesa-dobravel', 'Mesa dobrável de parede', 'Mesas e bancos', [900, 550, 60], 'alto', ['movel', 'metal'], ['marceneiro'], { z: 720, lw: [500, 1600], ld: [350, 700] }),
+  t('lenheiro', 'Lenheiro de tijolo', 'Churrasco e forno', [1200, 500, 900], 'parede', ['tampo', 'revest'], ['pedreiro', 'marmoraria'], { lw: [800, 3000], ld: [400, 700], lh: [500, 1100], frente: 600, tags: 'lenha carvão' }),
+  t('parrilla', 'Grelha argentina', 'Churrasco e forno', [1300, 750, 2100], 'parede', ['revest', 'tampo', 'metal'], ['pedreiro', 'serralheiro'], { lw: [1000, 2000], lh: [1800, 3000], frente: 1000, fogo: true, tags: 'parrilla churrasco' }),
+  t('lareira', 'Lareira de tijolo', 'Churrasco e forno', [1300, 500, 2400], 'parede', ['revest', 'tampo'], ['pedreiro'], { lw: [1000, 2000], ld: [400, 700], lh: [1200, 3500], frente: 1000, fogo: true }),
+  t('casinha-gas', 'Casinha do botijão', 'Cozinha', [800, 550, 900], 'parede', ['revest', 'metal'], ['pedreiro'], { lw: [600, 1400], ld: [450, 700], lh: [700, 1200], frente: 600, tags: 'gás abrigo' }),
+  t('painel-ripado', 'Painel ripado de madeira', 'Sala', [2000, 45, 2400], 'parede', ['movel'], ['marceneiro'], { lw: [600, 6000], lh: [1000, 3000], tags: 'parede decorativa' }),
+  t('balanco', 'Balanço com estrutura', 'Jardim', [1900, 1300, 2100], 'livre', ['movel', 'tecido'], ['comprar'], { lw: [1500, 2500], frente: 700 }),
+  t('casa-cachorro', 'Casa de cachorro', 'Jardim', [900, 1000, 900], 'livre', ['movel', 'telha'], ['marceneiro'], { lw: [600, 1500], ld: [700, 1500], lh: [600, 1300], frente: 500 }),
   t('pendente', 'Pendentes', 'Luz e ar', [1000, 300, 900], 'teto', ['metal'], ['eletricista'], { lw: [300, 3000] }),
   t('spots', 'Trilho de spots', 'Luz e ar', [1500, 100, 180], 'teto', ['metal'], ['eletricista'], { lw: [600, 4000] }),
   t('plafon', 'Plafon', 'Luz e ar', [450, 450, 100], 'teto', ['metal'], ['eletricista']),
@@ -117,6 +137,8 @@ export const dims = (m: Mod) => { const x = tipo(m.t); return { w: m.w ?? x?.w ?
 export const nivel = (g: { mods?: Mod[] }, x: number, y: number) => { let h = 0; for (const p of g.mods ?? []) if (p.t === 'plataforma' && !p.sai) { const r = planta(p); if (x >= r.x - 1 && x <= r.x + r.w + 1 && y >= r.y - 1 && y <= r.y + r.d + 1) h = Math.max(h, dims(p).h) } return h }
 /** Altura da base do módulo em relação ao piso geral. O z do módulo conta do piso onde ele está. */
 export const base = (m: Mod, g: Pick<Montagem, 'h'> & { mods?: Mod[] }) => { const x = tipo(m.t); return m.t === 'plataforma' ? 0 : x?.onde === 'teto' ? m.z ?? Math.max(0, g.h - dims(m).h) : (m.z ?? x?.z ?? 0) + nivel(g, m.x, m.y) }
+/** Abertura por onde uma pessoa passa. As outras (janela, nicho, boca) deixam pôr coisa baixa na frente. */
+export const passaGente = (m: Mod) => ['porta', 'porta-vidro', 'passagem'].includes(m.t) || (m.t === 'abertura' && (m.z ?? 900) < 100 && dims(m).h >= 1800 && dims(m).w >= 600)
 export const nomeMod = (m: Mod) => m.nome || tipo(m.t)?.nome || m.t
 /** retângulo ocupado em planta */
 export const planta = (m: Mod) => { const { w, d } = dims(m), q = Math.round(m.rot / 90) % 2 !== 0, a = q ? d : w, b = q ? w : d; return { x: m.x - a / 2, y: m.y - b / 2, w: a, d: b } }

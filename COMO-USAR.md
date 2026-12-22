@@ -10,6 +10,7 @@
 - **Escolher o estilo e receber tudo:** na sugestão, toque num estilo ou no material de cada parte. Depois, **Ver como fazer** e **Criar passo a passo**. Em Materiais há a lista de compra e a de ferramentas. Marque **Não tenho** e o app mostra o que usar no lugar.
 - **Aprender um gesto:** Guias, **Veja como se faz, com imagens**.
 - **Ver como vai ficar:** Modelos, escolha um ambiente, gire com o dedo, troque o estilo. Toque em **Usar assim** ou em **Personalizar**.
+- **Abertura na parede (churrasqueira embutida, nicho, passa-prato):** em Meu espaço, toque na parede do desenho. Escolha **Churrasqueira embutida** ou **Abertura na parede**. Arraste o quadrado e puxe as bolinhas até a medida certa, ou digite.
 - **Montar do seu jeito:** Modelos, Montar do meu jeito, diga o tamanho e encaixe os módulos. Toque numa peça para escolher; arraste para mover. O app avisa quando algo não cabe.
 - **Algo deu errado:** Início, Resolver agora, responda às perguntas.
 - **Conhecer sem compromisso:** Início, Abrir casa de exemplo. Tudo nela é fictício e pode ser apagado em Configurações.

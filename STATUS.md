@@ -4,14 +4,16 @@ Atualizado em 22/12/2026.
 
 ## Funciona
 
-- **Meu espaço:** a pessoa mede o lugar real em 8 partes (lados, portas, degraus, o que existe, água, luz, gás, sinais de risco), com 3D ao vivo e rascunho guardado.
-- **O que dá para fazer:** 14 desejos (pia, balcão, fogão e outros) avaliados nesse espaço, com lugares ordenados, motivos, cuidados e "não cabe porque".
-- **Plano no espaço real:** só o que é novo, com 3D por etapa, planta cotada, vista da base, contagem de blocos e 58 erros comuns filtrados pela obra.
+- **Meu espaço:** a pessoa mede o lugar real em 8 partes (lados, portas e aberturas, degraus, o que existe, água, luz, gás, sinais de risco), com 3D ao vivo e rascunho guardado.
+- **Montar o espaço ficou mais direto:** 13 desenhos de partida (`moldes.ts`), toque na parede do 3D para abrir a parede de frente (`src/features/parede.tsx`), arrastar e esticar com o dedo e com medida ao vivo, tamanhos comuns, duplicar.
+- **Aberturas:** churrasqueira embutida (só o quadrado), abertura livre, nicho, passa-prato, cobogó e janela basculante. Largura, altura, fundo e altura do piso editáveis; uma pode ficar em cima da outra. Abrir parede é sempre etapa de profissional, depois da avaliação.
+- **O que dá para fazer:** 53 construções em 10 grupos, com busca (pia, balcão, embutida, mureta, floreira, banco de tijolo, lareira e outras), avaliadas nesse espaço, com lugares ordenados, motivos, cuidados e "não cabe porque".
+- **Plano no espaço real:** só o que é novo, com 3D por etapa, planta cotada, vista da base, contagem de blocos e 62 erros comuns filtrados pela obra.
 - **Estilo primeiro:** na sugestão, a pessoa escolhe um dos 7 estilos ou o material de cada parte e vê o 3D mudar.
 - **Tampo de concreto feito na obra:** bancada de tijolo com vão de até 90 cm. Confirmação do profissional, fôrma, ferro, amarração, concreto, cura, desforma e selador, com 3D e quantidades por etapa.
 - **Imagens:** 167 figuras próprias (`public/figuras`). No plano feito no espaço da pessoa, cada tipo de ação tem figura. 18 tutoriais em `/aulas`.
 - **Ferramentas:** ficha com imagem, uso e saída para quem não tem. Proteção pessoal não tem substituto. O que a pessoa marca vale para todos os projetos.
-- 52 ambientes prontos em 3D realista, 83 módulos, 53 acabamentos, 7 estilos, luz de dia e de noite.
+- 52 ambientes prontos em 3D realista, 103 módulos, 53 acabamentos, 7 estilos, luz de dia e de noite.
 - Montador: paredes prontas, encaixe automático, arrastar, medidas, materiais por peça, desfazer, conferência de espaço, rascunho recuperado.
 - Desenho vira projeto com etapas, quantidades, briefing e versões.
 - Três jornadas completas: quiosque 4 × 3 m, mancha de café, sobras que viram caixa.
@@ -26,6 +28,7 @@ Atualizado em 22/12/2026.
 
 - Tampo de concreto: 6 cm, ferro de 6,3 mm a cada 15 cm e cobrimento de 2,5 cm são ponto de partida, sem cálculo. A etapa do profissional trava a fôrma. Prazo de cura e de escora não é informado: nenhuma fonte oficial foi lida.
 - Os 61 guias antigos e os planos dos ambientes prontos ainda têm poucas figuras; só os planos no espaço da pessoa têm figura por ação.
+- Passo a passo completo para fazer sozinho: bancadas, balcão, mureta, floreira, banco e lenheiro de tijolo. As outras construções novas (lareira, grelha, pergolado, guarda-corpo, painel, mesa fixa, casinha do botijão, casa de cachorro) têm roteiro para o profissional: o que mostrar, perguntar e conferir.
 - O espaço é um retângulo. Planta em L ou parede inclinada: use o maior retângulo e marque o resto como "Outra coisa fixa". A diferença das diagonais vira aviso, não muda o desenho.
 - O 3D foi medido só com vídeo por software. As distâncias conferidas são recomendações usuais; estrutura, chaminé, gás, água e elétrica não são calculadas.
 - Assistente é busca por regras, não IA. O contrato em `src/ai` não está ligado a provedor nem à interface.

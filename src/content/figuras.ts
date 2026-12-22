@@ -9,7 +9,7 @@ const R: [RegExp, string][] = ([
   ['cubra com pano molhado|molhe o pano', 'cura-molhar'], ['nao mexa nas escoras', 'parar'], ['no diario o dia|confira a data', 'desenho'], ['tire os lados|tire as escoras|chapas do fundo fique|molde da cuba com', 'desforma'], ['olhe por baixo', 'f-lanterna'], ['tape os furinhos', 'f-desempenadeira'], ['lixe em circulos', 'lixar'], ['limpe com pano umido', 'limpar-pano'], ['selador proprio|pingue agua', 'selar'], ['tempo do rotulo entre', 'relogio'],
   // medir e marcar
   ['^largura no desenho', 'medir-tres'], ['^profundidade no desenho', 'medir-largura'], ['^altura no ponto|degrau', 'medir-altura'], ['diagonais', 'medir-diagonal'], ['^parede .* confira se sobram', 'medir-largura'], ['ponha o nivel no chao', 'nivel-deitado'], ['canto reto', 'esquadro-345'], ['^fique de frente', 'desenho'], ['ande por tudo|pise forte', 'ensaiar'],
-  ['ficam entre dois apoios|passagem dos canos', 'canos-foto'], ['^risque um retangulo|^lugar ', 'marcar-fita'], ['^risque (a parede|\\d+ apoios)|maior espaco livre', 'marcar-lapis'],
+  ['ficam entre dois apoios|passagem dos canos', 'canos-foto'], ['^risque um retangulo|^lugar ', 'marcar-fita'], ['^risque (a parede|o lado|\\d+ apoios)|maior espaco livre', 'marcar-lapis'],
   // preparar
   ['agua luz ou gas ligado', 'desligar'], ['pesada peca ajuda', 'pedra-carregar'], ['^sai |entulho', 'retirar'], ['tire os panos|tampe o', 'tampar-ralo'], ['^cubra (?!e espere|com pano)', 'cobrir-piso'], ['separe um balde', 'f-balde'], ['feche a passagem', 'isolar'],
   ['bata no piso', 'bater-piso'], ['procure rachadura', 'piso-racha'], ['piso e aspero|se for liso', 'piso-aspero'], ['varra|escove a base', 'varrer'],
@@ -20,6 +20,8 @@ const R: [RegExp, string][] = ([
   // revestir e vedar
   ['massa colante', 'rev-pasta'], ['assente as pecas|peca da frente', 'rev-assentar'], ['espacadores em todas', 'rev-espacador'], ['esponja umida', 'rev-limpar'], ['rejunte so', 'rejuntar'],
   ['limpe e seque', 'limpar-pano'], ['cole fita', 'sil-fita'], ['cordao continuo', 'sil-cordao'], ['alise com o dedo', 'sil-alisar'], ['tire a fita', 'f-fita'], ['nao molhe|daqui a 7 dias', 'relogio'],
+  // floreira
+  ['pedaco de cano atravessado|canos de saida|tampe os canos', 'canos-foto'], ['impermeabilizante|tempo do rotulo entre', 'selar'], ['brita', 'm-brita'], ['encha com terra', 'f-pa'], ['altura nas pontas', 'medir-fiada'], ['massa secar', 'relogio'], ['regue devagar', 'f-regador'],
   // aparelhos e fim
   ['cabe ate', 'loja'], ['folga de ventilacao', 'rotulo'], ['meca a porta', 'medir-porta'], ['porta do forno', 'fogao-porta'], ['ponha o fogao|acerte os pes', 'fogao-nivel'], ['dia de vento', 'fogao-vento'], ['pagina de instalacao|cortina pano|folga lateral|na frente (o caminho|sobram)', 'fogao-folga'],
   ['torneira aberta', 'agua-teste'], ['acenda cada boca|fogo pequeno', 'm-aparelho'], ['confira o lugar e a altura', 'corpo-altura'], ['balance de leve', 'f-luvas'], ['guarde notas', 'guardar'], ['horas de sol|floricultura|se a planta|vaso|planta', 'f-regador'],

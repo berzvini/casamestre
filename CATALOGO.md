@@ -5,7 +5,7 @@ Gerado por `npm run catalogo` a partir do código. Não edite à mão.
 | Conteúdo | Quantidade |
 |---|---|
 | Ambientes prontos em 3D | 52 |
-| Módulos para montar | 94 |
+| Módulos para montar | 114 |
 | Modelos paramétricos | 18 (10 executáveis, 8 só planejamento) |
 | Guias passo a passo | 61 |
 | Referências | 15 |
@@ -272,15 +272,16 @@ Nenhum conteúdo teve revisão profissional.
 
 ## Módulos
 
-- **Churrasco e forno**: churrasqueira de tijolo, churrasqueira reta com vidro, forno de pizza, fogão a lenha, fogueira de piso.
-- **Cozinha**: bancada com portas, gaveteiro com tampo, bancada com pia, bancada com cooktop, bancada de tijolo, bancada de tijolo com pia, ilha, ilha com cooktop, balcão de bar, geladeira, geladeira lado a lado, frigobar, adega, fogão de piso, torre com forno e micro-ondas, armário despensa, armário aéreo, prateleiras com objetos, coifa, tampo sobre a mureta.
-- **Mesas e bancos**: mesa com cadeiras, mesa redonda, mesa rústica com bancos, mesa pequena para dois, banquetas, banco comprido.
-- **Sala**: sofá, sofá em l, poltrona, painel ripado com tv, rack com tv, estante com livros, mesa de centro, aparador, tapete, quadros, cortina.
+- **Churrasco e forno**: churrasqueira de tijolo, churrasqueira reta com vidro, forno de pizza, fogão a lenha, fogueira de piso, lenheiro de tijolo, grelha argentina, lareira de tijolo.
+- **Cozinha**: bancada com portas, gaveteiro com tampo, bancada com pia, bancada com cooktop, bancada de tijolo, bancada de tijolo com pia, ilha, ilha com cooktop, balcão de bar, geladeira, geladeira lado a lado, frigobar, adega, fogão de piso, torre com forno e micro-ondas, armário despensa, armário aéreo, prateleiras com objetos, coifa, casinha do botijão, tampo sobre a mureta.
+- **Mesas e bancos**: mesa com cadeiras, mesa redonda, mesa rústica com bancos, mesa pequena para dois, banquetas, banco comprido, banco de tijolo, mesa fixa com pés de tijolo, mesa dobrável de parede.
+- **Sala**: sofá, sofá em l, poltrona, painel ripado com tv, rack com tv, estante com livros, mesa de centro, aparador, tapete, quadros, cortina, painel ripado de madeira.
 - **Quarto**: cama de casal, cama de solteiro, criado-mudo com luz, guarda-roupa, closet aberto, cômoda, mesa de trabalho.
 - **Banheiro**: vaso sanitário, lavatório com gabinete, box com chuveiro, banheira, espelho, toalheiro.
 - **Lavanderia**: máquina de lavar, lavadora e secadora em torre, tanque com gabinete, varal de teto.
-- **Jardim**: vaso com folhagem, palmeira em vaso, árvore, canteiro com plantas, horta em caixotes, jardim vertical, deck elevado, espreguiçadeira, rede com suporte, ombrelone, ducha de jardim.
+- **Jardim**: vaso com folhagem, palmeira em vaso, árvore, canteiro com plantas, horta em caixotes, jardim vertical, deck elevado, espreguiçadeira, rede com suporte, ombrelone, ducha de jardim, balanço com estrutura, casa de cachorro.
 - **Oficina**: bancada de oficina, painel de ferramentas, estante de aço com caixas.
-- **Portas e janelas**: porta, porta de vidro de correr, janela, passagem aberta.
+- **Portas e janelas**: porta, porta de vidro de correr, janela, passagem aberta, abertura na parede, churrasqueira embutida, nicho na parede, passa-prato com tampo, parede de cobogó, janela basculante.
+- **Muros e fechamentos**: mureta de tijolo, floreira de tijolo, guarda-corpo de metal, pergolado de madeira.
 - **Luz e ar**: pendentes, trilho de spots, plafon, arandela, luminária de piso, varal de lâmpadas, ventilador de teto.
 - **Do local**: pilar, parede no meio, outra coisa fixa, parte mais alta do piso, ponto de água, saída de esgoto, tomada, ponto de gás, quadro de luz, ralo.

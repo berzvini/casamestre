@@ -1,6 +1,6 @@
 import type { Lado, Mod, Montagem } from './tipos'
 import { LADOS } from './tipos'
-import { base, dims, nivel, nomeMod, planta, tipo } from './modulos'
+import { base, dims, nivel, nomeMod, passaGente, planta, tipo } from './modulos'
 import { medida } from '../domain/util'
 
 const lim = (v: number, a: number, b: number) => Math.min(Math.max(v, a), Math.max(a, b))
@@ -44,8 +44,8 @@ const tapa = (m: Mod, f: R, o: Mod) => { const v = Math.round(m.rot / 90) % 2 !=
 const canto = (a: Mod, b: Mod) => /^bancada/.test(a.t) && /^bancada/.test(b.t) && Math.round((a.rot - b.rot) / 90) % 2 !== 0
 export interface Ponto { nivel: 'erro' | 'aviso' | 'bom'; texto: string; ids: string[] }
 const PUXA = new Set(['mesa', 'mesa-redonda', 'mesa-bancos', 'mesa-bistro', 'banquetas', 'banco', 'escrivaninha', 'espreguicadeira', 'poltrona', 'mesa-centro', 'planta'])
-/** Porta e passagem também cabem numa mureta. */
-export const vaza = (t: string) => t === 'passagem' || t === 'porta'
+/** Porta, passagem, buraco e nicho também cabem numa mureta. */
+export const vaza = (t: string) => ['passagem', 'porta', 'abertura', 'nicho'].includes(t)
 export const ativos = (g: Montagem) => g.mods.filter(m => !m.sai && tipo(m.t))
 /** Conferência geométrica. As distâncias são recomendações usuais de projeto, não norma técnica. */
 export function conferir(g: Montagem): Ponto[] {
@@ -59,20 +59,20 @@ export function conferir(g: Montagem): Ponto[] {
   }
   for (let i = 0; i < ms.length; i++) for (let j = i + 1; j < ms.length; j++) {
     const a = ms[i], b = ms[j], A = tipo(a.t)!, B = tipo(b.t)!; if (A.chato || B.chato) continue; const p = vol(a), q = vol(b)
-    if (V(a) && V(b)) { if (ladoDe(a.rot) === ladoDe(b.rot) && cruza(p.p, q.p)) o.push({ nivel: 'erro', texto: `${N(a)} e ${N(b)} estão no mesmo lugar.`, ids: [a.id, b.id] }); continue }
-    if (V(a) || V(b)) { const [v, m] = V(a) ? [a, b] : [b, a], pv = vol(v), pm = vol(m); if (cruza(pv.p, pm.p) && pm.z + 6 < pv.z + pv.h && !(v.t === 'janela' && pm.z + pm.h < pv.z + 320) && pv.z + 6 < pm.z + pm.h) o.push({ nivel: v.t === 'janela' ? 'aviso' : 'erro', texto: `${N(m)} está na frente da ${N(v).toLowerCase()}.`, ids: [m.id, v.id] }); continue }
+    if (V(a) && V(b)) { if (ladoDe(a.rot) === ladoDe(b.rot) && cruza(p.p, q.p) && p.z + 6 < q.z + q.h && q.z + 6 < p.z + p.h) o.push({ nivel: 'erro', texto: `${N(a)} e ${N(b)} estão no mesmo lugar.`, ids: [a.id, b.id] }); continue }
+    if (V(a) || V(b)) { const [v, m] = V(a) ? [a, b] : [b, a], pv = vol(v), pm = vol(m); if (cruza(pv.p, pm.p) && pm.z + 6 < pv.z + pv.h && !(!passaGente(v) && pm.z + pm.h < pv.z + (v.t === 'janela' ? 320 : 20)) && pv.z + 6 < pm.z + pm.h) o.push({ nivel: passaGente(v) || v.t === 'boca-churrasqueira' ? 'erro' : 'aviso', texto: ['porta', 'porta-vidro', 'passagem', 'janela'].includes(v.t) ? `${N(m)} está na frente da ${N(v).toLowerCase()}.` : `${N(m)} tapa parte de: ${N(v).toLowerCase()}.`, ids: [m.id, v.id] }); continue }
     if (bate(a, b) && p.z + 6 < q.z + q.h && q.z + 6 < p.z + p.h) o.push({ nivel: 'erro', texto: `${N(a)} e ${N(b)} ocupam o mesmo lugar.`, ids: [a.id, b.id] })
   }
   for (const m of ms) {
     const t = tipo(m.t)!, solido = (x: Mod) => x.id !== m.id && !V(x) && !tipo(x.t)!.chato && tipo(x.t)!.onde !== 'teto' && base(x, g) < 1000 && !PUXA.has(x.t)
     if (t.frente) { const f = frente(m, t.frente), b = ms.find(x => solido(x) && !canto(m, x) && tapa(m, f, x) > .5); if (b) o.push({ nivel: 'aviso', texto: `Pouco espaço em frente: ${t.nome} pede cerca de ${medida(t.frente)} livres até ${N(b).toLowerCase()}.`, ids: [m.id, b.id] }); else if (f.x < -25 || f.y < -25 || f.x + f.w > g.w + 25 || f.y + f.d > g.d + 25) { const l = LADOS[(LADOS.indexOf(ladoDe(m.rot)) + 2) % 4]; if (g.paredes[l] !== 'nao') o.push({ nivel: 'aviso', texto: `Pouco espaço em frente: ${t.nome} pede cerca de ${medida(t.frente)} livres até a parede.`, ids: [m.id] }) } }
-    if (m.t === 'porta' || m.t === 'porta-vidro' || m.t === 'passagem') { const f = frente({ ...m }, 750), b = ms.find(x => solido(x) && tapa(m, f, x) > .35); if (b) o.push({ nivel: 'aviso', texto: `${N(b)} atrapalha a entrada pela ${t.nome.toLowerCase()}.`, ids: [m.id, b.id] }) }
+    if (passaGente(m)) { const f = frente({ ...m }, 750), b = ms.find(x => solido(x) && tapa(m, f, x) > .35); if (b) o.push({ nivel: 'aviso', texto: `${N(b)} atrapalha a entrada pela ${t.nome.toLowerCase()}.`, ids: [m.id, b.id] }) }
     if (t.fogo && g.cobertura === 'sape') o.push({ nivel: 'aviso', texto: `${t.nome} sob cobertura de sapê: risco de incêndio. Só com projeto de profissional.`, ids: [m.id] })
     if (t.fogo && ms.some(x => x.t === 'cortina' && cruza({ x: planta(m).x - 600, y: planta(m).y - 600, w: planta(m).w + 1200, d: planta(m).d + 1200 }, planta(x)))) o.push({ nivel: 'aviso', texto: `Cortina perto demais de ${t.nome.toLowerCase()}.`, ids: [m.id] })
     if (t.fogo && ms.some(x => (x.t.startsWith('geladeira') || x.t === 'frigobar') && cruza({ x: planta(m).x - 60, y: planta(m).y - 60, w: planta(m).w + 120, d: planta(m).d + 120 }, planta(x)))) o.push({ nivel: 'aviso', texto: `Geladeira encostada em ${t.nome.toLowerCase()}. Deixe um módulo entre os dois.`, ids: [m.id] })
   }
   if (g.real) return doLugar(g, ms, o)
-  if (g.base === 'interno' && !ms.some(m => ['porta', 'porta-vidro', 'passagem'].includes(m.t)) && LADOS.every(l => g.paredes[l] === 'cheia')) o.push({ nivel: 'erro', texto: 'Falta uma porta ou passagem.', ids: [] })
+  if (g.base === 'interno' && !ms.some(passaGente) && LADOS.every(l => g.paredes[l] === 'cheia')) o.push({ nivel: 'erro', texto: 'Falta uma porta ou passagem.', ids: [] })
   if (!o.some(x => x.nivel === 'erro')) o.push({ nivel: 'bom', texto: 'Tudo cabe: nenhum módulo bate em outro nem sai do espaço.', ids: [] })
   return o
 }
@@ -96,6 +96,8 @@ function doLugar(g: Montagem, ms: Mod[], o: Ponto[]): Ponto[] {
     if (/^fogao$|cooktop/.test(m.t)) for (const x of ms) if (tipo(x.t)!.fogo && tipo(x.t)!.serv.includes('pedreiro') && longe(m, x) < 300) P.push({ nivel: 'aviso', texto: `${n} a menos de 30 cm de ${nomeMod(x).toLowerCase()}: o calor pode estragar a mangueira e o registro do gás. Afaste e confirme a distância no manual.`, ids: [m.id, x.id] })
     if (t.fogo && t.onde === 'parede') { const j = ms.find(x => x.t === 'janela' && ladoDe(x.rot) === ladoDe(m.rot) && cruza(planta(x), { x: r.x - 20, y: r.y - 20, w: r.w + 40, d: r.d + 40 }, 0)); if (j) P.push({ nivel: 'aviso', texto: `${n} embaixo da janela: o vento apaga a chama e cortina pega fogo.`, ids: [m.id, j.id] }) }
   }
+  // boca de fogo na parede: embaixo dela cai brasa e cinza
+  for (const b of ms.filter(m => m.t === 'boca-churrasqueira')) for (const m of ms) if (m !== b && (novo(m) || novo(b)) && !V(m) && ladoDe(m.rot) === ladoDe(b.rot) && tipo(m.t)!.onde === 'parede' && cruza(planta(m), planta(b)) && !/^bancada-tijolo|^lenheiro|^mureta/.test(m.t)) { const ruim = /^fogao$|cooktop|geladeira|frigobar|adega|maquina|lava|casinha/.test(m.t); P.push({ nivel: ruim ? 'erro' : 'aviso', texto: ruim ? `${nomeMod(m)} não pode ficar embaixo da churrasqueira embutida: cai brasa e esquenta.` : `${nomeMod(m)} fica embaixo da churrasqueira embutida. Cai brasa: use material que não queima.`, ids: [m.id, b.id] }) }
   P.push(...entrada(g, ms))
   if (!P.some(x => x.nivel === 'erro')) P.push({ nivel: 'bom', texto: ms.some(novo) ? 'Tudo cabe no seu espaço, com as medidas que você informou.' : 'As medidas do espaço fecham.', ids: [] })
   return P
@@ -107,7 +109,7 @@ function entrada(g: Montagem, ms: Mod[]): Ponto[] {
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = X(i), y = Y(j); if (x < folga('esq') || g.w - x < folga('dir') || y < folga('fundo') || g.d - y < folga('frente') || ob.some(r => x > r.x - F + 20 && x < r.x + r.w + F - 20 && y > r.y - F + 20 && y < r.y + r.d + F - 20)) cheio[j * nx + i] = 1 }
   const visto = new Uint8Array(nx * ny), fila: number[] = [], poe = (i: number, j: number) => { const k = j * nx + i; if (i >= 0 && j >= 0 && i < nx && j < ny && !cheio[k] && !visto[k]) { visto[k] = 1; fila.push(k) } }
   if (g.paredes.fundo === 'nao') for (let i = 0; i < nx; i++) poe(i, 0); if (g.paredes.frente === 'nao') for (let i = 0; i < nx; i++) poe(i, ny - 1); if (g.paredes.esq === 'nao') for (let j = 0; j < ny; j++) poe(0, j); if (g.paredes.dir === 'nao') for (let j = 0; j < ny; j++) poe(nx - 1, j)
-  for (const m of ms) if (['porta', 'porta-vidro', 'passagem'].includes(m.t)) { const l = ladoDe(m.rot), q = 380, x = l === 'esq' ? q : l === 'dir' ? g.w - q : m.x, y = l === 'fundo' ? q : l === 'frente' ? g.d - q : m.y; for (let a = -2; a <= 2; a++) poe(Math.floor((x + (l === 'fundo' || l === 'frente' ? a * C : 0)) / g.w * nx), Math.floor((y + (l === 'esq' || l === 'dir' ? a * C : 0)) / g.d * ny)) }
+  for (const m of ms) if (passaGente(m)) { const l = ladoDe(m.rot), q = 380, x = l === 'esq' ? q : l === 'dir' ? g.w - q : m.x, y = l === 'fundo' ? q : l === 'frente' ? g.d - q : m.y; for (let a = -2; a <= 2; a++) poe(Math.floor((x + (l === 'fundo' || l === 'frente' ? a * C : 0)) / g.w * nx), Math.floor((y + (l === 'esq' || l === 'dir' ? a * C : 0)) / g.d * ny)) }
   const novos = ms.some(m => !m.fixo); if (!fila.length) return [{ nivel: 'erro', texto: novos ? 'Do jeito que está, ninguém consegue entrar. Deixe pelo menos 60 cm de passagem.' : 'Não há por onde entrar. Falta uma porta, uma passagem ou um lado aberto.', ids: [] }]
   while (fila.length) { const k = fila.pop()!, i = k % nx, j = (k - i) / nx; poe(i + 1, j); poe(i - 1, j); poe(i, j + 1); poe(i, j - 1) }
   const o: Ponto[] = []; for (const m of ms) { const t = tipo(m.t)!; if (!t.frente || t.chato) continue; const f = frente(m, 750); let ok = false; for (let j = 0; j < ny && !ok; j++) for (let i = 0; i < nx && !ok; i++) if (visto[j * nx + i] && X(i) > f.x - 60 && X(i) < f.x + f.w + 60 && Y(j) > f.y - 60 && Y(j) < f.y + f.d + 60) ok = true; const fora = f.x + f.w < C || f.y + f.d < C || f.x > g.w - C || f.y > g.d - C; if (!ok && !fora && novos) o.push({ nivel: 'erro', texto: `Não sobra passagem de 60 cm até ${nomeMod(m).toLowerCase()}.`, ids: [m.id] }) }

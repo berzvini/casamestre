@@ -5,6 +5,8 @@ React + TypeScript estrito + Vite. Sem servidor. Rotas por hash e base relativa.
 | Pasta | Papel |
 |---|---|
 | `src/domain` | Regras puras, sem tela: tipos (zod), cálculos, risco, compilador de planos, compras, exportações |
+| `src/features/parede.tsx` | Parede vista de frente: arrastar, esticar e cotas ao vivo. Usada em Meu espaço e nas sugestões |
+| `src/montagem/moldes.ts` | Desenhos de partida do espaço |
 | `src/montagem` | Ambientes prontos, módulos, acabamentos, regras de encaixe e circulação, plano de obra a partir do desenho |
 | `src/render` | 3D realista (three.js): texturas desenhadas por código, peças, luz de dia e de noite |
 | `src/content` | Acervo: guias, árvores de problema, glossário, lições, fontes |

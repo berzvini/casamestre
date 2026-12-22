@@ -5,8 +5,8 @@ Execução de 22/12/2026, Linux, Node 22, Chromium do Playwright.
 | Conjunto | Resultado |
 |---|---|
 | Tipos (`tsc` estrito) | sem erros |
-| Motor, risco, busca e armazenamento (`npm test`) | 343 de 343 |
-| Navegador real sobre o build (`npm run e2e`) | 23 de 23 |
+| Motor, risco, busca e armazenamento (`npm test`) | 498 de 498 |
+| Navegador real sobre o build (`npm run e2e`) | 24 de 24 |
 
 O teste de navegador serve o app em subpasta, como o GitHub Pages, e cobre: as três jornadas completas com recarga; croqui com arrastar e desfazer; mudança de medida com versão e reavaliação; mistura química bloqueada; SOS; foto com referência; backup, arquivo inválido e restauração; abertura e uso sem rede, incluindo 3D; 39 telas em 360, 390, 768, 1024 e 1440 px sem rolagem lateral; botões com pelo menos 44 px em 360 px; texto enorme com tema escuro; console sem erros.
 
@@ -18,7 +18,11 @@ A jornada nova escolhe estilo e tampo de concreto sem internet, abre as etapas d
 
 Uma execução anterior teve demora de captura de tela em 390 px, e outra em 1440 px, com outros processos usando a máquina. O limite de espera dessas telas subiu para 30 s. Não se repetiu na execução final.
 
+As aberturas têm jornada própria: escolher um desenho de partida, tocar na parede do 3D, esticar o quadrado com o dedo, duplicar, pôr um nicho, conferir as medidas gravadas e criar a churrasqueira embutida com bancada. No motor: uma abertura em cima da outra, o que não pode ficar embaixo da boca de fogo, os 13 desenhos de partida em três tamanhos e as 53 construções em espaço vazio, fora e dentro. Depois da rodada completa só mudou a legenda da planta; as jornadas que passam por ela foram repetidas no build final.
+
 ## Defeitos achados e corrigidos
+
+- Recorte na parede deixava linhas finas de sombra: a parede agora é uma peça só, com os buracos.
 
 - **Versão publicada antes:** em bancada de tijolo com pia, um apoio podia ficar embaixo da cuba e o vão podia passar de 90 cm.
 - Gravação em lote com registro inválido deixava parte dos dados salva.

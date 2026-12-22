@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { AULAS, aula } from '../src/content/aulas'
 import { TODAS_FIGURAS, figuraDa, figurasDa } from '../src/content/figuras'
 import { FERRAMENTAS, ferramentaDe, imagemMaterial, kitDe } from '../src/content/ferramentas'
@@ -14,8 +14,9 @@ import type { Mod, Montagem } from '../src/montagem/tipos'
 import { quiosque } from './quiosque'
 const tem = (f: string) => existsSync(`public/figuras/${f}.webp`)
 const com = (g: Montagem, ...m: Mod[]) => ({ ...g, mods: [...g.mods, ...m] })
-const planos = () => { const g = quiosque(); return DESEJOS.flatMap(d => { const r = sugerir(d, g).ideias; return r.flatMap(i => [i.mods, i.mods.map(m => ({ ...m, ac: { ...m.ac, tampo: 'concreto' } }))]).map(ms => planoMontagem(com(g, ...ms))) }) }
+let feitos: ReturnType<typeof calcula> | undefined; const planos = () => feitos ??= calcula(), calcula = () => { const g = quiosque(); return DESEJOS.flatMap(d => { const r = sugerir(d, g).ideias; return r.flatMap(i => [i.mods, i.mods.map(m => ({ ...m, ac: { ...m.ac, tampo: 'concreto' } }))]).map(ms => planoMontagem(com(g, ...ms))) }) }
 const conc = (w: number, t = 'bancada-tijolo-pia') => { const g = quiosque(), m = { ...porEsquerda({ id: 'b', t, x: 0, y: 0, rot: 0, w, d: 600, h: 900 }, g, 'fundo', 100), ac: { tampo: 'concreto' } } as Mod; return { g: com(g, m), m } }
+beforeAll(() => { planos() }, 30000)
 describe('tutoriais ilustrados', () => {
   it('toda figura citada existe', () => { for (const f of [...TODAS_FIGURAS, ...AULAS.flatMap(a => a.quadros.map(q => q.f)), ...FERRAMENTAS.map(x => x.img)]) expect(tem(f), f).toBe(true) })
   it('toda ação que a própria pessoa faz na obra tem figura', () => {

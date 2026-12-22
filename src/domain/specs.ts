@@ -1,0 +1,42 @@
+/** Especificações conhecidas pelo motor. Só materiais com a mesma especificação e unidade se substituem. */
+export interface Spec { id: string; nome: string; unidade: string; chapa?: boolean; esp?: number; termo?: string }
+export const SPECS: Spec[] = [
+  { id: 'mdf-15', nome: 'Chapa de MDF 15 mm', unidade: 'chapa', chapa: true, esp: 15 },
+  { id: 'compensado-15', nome: 'Chapa de compensado 15 mm', unidade: 'chapa', chapa: true, esp: 15 },
+  { id: 'pinus-18', nome: 'Painel de pinus colado 18 mm', unidade: 'chapa', chapa: true, esp: 18 },
+  { id: 'mdf-6', nome: 'Chapa de MDF 6 mm', unidade: 'chapa', chapa: true, esp: 6 },
+  { id: 'papelao-5', nome: 'Papelão ondulado firme 5 mm', unidade: 'chapa', chapa: true, esp: 5 },
+  { id: 'cola-madeira', nome: 'Cola para madeira', unidade: 'un' },
+  { id: 'cola-branca', nome: 'Cola branca escolar', unidade: 'un' },
+  { id: 'lixa-120', nome: 'Lixa para madeira grão 120', unidade: 'folha' },
+  { id: 'lixa-220', nome: 'Lixa para madeira grão 220', unidade: 'folha' },
+  { id: 'acabamento-madeira', nome: 'Acabamento para madeira à base de água', unidade: 'un' },
+  { id: 'feltro', nome: 'Protetor de feltro adesivo', unidade: 'un' },
+  { id: 'tinta-parede-fosca', nome: 'Tinta para parede, acabamento fosco', unidade: 'L' },
+  { id: 'tinta-parede-acetinada', nome: 'Tinta para parede, acabamento acetinado', unidade: 'L' },
+  { id: 'fita-crepe', nome: 'Fita para pintura', unidade: 'm' },
+  { id: 'lona', nome: 'Lona ou papel para proteger o piso', unidade: 'm²' },
+  { id: 'revestimento', nome: 'Revestimento cerâmico escolhido', unidade: 'm²' },
+  { id: 'piso-laminado', nome: 'Piso laminado escolhido', unidade: 'm²' },
+  { id: 'piso-vinilico', nome: 'Piso vinílico em régua escolhido', unidade: 'm²' },
+  { id: 'forro-pvc', nome: 'Forro de PVC', unidade: 'm²' },
+  { id: 'forro-madeira', nome: 'Forro de madeira', unidade: 'm²' },
+  { id: 'forro-gesso', nome: 'Forro de drywall', unidade: 'm²' },
+  { id: 'rodape', nome: 'Rodapé escolhido', unidade: 'm' },
+  { id: 'papel-parede', nome: 'Papel de parede escolhido', unidade: 'rolo' },
+  { id: 'cola-papel', nome: 'Cola indicada pelo fabricante do papel', unidade: 'un' },
+  { id: 'substrato', nome: 'Substrato para plantas', unidade: 'L' },
+  { id: 'argila', nome: 'Argila expandida', unidade: 'L' },
+  { id: 'vaso', nome: 'Vaso com furo de drenagem', unidade: 'un' },
+  { id: 'muda', nome: 'Muda adequada ao local', unidade: 'un' },
+  { id: 'borda-canteiro', nome: 'Borda modular para canteiro', unidade: 'm' },
+  { id: 'manta', nome: 'Manta para jardim', unidade: 'm²' },
+  { id: 'lampada', nome: 'Lâmpada LED escolhida', unidade: 'un' },
+  { id: 'bloco', nome: 'Bloco escolhido', unidade: 'un' },
+  { id: 'organizador', nome: 'Caixa ou cesto organizador', unidade: 'un' },
+  { id: 'tampo-madeira', nome: 'Tampo de madeira para bancada', unidade: 'm' },
+  { id: 'tampo-inox', nome: 'Tampo de inox para bancada', unidade: 'm' },
+  { id: 'tampo-pedra', nome: 'Tampo de pedra para bancada', unidade: 'm' }
+]
+export const spec = (id: string) => SPECS.find(s => s.id === id)
+export const nomeSpec = (id: string) => spec(id)?.nome ?? id

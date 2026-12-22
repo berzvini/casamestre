@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { Obra } from './construtor'
-import { construir, semente } from './pecas'
+import { construir, placaTampo, semente } from './pecas'
+import { ehInox } from '../montagem/tampos'
 import { aoMudar, limparMateriais, material, sorteio } from './texturas'
 import type { Lado, Mod, Montagem, Slot } from '../montagem/tipos'
 import { LADOS, SLOTS } from '../montagem/tipos'
@@ -90,7 +91,7 @@ function tampoArmado(o: Obra, m: Mod, g: Montagem, b: ReturnType<typeof baseAlve
 }
 function fazFase(m: Mod, g: Montagem, f: number): T.Group {
   const o = new Obra(), { w, d, h } = dims(m), s = (x: Slot) => m.ac?.[x] ?? g.ac[x], q = 45, on = tipo(m.t)?.onde; if (on === 'vao' || on === 'alto') { const z = on === 'vao' ? ESP / 2 + 5 : 6 - d / 2; for (const k of [0, 1]) o.cx('@marca', 0, k * (h - 30), z, w, 30, 6); for (const k of [-1, 1]) o.cx('@marca', k * (w / 2 - 15), 0, z, 30, h, 6) } else for (const k of [-1, 1]) { o.cx('@marca', 0, 3, k * (d / 2 - q / 2), w, 5, q); o.cx('@marca', k * (w / 2 - q / 2), 3, 0, q, 5, d) }
-  if (ALV.has(m.t)) { const b = baseAlvenaria(m, g); if (!f) for (const u of b.muros) o.cx('@marca', u.x, 6, u.z, u.w, 4, u.d); else { const ate = f === 1 ? Math.max(1, Math.floor(b.fiadas / 2)) : b.fiadas; for (const p of b.pecas) if (p.fiada < ate) o.cx(p.fiada % 2 ? 'ceramica' : '@refrat', p.x, p.y, p.z, p.w, p.h, p.d, 3); const alt = ate * (b.pecas[0].h + 10); for (const u of b.muros) o.cx('cimento', u.x, 2, u.z, Math.max(8, u.w - 12), alt - 4, Math.max(8, u.d - 12)); if (f > 1 && b.sobra > 4) for (const u of b.muros) o.cx('cimento', u.x, alt, u.z, u.w, b.alvo - alt, u.d); if (f === 3 || f > 6) o.cx(s('tampo'), 0, b.alvo, 0, w, espTampo(m, g), d, 5); if (f > 3 && f < 7) tampoArmado(o, m, g, b, f) } }
+  if (ALV.has(m.t)) { const b = baseAlvenaria(m, g); if (!f) for (const u of b.muros) o.cx('@marca', u.x, 6, u.z, u.w, 4, u.d); else { const ate = f === 1 ? Math.max(1, Math.floor(b.fiadas / 2)) : b.fiadas; for (const p of b.pecas) if (p.fiada < ate) o.cx(p.fiada % 2 ? 'ceramica' : '@refrat', p.x, p.y, p.z, p.w, p.h, p.d, 3); const alt = ate * (b.pecas[0].h + 10); for (const u of b.muros) o.cx('cimento', u.x, 2, u.z, Math.max(8, u.w - 12), alt - 4, Math.max(8, u.d - 12)); if (f > 1 && b.sobra > 4) for (const u of b.muros) o.cx('cimento', u.x, alt, u.z, u.w, b.alvo - alt, u.d); if (f === 3 || f > 6) placaTampo(o, ehInox(m.t) ? 'inox' : s('tampo'), 0, b.alvo, 0, w, d, espTampo(m, g)); if (f > 3 && f < 7) tampoArmado(o, m, g, b, f) } }
   const G = o.fim(); G.name = m.id; posicionar(G, m, g); return G
 }
 const matParede = (g: Montagem, l: Lado) => g.real?.muros[l]?.mat ?? (g.destaque === l ? g.ac.destaque : g.ac.parede)

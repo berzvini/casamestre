@@ -4,8 +4,8 @@ Gerado por `npm run catalogo` a partir do código. Não edite à mão.
 
 | Conteúdo | Quantidade |
 |---|---|
-| Ambientes prontos em 3D | 52 |
-| Módulos para montar | 115 |
+| Ambientes prontos em 3D | 61 |
+| Módulos para montar | 192 |
 | Modelos paramétricos | 18 (10 executáveis, 8 só planejamento) |
 | Guias passo a passo | 61 |
 | Referências | 15 |
@@ -208,6 +208,8 @@ Nenhum conteúdo teve revisão profissional.
 - **Bar do quintal**: Balcão, prateleiras, frigobar e adega para servir bebidas.
 - **Apoio da piscina**: Bancada leve, ducha ao lado e espreguiçadeiras na sombra.
 - **Quiosque com mureta**: Mureta de tijolo em volta, bom para vento e para criança pequena.
+- **Quiosque com pia de inox**: Pia inteira de inox sobre tijolo, churrasqueira e fogão industrial.
+- **Quiosque de madeira e tijolo**: Bancadas com tampo de tábuas e gravatas, sem concreto.
 
 ### Cozinhas
 
@@ -220,6 +222,8 @@ Nenhum conteúdo teve revisão profissional.
 - **Cozinha azul clássica**: Armários azuis, mármore e detalhes em latão.
 - **Cozinha integrada**: Cozinha e jantar juntos, com porta de vidro para o quintal.
 - **Kitnet**: Cozinha mínima completa em 2 metros.
+- **Cozinha de quem cozinha muito**: Pia e mesa de inox, fogão industrial e freezer.
+- **Cozinha com tampo de madeira**: Tábuas com filete escuro, armário verde e canto do café.
 
 ### Banheiros
 
@@ -263,25 +267,35 @@ Nenhum conteúdo teve revisão profissional.
 - **Horta em casa**: Caixotes altos com corredor para cuidar sem abaixar.
 - **Pergolado com jantar**: Mesa comprida sob o pergolado, cercada de canteiros.
 - **Redário**: Duas redes à sombra, sobre deck.
+- **Quintal que produz**: Estufa, galinheiro, horta em degraus, cisterna e composteira.
 
-### Lavanderia e oficina
+### Lavanderia, oficina e garagem
 
 - **Lavanderia com armários**: Máquina, tanque, bancada de dobrar e varal de teto.
 - **Lavanderia de corredor**: Torre de lavar e secar para espaço mínimo.
 - **Oficina na garagem**: Bancada, painel de ferramentas e estantes de aço.
+- **Garagem completa**: Vaga do carro, bicicletas, bancada e armários de aço.
+
+### Jogos e lazer
+
+- **Salão de jogos**: Sinuca, pebolim, mesa de cartas e chopeira.
+- **Academia em casa**: Esteira, bicicleta e banco com pesos, com espelho grande.
+- **Quintal da criançada**: Piscina de armação, escorregador, casinha e caixa de areia.
 
 ## Módulos
 
-- **Churrasco e forno**: churrasqueira de tijolo, churrasqueira reta com vidro, forno de pizza, fogão a lenha, fogueira de piso, lenheiro de tijolo, grelha argentina, lareira de tijolo.
-- **Cozinha**: bancada com portas, gaveteiro com tampo, bancada com pia, bancada com cooktop, bancada de tijolo, bancada solta de tijolo, bancada de tijolo com pia, ilha, ilha com cooktop, balcão de bar, geladeira, geladeira lado a lado, frigobar, adega, fogão de piso, torre com forno e micro-ondas, armário despensa, armário aéreo, prateleiras com objetos, coifa, casinha do botijão, tampo sobre a mureta.
+- **Churrasco e forno**: churrasqueira de tijolo, churrasqueira reta com vidro, forno de pizza, fogão a lenha, fogueira de piso, lenheiro de tijolo, grelha argentina, lareira de tijolo, churrasqueira a gás, churrasqueira de tambor, churrasqueira redonda com tampa, defumador, disco de fogo com tripé, churrasqueira pré-moldada.
+- **Cozinha**: bancada com portas, gaveteiro com tampo, bancada com pia, bancada com cooktop, bancada de tijolo, bancada solta de tijolo, bancada de tijolo com pia, pia de inox inteira sobre tijolo, pia de inox inteira com gabinete, pia de inox com pés, pia de inox na parede, ilha, ilha com cooktop, balcão de bar, geladeira, geladeira lado a lado, frigobar, adega, fogão de piso, torre com forno e micro-ondas, armário despensa, armário aéreo, prateleiras com objetos, coifa, casinha do botijão, tampo sobre a mureta, fogão industrial, freezer deitado, freezer em pé, lava-louças, mesa de inox, cristaleira, canto do café, fruteira de piso, prateleira de inox, carrinho de apoio, chopeira.
 - **Mesas e bancos**: mesa com cadeiras, mesa redonda, mesa rústica com bancos, mesa pequena para dois, banquetas, banco comprido, banco de tijolo, mesa fixa com pés de tijolo, mesa dobrável de parede.
-- **Sala**: sofá, sofá em l, poltrona, painel ripado com tv, rack com tv, estante com livros, mesa de centro, aparador, tapete, quadros, cortina, painel ripado de madeira.
-- **Quarto**: cama de casal, cama de solteiro, criado-mudo com luz, guarda-roupa, closet aberto, cômoda, mesa de trabalho.
-- **Banheiro**: vaso sanitário, lavatório com gabinete, box com chuveiro, banheira, espelho, toalheiro.
-- **Lavanderia**: máquina de lavar, lavadora e secadora em torre, tanque com gabinete, varal de teto.
-- **Jardim**: vaso com folhagem, palmeira em vaso, árvore, canteiro com plantas, horta em caixotes, jardim vertical, deck elevado, espreguiçadeira, rede com suporte, ombrelone, ducha de jardim, balanço com estrutura, casa de cachorro.
-- **Oficina**: bancada de oficina, painel de ferramentas, estante de aço com caixas.
+- **Sala**: sofá, sofá em l, poltrona, painel ripado com tv, rack com tv, estante com livros, mesa de centro, aparador, tapete, quadros, cortina, painel ripado de madeira, pufe, mesinha lateral, lareira elétrica, piano de parede.
+- **Quarto**: cama de casal, cama de solteiro, criado-mudo com luz, guarda-roupa, closet aberto, cômoda, mesa de trabalho, beliche, berço, penteadeira, arara de roupas, baú com assento, sapateira, cadeira de escritório.
+- **Banheiro**: vaso sanitário, lavatório com gabinete, box com chuveiro, banheira, espelho, toalheiro, lavatório de coluna, espelho com armário.
+- **Lavanderia**: máquina de lavar, lavadora e secadora em torre, tanque com gabinete, varal de teto, tanque de inox, tanque duplo com esfregador, tábua de passar, aquecedor de água a gás.
+- **Jogos e academia**: mesa de sinuca, pebolim, mesa de pingue-pongue, mesa de cartas, esteira de corrida, bicicleta ergométrica, banco com barra e pesos.
+- **Jardim**: vaso com folhagem, palmeira em vaso, árvore, canteiro com plantas, horta em caixotes, jardim vertical, deck elevado, espreguiçadeira, rede com suporte, ombrelone, ducha de jardim, balanço com estrutura, casa de cachorro, piscina de armação, banheira de hidromassagem, fonte de água, composteira, cisterna para chuva, escorregador, casinha de criança, cama elástica, caixa de areia, galinheiro, estufa de plantas, horta em degraus, banco de jardim, tenda com cortinas, lixeiras de reciclagem.
+- **Oficina**: bancada de oficina, painel de ferramentas, estante de aço com caixas, compressor de ar, serra de mesa, carrinho de ferramentas, armário de aço.
+- **Garagem**: carro, moto, bicicleta, suporte de bicicletas.
 - **Portas e janelas**: porta, porta de vidro de correr, janela, passagem aberta, abertura na parede, churrasqueira embutida, nicho na parede, passa-prato com tampo, parede de cobogó, janela basculante.
-- **Muros e fechamentos**: mureta de tijolo, floreira de tijolo, guarda-corpo de metal, pergolado de madeira.
-- **Luz e ar**: pendentes, trilho de spots, plafon, arandela, luminária de piso, varal de lâmpadas, ventilador de teto.
+- **Muros e fechamentos**: mureta de tijolo, floreira de tijolo, guarda-corpo de metal, pergolado de madeira, portão de correr, cerca de madeira, cerca viva.
+- **Luz e ar**: pendentes, trilho de spots, plafon, arandela, luminária de piso, varal de lâmpadas, ventilador de teto, ar-condicionado, exaustor de parede, ventilador de parede, aquecedor elétrico, refletor, poste de luz.
 - **Do local**: pilar, parede no meio, outra coisa fixa, parte mais alta do piso, ponto de água, saída de esgoto, tomada, ponto de gás, quadro de luz, ralo.

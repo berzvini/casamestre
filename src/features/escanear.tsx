@@ -25,7 +25,7 @@ const LIGA: Record<Modo, [string, string, 'p' | 't' | 'q'][]> = { frente: [['be'
 const SOLTA = new Set(['pe', 'pd', 'ce', 'cd', 'e1', 'd1'])
 const PADRAO: Record<Modo, Marcas> = { frente: { te: [.25, .25], td: [.75, .25], bd: [.75, .68], be: [.25, .68], pe: [.06, .92], pd: [.94, .92], ce: [.06, .06], cd: [.94, .06] }, canto: { c0: [.5, .66], c1: [.5, .22], e0: [.06, .86], e1: [.06, .1], d0: [.94, .86], d1: [.94, .1] } }
 const padrao = (m: Modo, w: number, h: number): Marcas => Object.fromEntries(Object.entries(PADRAO[m]).map(([n, [x, y]]) => [n, [x * w, y * h]]))
-const COISAS = ['porta', 'janela', 'boca-churrasqueira', 'abertura', 'passagem', 'nicho', 'churrasqueira', 'bancada', 'bancada-tijolo', 'geladeira', 'fogao', 'tanque', 'armario-alto', 'ponto-agua', 'tomada', 'ponto-gas', 'ponto-esgoto']
+const COISAS = ['porta', 'janela', 'boca-churrasqueira', 'abertura', 'passagem', 'nicho', 'churrasqueira', 'bancada', 'bancada-tijolo', 'bancada-tijolo-inox', 'geladeira', 'freezer-h', 'fogao', 'tanque', 'armario-alto', 'ponto-agua', 'tomada', 'ponto-gas', 'ponto-esgoto']
 const M = (v: number) => trena(Math.round(v * 100) * 10), NL: Partial<Record<Lado, string>> = { esq: 'Esquerda', dir: 'Direita', frente: 'Atrás de você' }
 
 async function abrirFoto(f: File): Promise<Imagem> {

@@ -1,7 +1,7 @@
 import type { Mod, Montagem } from './tipos'
 import { ALV, SEM_TAMPO, baseAlvenaria, blocoDe, espTampo, noEixo, paredeEm, usaFundo, usaPonta, type Ponta } from './alvenaria'
 import { nomeAcab } from './acabamentos'
-import { base, dims, itens, temPia, tipo, tipoItem } from './modulos'
+import { base, dims, itens, temPia, tipo, tipoItem, folgaDe } from './modulos'
 import { beiras, compLado, conferir, daEsquerda, ladoDe, porEsquerda } from './regras'
 import { ajeitar, porItem, trechos } from './ideias'
 import { trena } from '../domain/util'
@@ -27,7 +27,7 @@ export function perguntas(m: Mod, g: Montagem): Pergunta[] {
   if (alv && t.lh) {
     const b = blocoDe(g), B = baseAlvenaria(m, g), passo = b.h + b.j, op = [B.fiadas, B.fiadas + 1].map(n => n * passo + espTampo(m, g)).filter(h => h >= t.lh![0] && h <= t.lh![1]).sort((x, y) => Math.abs(x - q.h) - Math.abs(y - q.h))[0]
     if (B.sobra > 4 && op && Math.abs(op - q.h) > 4) { const n = { ...m, h: op }; if (semErro(n, g)) o.push({ id: 'altura', some: true, titulo: `Com ${cm(op)} de altura, fecha em blocos inteiros. Mudar?`, texto: `Com ${cm(q.h)}, falta completar ${cm(B.sobra)} no topo.`, op: [{ nome: `Usar ${cm(op)}`, on: false, m: n }, { nome: `Manter ${cm(q.h)}`, on: false, m }] }) }
-    if (t.ld) { const c0 = cortes(m, g), mais = Math.max(0, ...itens(m).map(i => i.d + tipoItem(i.t)!.folga)); let melhor: Mod | null = null, c1 = c0; for (let v = Math.max(t.ld[0], mais, q.d - 60); v <= Math.min(t.ld[1], q.d + 60); v += 10) { const n0 = { ...m, d: v }, n = parede ? porEsquerda(n0, g, l, daEsquerda(m, g)) : n0, c = cortes(n, g); if (c < c1 || (c === c1 && melhor && Math.abs(v - q.d) < Math.abs(dims(melhor).d - q.d))) { c1 = c; melhor = n } } if (melhor && c0 - c1 >= 6 && c1 <= c0 * .5 && semErro(melhor, g)) o.push({ id: 'corte', some: true, titulo: `Com ${cm(dims(melhor).d)} de fundo, corta menos bloco. Mudar?`, op: [{ nome: `Usar ${cm(dims(melhor).d)}`, nota: `${c1} cortes`, on: false, m: melhor }, { nome: `Manter ${cm(q.d)}`, nota: `${c0} cortes`, on: false, m }] }) }
+    if (t.ld) { const c0 = cortes(m, g), mais = Math.max(0, ...itens(m).map(i => i.d + folgaDe(m, tipoItem(i.t)!))); let melhor: Mod | null = null, c1 = c0; for (let v = Math.max(t.ld[0], mais, q.d - 60); v <= Math.min(t.ld[1], q.d + 60); v += 10) { const n0 = { ...m, d: v }, n = parede ? porEsquerda(n0, g, l, daEsquerda(m, g)) : n0, c = cortes(n, g); if (c < c1 || (c === c1 && melhor && Math.abs(v - q.d) < Math.abs(dims(melhor).d - q.d))) { c1 = c; melhor = n } } if (melhor && c0 - c1 >= 6 && c1 <= c0 * .5 && semErro(melhor, g)) o.push({ id: 'corte', some: true, titulo: `Com ${cm(dims(melhor).d)} de fundo, corta menos bloco. Mudar?`, op: [{ nome: `Usar ${cm(dims(melhor).d)}`, nota: `${c1} cortes`, on: false, m: melhor }, { nome: `Manter ${cm(q.d)}`, nota: `${c0} cortes`, on: false, m }] }) }
   }
   if (m.em && temPia(m)) {
     const i = m.em.find(x => x.t === 'cuba')!, a = g.mods.filter(p => p.t === 'ponto-agua' && !p.sai && ladoDe(p.rot) === l).map(p => noEixo(m, p.x, p.y) + q.w / 2).sort((x, y) => Math.abs(x - i.x) - Math.abs(y - i.x))[0], n = porItem({ ...m, em: m.em.filter(x => x.id !== i.id) }, 'cuba', g, { w: i.w, d: i.d }), x = n?.em?.at(-1)?.x

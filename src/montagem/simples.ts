@@ -1,25 +1,28 @@
 import type { Plan, TaskNode } from '../domain/types'
 import { ALV, baseAlvenaria, blocoDe, deConcreto } from './alvenaria'
 import { cortes } from './perguntas'
+import { feitoDe } from './tampos'
 import type { Mod, Montagem } from './tipos'
 /* Jeito mais simples: tira do desenho o que não é necessário e troca ferramenta difícil por uma comum ou por peça já cortada. Nunca mexe em proteção, em aviso de parar nem em etapa de profissional. */
 export type Linha = 'tampo' | 'revest' | 'vaos'
 type Antes = NonNullable<NonNullable<NonNullable<Montagem['real']>['simples']>['antes']>[number]
-export const TAMPO_PRONTO = 'granito-cinza', A_VISTA = 'bloco'
-const EXTRA = new Set(['portas', 'gavetas', 'prat', 'prat2']), minha = (m: Mod) => !m.fixo && !m.sai && ALV.has(m.t)
+export const TAMPO_PRONTO = 'granito-cinza', A_VISTA = 'bloco', PAINEL = 'mad-painel'
+/** Tampo mais fácil que substitui o escolhido. */
+export const facil = (m: Mod, g: Montagem) => feitoDe(m, g)?.fam === 'madeira' || feitoDe(m, g)?.id === 'mad-espinha' ? PAINEL : TAMPO_PRONTO
+const EXTRA = new Set(['portas', 'gavetas', 'prat', 'prat2']), minha = (m: Mod) => !m.fixo && !m.sai && ALV.has(m.t), trocaT = (m: Mod, g: Montagem) => !m.fixo && !m.sai && (deConcreto(m, g) || !!feitoDe(m, g) && feitoDe(m, g)!.nivel !== 'Fácil')
 const poeAc = (m: Mod, k: string, v?: string): Mod => { const ac = { ...m.ac }; if (v === undefined) delete ac[k]; else ac[k] = v; const { ac: _, ...r } = m; return Object.keys(ac).length ? { ...r, ac } : r }
 /** Volta ao desenho completo. O que a pessoa mudou à mão depois fica como ela deixou. */
 export function completo(g: Montagem): Montagem {
   if (!g.real?.simples) return g; const { simples, ...real } = g.real, A = new Map(simples.antes.map(a => [a.id, a]))
-  return { ...g, real, mods: g.mods.map(m0 => { const a = A.get(m0.id); let m = m0; if (!a) return m; if (a.tampo !== undefined && m.ac?.tampo === TAMPO_PRONTO) m = poeAc(m, 'tampo', a.tampo || undefined); if (a.revest !== undefined && m.ac?.revest === A_VISTA) m = poeAc(m, 'revest', a.revest || undefined); if (a.vaos && m.sob?.vaos?.length === a.vaos.length) m = { ...m, sob: { ...m.sob, vaos: m.sob.vaos.map((v, i) => v === 'livre' ? a.vaos![i] : v) } }; return m }) }
+  return { ...g, real, mods: g.mods.map(m0 => { const a = A.get(m0.id); let m = m0; if (!a) return m; if (a.tampo !== undefined && (m.ac?.tampo === TAMPO_PRONTO || m.ac?.tampo === PAINEL)) m = poeAc(m, 'tampo', a.tampo || undefined); if (a.revest !== undefined && m.ac?.revest === A_VISTA) m = poeAc(m, 'revest', a.revest || undefined); if (a.vaos && m.sob?.vaos?.length === a.vaos.length) m = { ...m, sob: { ...m.sob, vaos: m.sob.vaos.map((v, i) => v === 'livre' ? a.vaos![i] : v) } }; return m }) }
 }
-const cabe: Record<Linha, (m: Mod, g: Montagem) => boolean> = { tampo: deConcreto, revest: (m, g) => (m.ac?.revest ?? g.ac.revest) !== A_VISTA, vaos: m => !!m.sob?.vaos?.some(v => EXTRA.has(v)) }
+const cabe: Record<Linha, (m: Mod, g: Montagem) => boolean> = { tampo: trocaT, revest: (m, g) => minha(m) && (m.ac?.revest ?? g.ac.revest) !== A_VISTA, vaos: m => minha(m) && !!m.sob?.vaos?.some(v => EXTRA.has(v)) }
 /** O que dá para simplificar neste desenho. */
-export const linhas = (g0: Montagem): Linha[] => { const g = completo(g0); return (['tampo', 'revest', 'vaos'] as const).filter(k => g.mods.some(m => minha(m) && cabe[k](m, g))) }
+export const linhas = (g0: Montagem): Linha[] => { const g = completo(g0); return (['tampo', 'revest', 'vaos'] as const).filter(k => g.mods.some(m => cabe[k](m, g))) }
 export function simplificar(g0: Montagem, manter: string[] = []): Montagem {
   const g = completo(g0); if (!g.real) return g0; const antes: Antes[] = [], faz = (k: Linha, m: Mod) => !manter.includes(k) && cabe[k](m, g)
-  const mods = g.mods.map(m0 => { if (!minha(m0)) return m0; let m = m0; const a: Antes = { id: m.id }
-    if (faz('tampo', m0)) { a.tampo = m0.ac?.tampo ?? ''; m = poeAc(m, 'tampo', TAMPO_PRONTO) } if (faz('revest', m0)) { a.revest = m0.ac?.revest ?? ''; m = poeAc(m, 'revest', A_VISTA) } if (faz('vaos', m0)) { a.vaos = m0.sob!.vaos; m = { ...m, sob: { ...m.sob, vaos: m0.sob!.vaos!.map(v => EXTRA.has(v) ? 'livre' : v) } } }
+  const mods = g.mods.map(m0 => { if (m0.fixo || m0.sai) return m0; let m = m0; const a: Antes = { id: m.id }
+    if (faz('tampo', m0)) { a.tampo = m0.ac?.tampo ?? ''; m = poeAc(m, 'tampo', facil(m0, g)) } if (faz('revest', m0)) { a.revest = m0.ac?.revest ?? ''; m = poeAc(m, 'revest', A_VISTA) } if (faz('vaos', m0)) { a.vaos = m0.sob!.vaos; m = { ...m, sob: { ...m.sob, vaos: m0.sob!.vaos!.map(v => EXTRA.has(v) ? 'livre' : v) } } }
     if (Object.keys(a).length > 1) antes.push(a); return m })
   return { ...g, mods, real: { ...g.real, simples: { manter, antes } } }
 }

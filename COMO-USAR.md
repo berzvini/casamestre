@@ -12,6 +12,8 @@
 - **Bancada do seu jeito:** em **O que dá para fazer aqui**, toque em **Bancada**. Escolha a largura e responda às perguntas do app, como usar a parede que já existe de fundo. Em **O que vai em cima?**, toque em **Pia** ou **Cooktop** e arraste até o lugar.
 - **Comprou tijolo de outro tamanho?** Na mesma tela, ou em Materiais no projeto, abra **Medidas do que você comprou**. A conta e o desenho mudam.
 - **Escolher o estilo e receber tudo:** na sugestão, toque num estilo ou no material de cada parte. Depois, **Ver como fazer** e **Criar passo a passo**. Em Materiais há a lista de compra e a de ferramentas. Marque **Não tenho** e o app mostra o que usar no lugar.
+- **Pia com tampo todo de inox:** em **O que dá para fazer aqui**, procure **inox**. Compre a pia antes da base e ponha a medida dela no app.
+- **Tampo de madeira ou de placa, sem concreto:** escolha a bancada e desça até **Faça você mesmo, sem concreto**. Toque no desenho do tampo e na junta. O passo a passo muda junto.
 - **Fazer do jeito mais simples:** ao escolher a construção, ou dentro do projeto, toque em **Mais simples**. Desmarque o que você quer manter.
 - **Aprender um gesto:** Guias, **Veja como se faz, em animação**. Tem assentar tijolo, rebocar, pintar, furar e muito mais. O botão **½** mostra devagar.
 - **Ver como vai ficar:** Modelos, escolha um ambiente, gire com o dedo, troque o estilo. Toque em **Usar assim** ou em **Personalizar**.

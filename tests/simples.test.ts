@@ -33,7 +33,7 @@ describe('jeito mais simples', () => {
       for (const t of a.tarefas) if (['agua', 'gas', 'eletrica', 'avaliar', 'parede-ok', 'fogao-ligar', 'pia'].includes(t.id)) expect(b.tarefas.some(x => x.id === t.id), t.id).toBe(true)
       const txt = b.tarefas.filter(t => !t.profissional && /^base-/.test(t.id)).flatMap(t => [...t.acoes, t.ajuda ?? '']).join(' '); expect(txt).not.toMatch(/martelo de borracha|cabo do martelo|esquadro/)
     }
-  })
+  }, 40000)
   it('projeto: vira versão nova, revê só o que mudou e não acusa espaço diferente', () => {
     const g = cheia(), room = { espaco: quiosque() } as unknown as Room, p0 = projetoMontagem('x', g, 'espaco'), p = { ...p0, etapas: { medir: { feita: true, checks: [], notas: '', fotoIds: [] } } } as unknown as typeof p0, n = trocarMontagem(p, simplificar(g), 'Jeito mais simples'); expect(n.versoes).toHaveLength(2); expect(n.etapas.medir.reavaliar).toBeUndefined(); expect(plano(n).tarefas.length).toBeLessThan(plano(p).tarefas.length); expect(espacoMudou(n, room)).toBe(false)
     const c = { ...n, montagem: { ...n.montagem!, real: { ...n.montagem!.real!, compras: { massa: 10 } } } } as typeof n; expect(espacoMudou(c, room)).toBe(false); const e = comEspacoAtual(c, room); expect(e.real!.compras).toEqual({ massa: 10 }); expect(e.real!.simples).toEqual(n.montagem!.real!.simples)

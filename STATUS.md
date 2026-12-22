@@ -8,7 +8,9 @@ Atualizado em 22/12/2026.
 - **Montar pela foto** (`/escanear`, `src/foto3d/`, `src/features/escanear.tsx`): uma foto de frente ou de um canto. O app sugere as beiras, a pessoa arrasta as bolinhas (lupa, desfazer), informa uma medida e marca portas, janelas e o que existe em cima da foto. Sai o espaço em 3D na medida, com a foto esticada nas paredes e no piso (`foto:<id>@LxA`). Sem IA e sem envio: `camera.ts` acha a câmera e a caixa por mínimos quadrados e informa a margem; `achar.ts` procura as linhas num worker e só sugere acima da nota 0,63. O espaço nasce com `conferidas: false`. Limites: mede uma caixa de cantos retos; não reconhece objetos; testado com imagens do 3D do app e cenas sintéticas, ainda não com fotos reais.
 - **Montar o espaço ficou mais direto:** 13 desenhos de partida (`moldes.ts`), toque na parede do 3D para abrir a parede de frente (`src/features/parede.tsx`), arrastar e esticar com o dedo e com medida ao vivo, tamanhos comuns, duplicar.
 - **Aberturas:** churrasqueira embutida (só o quadrado), abertura livre, nicho, passa-prato, cobogó e janela basculante. Largura, altura, fundo e altura do piso editáveis; uma pode ficar em cima da outra. Abrir parede é sempre etapa de profissional, depois da avaliação.
-- **O que dá para fazer:** 54 construções em 10 grupos, com busca (pia, balcão, embutida, mureta, floreira, banco de tijolo, lareira e outras), avaliadas nesse espaço, com lugares ordenados, motivos, cuidados e "não cabe porque".
+- **O que dá para fazer:** 102 construções em 12 grupos, com busca (pia, balcão, embutida, mureta, floreira, banco de tijolo, lareira e outras), avaliadas nesse espaço, com lugares ordenados, motivos, cuidados e "não cabe porque".
+- **Pia de inox inteira** (`bancada-tijolo-inox`, `bancada-inox`, `bancada-inox-pes`, `bancada-inox-parede`): a chapa já é o tampo. A base se ajusta à medida da pia comprada e o apoio nunca fica embaixo da cuba. Etapas próprias (`in-*` em `src/montagem/passos.ts`).
+- **Tampos sem concreto** (`src/montagem/tampos.ts`, `src/features/tampos.tsx`): 12 tampos de madeira e de placa. Nos de tábuas, 5 juntas (`ac.junta`): só cola, cavilha, lamelo, macho e fêmea, e meia-madeira. Etapas para ficar no mesmo nível (`tm-*`).
 - **Desfazer geral** (`src/app/historico.ts`, `src/components/voltas.tsx`): toda gravação passa por `gravar`, que guarda o caminho de volta (até 40 ações, só na memória). Botões no topo, na barra lateral, nas etapas e nos avisos; Ctrl+Z no computador. Volta fotos apagadas. Letras seguidas no mesmo campo contam como uma ação. Zera ao apagar ou substituir tudo, ao mudar dados em outra aba e ao registrar problema de segurança. Tela com rascunho próprio usa `useVoltaLocal`.
 - **Rascunho em O que dá para fazer:** desfaz passo a passo e fica em `localStorage` (`casamestre:ideias:<id>`) até criar o plano. Se o espaço mudar, o rascunho é descartado.
 - **Excluir projetos:** na lista, no início e dentro do projeto, um ou vários, sempre com confirmação. Foto usada em outro lugar fica.
@@ -17,13 +19,13 @@ Atualizado em 22/12/2026.
 - **Perguntas do app** (`src/montagem/perguntas.ts`): usar a parede que já existe como fundo ou ponta, fechar fresta, altura em blocos inteiros, fundo com menos corte, pia mais perto do cano, pia e cooktop mais afastados. Parede usada vira etapa de conferência; ponta apoiada na parede é etapa de profissional.
 - **Medidas do que foi comprado:** tijolo e junta, grossura do tampo, peça e caixa de revestimento, rendimento dos sacos, barra de ferro, cuba, cooktop e aparelhos. Mudam desenho, fiadas e quantidades.
 - **Jeito mais simples** (`src/montagem/simples.ts`, `src/features/jeito.tsx`): escolha entre simples e completo ao montar a ideia e dentro do projeto. Tampo de concreto vira pedra pronta, a base fica com bloco à vista e os vãos ficam abertos; cada parte pode ser mantida. As etapas trocam ferramenta difícil por coisa comum ou peça cortada na loja. Fica em `real.simples`, com o que cada peça era antes, para voltar. Nunca tira proteção, aviso de parar nem etapa de profissional. Vale para obra de tijolo no espaço da pessoa.
-- **Plano no espaço real:** só o que é novo, com 3D por etapa, planta cotada, vista da base, contagem de blocos e 62 erros comuns filtrados pela obra.
+- **Plano no espaço real:** só o que é novo, com 3D por etapa, planta cotada, vista da base, contagem de blocos e 65 erros comuns filtrados pela obra.
 - **Estilo primeiro:** na sugestão, a pessoa escolhe um dos 7 estilos ou o material de cada parte e vê o 3D mudar.
 - **Tampo de concreto feito na obra:** bancada de tijolo com vão de até 90 cm. Confirmação do profissional, fôrma, ferro, amarração, concreto, cura, desforma e selador, com 3D e quantidades por etapa.
-- **Imagens:** 184 figuras próprias (`public/figuras`). No plano feito no espaço da pessoa, cada tipo de ação tem figura.
-- **Animações dos gestos:** 20 tutoriais em `/aulas`, incluindo rebocar, pintar e furar. Todo passo tem um filme curto (117 em `public/anima`), feito do mesmo 3D da figura. Tocam sozinhos quando aparecem na tela, têm pausar e devagar, funcionam sem internet e aparecem também nas etapas do projeto. Quem pediu menos movimento no celular vê parado e toca se quiser.
+- **Imagens:** 236 figuras próprias (`public/figuras`). No plano feito no espaço da pessoa, cada tipo de ação tem figura.
+- **Animações dos gestos:** 24 tutoriais em `/aulas`, incluindo rebocar, pintar e furar. Todo passo tem um filme curto (159 em `public/anima`), feito do mesmo 3D da figura. Tocam sozinhos quando aparecem na tela, têm pausar e devagar, funcionam sem internet e aparecem também nas etapas do projeto. Quem pediu menos movimento no celular vê parado e toca se quiser.
 - **Ferramentas:** ficha com imagem, uso e saída para quem não tem. Proteção pessoal não tem substituto. O que a pessoa marca vale para todos os projetos.
-- 52 ambientes prontos em 3D realista, 104 módulos, 54 acabamentos, 7 estilos, luz de dia e de noite.
+- 61 ambientes prontos em 3D realista, 192 módulos, 81 acabamentos, 7 estilos, luz de dia e de noite.
 - Montador: paredes prontas, encaixe automático, arrastar, medidas, materiais por peça, desfazer, conferência de espaço, rascunho recuperado.
 - Desenho vira projeto com etapas, quantidades, briefing e versões.
 - Três jornadas completas: quiosque 4 × 3 m, mancha de café, sobras que viram caixa.
@@ -37,7 +39,7 @@ Atualizado em 22/12/2026.
 ## Limites conhecidos
 
 - O app não sabe se a parede existente aguenta: ele manda conferir e, na dúvida, chamar profissional. Tampo com um lado apoiado na parede não tem cálculo de suporte.
-- Sob medida: vão acima de 90 cm e tampo passando mais de 5 cm da base geram aviso, não cálculo. Quem define o suporte é a marmoraria. Balcão em dois níveis e formato curvo ou inclinado ainda não existem.
+- Sob medida: vão acima de 90 cm e tampo passando mais de 5 cm da base geram aviso, não cálculo. Quem define o suporte é quem faz o tampo. Balcão em dois níveis e formato curvo ou inclinado ainda não existem.
 - Tampo de concreto: 6 cm, ferro de 6,3 mm a cada 15 cm e cobrimento de 2,5 cm são ponto de partida, sem cálculo. A etapa do profissional trava a fôrma. Prazo de cura e de escora não é informado: nenhuma fonte oficial foi lida.
 - O jeito mais simples não vale para os 61 guias, os ambientes prontos nem as peças feitas por profissional. Bloco à vista absorve água e gordura: o app avisa. Loja que não corta bloco: o passo a passo manda usar martelo e talhadeira.
 - As animações mostram o gesto de forma simplificada. Não foram revisadas por pedreiro nem pintor. Ferramentas e materiais (`f-*`, `m-*`) continuam em foto parada.
@@ -50,6 +52,9 @@ Atualizado em 22/12/2026.
 - Lembrete com o app fechado depende da agenda do celular.
 - Dados não sincronizam entre aparelhos; use backup.
 - Plano de corte é uma sugestão simples, não o melhor aproveitamento possível.
+
+- Tampo de madeira e pia de inox: etapas são cuidados usuais, sem revisão de marceneiro. O app não diz tempo de cola nem de acabamento: manda ler o rótulo. Madeira perto de fogo gera aviso.
+- Parte dos módulos novos (carro, piscina, sinuca, academia, aparelhos) serve para planejar o lugar e a compra; não há passo a passo de construção para eles.
 
 ## Próximos passos
 

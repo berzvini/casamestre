@@ -1,17 +1,18 @@
 import { base, centroZ, cubaDe, dims, itens, planta, sobraDe, temPia, tipo, tipoItem } from './modulos'
 import { ladoDe } from './regras'
+import { ehInox, feitoDe } from './tampos'
 import { LADOS, type Lado, type Mod, type Montagem } from './tipos'
 /* Base de bancada em blocos, calculada com o bloco que a pessoa tem na mão. O mesmo cálculo desenha o 3D, conta as peças e escreve o passo a passo. Não é cálculo estrutural. */
 export interface Bloco { c: number; e: number; h: number; j: number }
 export const BLOCO: Bloco = { c: 190, e: 90, h: 190, j: 10 }
 export const BLOCOS: { nome: string; b: Bloco }[] = [{ nome: 'Bloco 9 × 19 × 19', b: BLOCO }, { nome: 'Bloco 9 × 19 × 39', b: { c: 390, e: 90, h: 190, j: 10 } }, { nome: 'Bloco 14 × 19 × 39', b: { c: 390, e: 140, h: 190, j: 10 } }, { nome: 'Tijolo maciço 9 × 5 × 19', b: { c: 190, e: 90, h: 50, j: 10 } }]
 export const blocoDe = (g: Montagem): Bloco => g.real?.bloco ?? BLOCO
-export const ALV = new Set(['bancada-tijolo', 'bancada-tijolo-solta', 'bancada-tijolo-pia', 'balcao', 'banco-tijolo', 'lenheiro', 'mureta', 'floreira-tijolo'])
+export const ALV = new Set(['bancada-tijolo', 'bancada-tijolo-solta', 'bancada-tijolo-pia', 'bancada-tijolo-inox', 'balcao', 'banco-tijolo', 'lenheiro', 'mureta', 'floreira-tijolo'])
 /** Parede de bloco que termina sem tampo. */
 export const SEM_TAMPO = new Set(['mureta', 'floreira-tijolo'])
 export const TC = 60 // tampo de concreto feito na obra
 const acTampo = (m: Mod, g: Montagem) => m.ac?.tampo ?? g.ac.tampo
-export const espTampo = (m: Mod, g: Montagem) => SEM_TAMPO.has(m.t) ? 0 : deConcreto(m, g) ? TC : g.real?.compras?.tampo ?? (m.t === 'balcao' ? 45 : acTampo(m, g) === 'concreto' ? TC : 35)
+export const espTampo = (m: Mod, g: Montagem) => SEM_TAMPO.has(m.t) ? 0 : ehInox(m.t) ? g.real?.compras?.tampo ?? 30 : feitoDe(m, g) ? g.real?.compras?.tampo ?? feitoDe(m, g)!.e : deConcreto(m, g) ? TC : g.real?.compras?.tampo ?? (m.t === 'balcao' ? 45 : acTampo(m, g) === 'concreto' ? TC : 35)
 export { cubaDe }
 export interface Furo { t: string; x: number; z: number; w: number; d: number }
 /** Buracos do tampo, no eixo da bancada. O 3D, a base e o tampo usam a mesma conta. */
@@ -42,7 +43,7 @@ export function eixos(m: Mod, g: Montagem): { x: number[]; esq: boolean; dir: bo
 /** Posição de um ponto do espaço ao longo da bancada, com zero no meio dela. */
 export const noEixo = (m: Mod, x: number, y: number) => { const a = -m.rot * Math.PI / 180; return (x - m.x) * Math.round(Math.cos(a)) - (y - m.y) * Math.round(Math.sin(a)) }
 /** Só vira concreto feito pela própria pessoa a bancada apoiada em paredes de bloco, sem balanço. */
-export const deConcreto = (m: Mod, g: Montagem) => { if (!/^bancada-tijolo|^banco-tijolo|^lenheiro/.test(m.t) || acTampo(m, g) !== 'concreto') return false; const k = eixos(m, g); const s = sobraDe(m); return !k.esq && !k.dir && !s.esq && !s.dir && !s.tras && s.frente <= 30 && vaos(m, g).every(v => v <= 900) }
+export const deConcreto = (m: Mod, g: Montagem) => { if (!/^bancada-tijolo|^banco-tijolo|^lenheiro/.test(m.t) || ehInox(m.t) || acTampo(m, g) !== 'concreto') return false; const k = eixos(m, g); const s = sobraDe(m); return !k.esq && !k.dir && !s.esq && !s.dir && !s.tras && s.frente <= 30 && vaos(m, g).every(v => v <= 900) }
 /** Espaço livre entre um apoio e outro, da esquerda para a direita. */
 export const vaos = (m: Mod, g: Montagem) => { const { x } = eixos(m, g), e = blocoDe(g).e; return x.slice(1).map((v, i) => v - x[i] - e) }
 /** Quantidades do tampo de concreto. Medidas de partida, que um profissional confirma antes. Não é cálculo estrutural. */
@@ -51,7 +52,7 @@ export function concreto(m: Mod, g: Montagem) {
   return { L, P, nl, nc, furos, vol: w * d * TC / 1e9, ferro: (nl * L + nc * P + ref) / 1000, nos: nl * nc, calcos: Math.ceil(L / 400) * Math.ceil(P / 400) + 2, esc, lados: (w + 2 * d) / 1000, area: w * d / 1e6, peso: w * d * TC / 1e9 * 2500 }
 }
 export interface Vao { /** começo e fim do espaço livre, a partir da ponta esquerda */ a: number; b: number; w: number; t: string }
-const MAD = /^bancada(-pia|-cooktop)?$/
+const MAD = /^bancada(-pia|-cooktop|-inox)?$/
 /** Dá para escolher o que vai em cada vão? */
 export const temVaos = (m: Mod) => MAD.test(m.t) || /^bancada-tijolo/.test(m.t)
 export const deMadeira = (m: Mod) => MAD.test(m.t)

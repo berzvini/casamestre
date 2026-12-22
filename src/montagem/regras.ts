@@ -1,6 +1,7 @@
 import type { Lado, Mod, Montagem } from './tipos'
 import { LADOS } from './tipos'
-import { base, dims, nivel, nomeMod, passaGente, planta, fundoUtil, itens, parte, sobraDe, temAgua, temFogo, temGas, tipo, tipoItem, tipoVao } from './modulos'
+import { feitoDe } from './tampos'
+import { folgaDe, base, dims, nivel, nomeMod, passaGente, planta, fundoUtil, itens, parte, sobraDe, temAgua, temFogo, temGas, tipo, tipoItem, tipoVao } from './modulos'
 import { ALV, SEM_TAMPO, blocoDe, eixos, furosDe, noEixo, partes, temVaos, vaos } from './alvenaria'
 import { medida } from '../domain/util'
 
@@ -44,7 +45,7 @@ const bate = (a: Mod, b: Mod) => { const B = pegada(b); return pegada(a).some(x 
 const tapa = (m: Mod, f: R, o: Mod) => { const v = Math.round(m.rot / 90) % 2 !== 0; return Math.max(0, ...pegada(o).filter(q => cruza(f, q, 25)).map(q => v ? (Math.min(f.y + f.d, q.y + q.d) - Math.max(f.y, q.y)) / f.d : (Math.min(f.x + f.w, q.x + q.w) - Math.max(f.x, q.x)) / f.w)) }
 const canto = (a: Mod, b: Mod) => /^bancada/.test(a.t) && /^bancada/.test(b.t) && Math.round((a.rot - b.rot) / 90) % 2 !== 0
 export interface Ponto { nivel: 'erro' | 'aviso' | 'bom'; texto: string; ids: string[] }
-const PUXA = new Set(['mesa', 'mesa-redonda', 'mesa-bancos', 'mesa-bistro', 'banquetas', 'banco', 'escrivaninha', 'espreguicadeira', 'poltrona', 'mesa-centro', 'planta'])
+const PUXA = new Set(['mesa', 'mesa-redonda', 'mesa-bancos', 'mesa-bistro', 'banquetas', 'banco', 'escrivaninha', 'espreguicadeira', 'poltrona', 'mesa-centro', 'planta', 'puff', 'mesa-lateral', 'cadeira-escritorio', 'fruteira', 'carrinho-cozinha', 'tabua-passar', 'bicicleta', 'aquecedor-piso', 'cabideiro'])
 /** Porta, passagem, buraco e nicho também cabem numa mureta. */
 export const vaza = (t: string) => ['passagem', 'porta', 'abertura', 'nicho'].includes(t)
 export const ativos = (g: Montagem) => g.mods.filter(m => !m.sai && tipo(m.t))
@@ -52,7 +53,7 @@ export const ativos = (g: Montagem) => g.mods.filter(m => !m.sai && tipo(m.t))
 /** Pia, cooktop e o resto cabem nesta bancada, sem um em cima do outro? */
 function emCima(m: Mod, g: Montagem): Ponto[] {
   if (!m.em?.length) return []; const o: Ponto[] = [], { w } = dims(m), d = fundoUtil(m), [be, bd] = beiras(m, g), its = itens(m), N = (t: string) => tipoItem(t)!.nome, P = (nivel: Ponto['nivel'], texto: string) => o.push({ nivel, texto, ids: [m.id] })
-  for (const i of its) { const q = tipoItem(i.t)!, b0 = q.furo ? be : 0, b1 = q.furo ? bd : 0; if (i.d > d - q.folga + 1) P('erro', `${N(i.t)} de ${medida(i.d)} de fundo não cabe numa bancada de ${medida(d)}. Precisa de ${medida(i.d + q.folga)}.`); else if (i.x - i.w / 2 < b0 - 1 || i.x + i.w / 2 > w - b1 + 1) P('erro', `${N(i.t)} fica em cima do apoio da ponta ou sai da bancada. Mude o lugar ou aumente a bancada.`) }
+  for (const i of its) { const q = tipoItem(i.t)!, b0 = q.furo ? be : 0, b1 = q.furo ? bd : 0; const fo = folgaDe(m, q); if (i.d > d - fo + 1) P('erro', `${N(i.t)} de ${medida(i.d)} de fundo não cabe numa bancada de ${medida(d)}. Precisa de ${medida(i.d + fo)}.`); else if (i.x - i.w / 2 < b0 - 1 || i.x + i.w / 2 > w - b1 + 1) P('erro', `${N(i.t)} fica em cima do apoio da ponta ou sai da bancada. Mude o lugar ou aumente a bancada.`) }
   for (let a = 0; a < its.length; a++) for (let b = a + 1; b < its.length; b++) { const p = its[a], q = its[b], v = Math.abs(p.x - q.x) - (p.w + q.w) / 2; if (v < 40) P('erro', `${N(p.t)} e ${N(q.t).toLowerCase()} estão perto demais: precisa sobrar pelo menos 4 cm de tampo entre os dois.`); else if (v < 300 && [p.t, q.t].sort().join() === 'cooktop,cuba') P('aviso', `A pia está a ${medida(v)} do cooktop. Com menos de 30 cm, respinga água na panela quente.`) }
   const v = ALV.has(m.t) && !SEM_TAMPO.has(m.t) ? Math.max(...vaos(m, g)) : 0; if (v > 901 && !m.sob?.ap) P('aviso', `Um pedaço de ${medida(v)} fica sem apoio embaixo, porque os furos estão juntos. O app pede até 90 cm. Afaste um do outro ou use peças menores.`)
   return o
@@ -63,8 +64,8 @@ function sobMedida(m: Mod, g: Montagem): Ponto[] {
   if (ALV.has(m.t) && !SEM_TAMPO.has(m.t)) {
     const e = blocoDe(g).e, x = eixos(m, g).x; if (d - s.frente - s.tras < e * 2) P('erro', `A base ficou com ${medida(Math.max(0, d - s.frente - s.tras))} de fundo. Diminua o que o tampo passa ou aumente o fundo.`); if (w - s.esq - s.dir < e * 2 + 100) P('erro', 'A base ficou curta demais para dois apoios. Diminua o que o tampo passa para os lados.')
     for (const f of fs) if (x.some(v => Math.abs(v - f.x) < (f.w + e) / 2 - 1)) P('erro', `Um apoio fica bem embaixo: ${N(f.t)}. Arraste o apoio, mude o lugar da peça ou toque em Arrumar sozinho.`)
-    if (m.sob.ap) { const v = Math.max(...vaos(m, g)); if (v > 901) P('aviso', `Um vão ficou com ${medida(v)}. O app pede até 90 cm: ponha mais um apoio ou confirme com a marmoraria.`); for (const p of g.mods.filter(p => !p.sai && ['ponto-agua', 'ponto-esgoto'].includes(p.t) && ladoDe(p.rot) === ladoDe(m.rot) && longe(m, p) < 60 && base(p, g) < base(m, g) + dims(m).h)) if (x.some(v => Math.abs(v - noEixo(m, p.x, p.y)) < e / 2 + 20)) P('aviso', `Um apoio cai em cima do cano que você marcou: ${nomeMod(p).toLowerCase()}. Mova o apoio.`) }
-    const fora = ([['frente', 'na frente'], ['tras', 'atrás'], ['esq', 'à esquerda'], ['dir', 'à direita']] as const).filter(([k]) => s[k] > 50); if (fora.length) P('aviso', `O tampo passa da base ${fora.map(([k, n]) => `${medida(s[k])} ${n}`).join(', ')}. A marmoraria define se precisa de suporte embaixo.`)
+    if (m.sob.ap) { const v = Math.max(...vaos(m, g)); if (v > 901) P('aviso', `Um vão ficou com ${medida(v)}. O app pede até 90 cm: ponha mais um apoio ou confirme com quem faz o tampo.`); for (const p of g.mods.filter(p => !p.sai && ['ponto-agua', 'ponto-esgoto'].includes(p.t) && ladoDe(p.rot) === ladoDe(m.rot) && longe(m, p) < 60 && base(p, g) < base(m, g) + dims(m).h)) if (x.some(v => Math.abs(v - noEixo(m, p.x, p.y)) < e / 2 + 20)) P('aviso', `Um apoio cai em cima do cano que você marcou: ${nomeMod(p).toLowerCase()}. Mova o apoio.`) }
+    const fora = ([['frente', 'na frente'], ['tras', 'atrás'], ['esq', 'à esquerda'], ['dir', 'à direita']] as const).filter(([k]) => s[k] > 50); if (fora.length) P('aviso', `O tampo passa da base ${fora.map(([k, n]) => `${medida(s[k])} ${n}`).join(', ')}. Quem faz o tampo define se precisa de suporte embaixo.`)
   }
   if (temVaos(m) && m.sob.vaos) partes(m, g).forEach((v, i) => { const em = (t: string) => itens(m).some(q => q.t === t && q.x + q.w / 2 > v.a + 20 && q.x - q.w / 2 < v.b - 20), n = tipoVao(v.t).nome.toLowerCase()
     if (em('cuba') && v.t === 'gavetas') P('aviso', `Vão ${i + 1}: gavetas embaixo da pia. A cuba e o sifão ocupam esse lugar. Portas funcionam melhor.`); if (em('cuba') && v.t === 'fechado') P('aviso', `Vão ${i + 1}: fechado com tijolo embaixo da pia. Ninguém alcança o sifão para limpar ou consertar.`); if (em('cuba') && v.t === 'aparelho') P('aviso', `Vão ${i + 1}: aparelho elétrico embaixo da pia. Um vazamento cai em cima dele. Escolha outro vão.`)
@@ -97,12 +98,21 @@ export function conferir(g: Montagem): Ponto[] {
     const mf = parte(m, 'cooktop'); if (temFogo(m) && ms.some(x => x.t === 'cortina' && cruza({ x: planta(mf).x - 600, y: planta(mf).y - 600, w: planta(mf).w + 1200, d: planta(mf).d + 1200 }, planta(x)))) o.push({ nivel: 'aviso', texto: `Cortina perto demais de ${t.nome.toLowerCase()}.`, ids: [m.id] })
     if (temFogo(m) && ms.some(x => (x.t.startsWith('geladeira') || x.t === 'frigobar') && cruza({ x: planta(mf).x - 60, y: planta(mf).y - 60, w: planta(mf).w + 120, d: planta(mf).d + 120 }, planta(x)))) o.push({ nivel: 'aviso', texto: `Geladeira encostada em ${t.nome.toLowerCase()}. Deixe um módulo entre os dois.`, ids: [m.id] })
   }
-  for (const m of ms) o.push(...emCima(m, g), ...sobMedida(m, g))
+  for (const m of ms) o.push(...emCima(m, g), ...sobMedida(m, g), ...tampoFeito(m, g, ms), ...brasaDentro(m, g))
   if (g.real) return doLugar(g, ms, o)
   if (g.base === 'interno' && !ms.some(passaGente) && LADOS.every(l => g.paredes[l] === 'cheia')) o.push({ nivel: 'erro', texto: 'Falta uma porta ou passagem.', ids: [] })
   if (!o.some(x => x.nivel === 'erro')) o.push({ nivel: 'bom', texto: 'Tudo cabe: nenhum módulo bate em outro nem sai do espaço.', ids: [] })
   return o
 }
+/** Tampo de madeira perto de calor, e tampos que não combinam com furo. */
+function tampoFeito(m: Mod, g: Montagem, ms: Mod[]): Ponto[] {
+  const f = feitoDe(m, g), fs = furosDe(m), o: Ponto[] = [], P = (nivel: Ponto['nivel'], texto: string, ids = [m.id]) => o.push({ nivel, texto, ids }); if (!f || m.fixo) return o
+  if (f.semFuro && fs.length) P('erro', `Tampo de ripas com fresta não serve para ${fs.map(i => tipoItem(i.t)!.nome.toLowerCase()).join(' e ')}. Escolha tábuas coladas ou uma placa.`)
+  if (f.fam === 'madeira' || f.id === 'mad-espinha') { if (fs.some(i => i.t === 'cooktop')) P('aviso', 'Cooktop em tampo de madeira: só se o manual do aparelho aceitar. Siga a folga e a proteção que ele pede.'); const q = ms.find(x => x.id !== m.id && tipo(x.t)!.fogo && tipo(x.t)!.onde !== 'vao' && dist(planta(m), planta(x)) < 300); if (q) P('aviso', `Tampo de madeira a menos de 30 cm de ${nomeMod(q).toLowerCase()}. Afaste ou use material que não queima nesse pedaço.`, [m.id, q.id]) }
+  if (g.base !== 'interno' && f.id !== 'mad-ripado' && f.fam === 'madeira' && g.cobertura === 'nenhuma') P('aviso', 'Tampo de madeira sem cobertura: sol e chuva abrem as emendas. Prefira as ripas com fresta ou outro material.'); return o
+}
+/** Carvão e lenha soltam um gás sem cheiro que mata em lugar fechado. */
+const brasaDentro = (m: Mod, g: Montagem): Ponto[] => g.base === 'interno' && !m.fixo && /^churrasqueira-(tambor|bafo)|^defumador|^disco-fogo/.test(m.t) ? [{ nivel: 'erro', texto: `${nomeMod(m)} só pode ser usada do lado de fora. Brasa em lugar fechado solta um gás sem cheiro que mata.`, ids: [m.id] }] : []
 const dist = (a: R, b: R) => Math.hypot(Math.max(0, a.x - b.x - b.w, b.x - a.x - a.w), Math.max(0, a.y - b.y - b.d, b.y - a.y - a.d))
 export const longe = (a: Mod, b: Mod) => dist(planta(a), planta(b))
 export const doTipo = (g: Montagem, ...ts: string[]) => ativos(g).filter(m => ts.includes(m.t))

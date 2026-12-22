@@ -2,10 +2,11 @@ import type { Component, Plan, Requirement, TaskNode } from '../domain/types'
 import { ordenar } from '../domain/compiler'
 import { medida, num } from '../domain/util'
 import { nomeAcab } from './acabamentos'
-import { base, dims, nomeMod, planta, servDe, temAgua, temFogo, tipo, type Servico } from './modulos'
+import { ELETRICO, base, dims, nomeMod, planta, servDe, temAgua, temFogo, tipo, type Servico } from './modulos'
 import { conferir, ladoDe } from './regras'
 import { planoObra } from './obra'
 import { facilitar } from './simples'
+import { casaTampo, ehInox } from './tampos'
 import { LADOS, type Mod, type Montagem } from './tipos'
 const T = (x: Partial<TaskNode> & Pick<TaskNode, 'id' | 'fase' | 'titulo' | 'objetivo' | 'acoes'>): TaskNode => ({ depende: [], componentes: [], materiais: [], params: [], risco: 'baixo', ...x })
 const LADO = { fundo: 'fundo', dir: 'direita', frente: 'frente', esq: 'esquerda' }
@@ -28,7 +29,7 @@ export function planoMontagem(g: Montagem, sinais: string[] = []): Plan {
   const obra = !dentro && (g.cobertura !== 'nenhuma' || LADOS.some(l => g.paredes[l] !== 'nao'))
   if (obra || com('pedreiro').length) prof('avaliar', 'Avaliação técnica do local', 'engenheiro(a), arquiteto(a) ou técnico(a) habilitado(a)', [], ['Peça uma visita antes de fechar qualquer contrato.', obra ? 'Fundação, pilares, vigas e ligação do telhado são definidos nessa visita. O desenho mostra só a aparência.' : 'Peça para confirmar se piso e parede aguentam o peso.'], ['a obra precisa de responsável técnico e de licença da prefeitura?', ...(fogo.length ? ['como fica a chaminé e a distância de madeira e forro?'] : [])], ['marcar'])
   if (agua.length) prof('agua', 'Pontos de água e esgoto', 'encanador(a)', agua, ['Faça antes de piso e revestimento.'], ['qual a altura de cada ponto e o caimento do esgoto?'], ['avaliar', 'marcar'])
-  const el = [...new Set([...com('eletricista'), ...ms.filter(m => /geladeira|frigobar|adega|maquina|lava-seca|rack|coifa/.test(m.t))])]
+  const el = [...new Set([...com('eletricista'), ...ms.filter(m => ELETRICO.test(m.t))])]
   if (el.length) prof('eletrica', 'Tomadas, luz e circuitos', 'eletricista', el, ['Marque no desenho a altura de cada tomada e interruptor.'], ['os aparelhos precisam de circuito separado?', ...(dentro ? [] : ['as peças externas são próprias para umidade?'])], ['avaliar', 'marcar'])
   if (com('gasista').length) prof('gas', 'Ponto de gás', 'profissional de gás qualificado', com('gasista'), ['Se o aparelho for elétrico, avise e pule esta etapa.'], ['o ambiente tem a ventilação permanente exigida?'], ['avaliar', 'marcar'])
   if (com('pedreiro').length || obra) prof('alvenaria', 'Paredes, bases e peças de tijolo', 'pedreiro(a)', com('pedreiro'), [...(obra ? LADOS.filter(l => g.paredes[l] !== 'nao').map(l => `Parede ${g.paredes[l] === 'meia' ? 'baixa ' : ''}do lado ${LADO[l]}: ${medida(l === 'fundo' || l === 'frente' ? g.w : g.d)}.`) : [])], fogo.length ? ['quais tijolos e massa são próprios para calor?'] : [], ['avaliar', 'agua', 'eletrica', 'gas'])
@@ -46,9 +47,9 @@ export function planoMontagem(g: Montagem, sinais: string[] = []): Plan {
   const rev = new Map<string, number>(), soma = (k: string, v: number) => rev.set(k, (rev.get(k) ?? 0) + v); for (const s of ['parede', 'destaque'] as const) if (arP[s] > 0 && !g.ac[s].startsWith('tinta')) soma(g.ac[s], arP[s]); for (const m of ms) { const t = tipo(m.t)!, q = dims(m); if (g.paredes[ladoDe(m.rot)] !== 'cheia') continue; const h = /^bancada-?(?!oficina)|^fogao$/.test(m.t) ? .6 : m.t === 'lavatorio' ? .18 : m.t === 'box' ? 2.25 : m.t === 'tanque' ? .45 : 0; if (h && t.slots.concat(m.t === 'fogao' ? ['revest'] : []).includes('revest')) soma(m.ac?.revest ?? g.ac.revest, q.w / 1000 * h) }
   for (const [k, v] of rev) if (k !== 'bloco') R('rev-' + k, `Revestimento: ${nomeAcab(k)}`, 'mont-rev-' + k, 'm²', v, 10, 'área das paredes e frontões, sem as aberturas', ['alvenaria', 'piso'])
   if (areaTelhado(g)) R('telha', g.cobertura === 'sape' ? 'Cobertura de sapê' : nomeAcab(g.ac.telha), 'mont-telha-' + (g.cobertura === 'sape' ? 'sape' : g.ac.telha), 'm²', areaTelhado(g), 10, 'planta com beiral de 52 cm, corrigida pela inclinação do desenho', ['cobertura'], [], 'A quantidade por m² vem do fabricante da telha.')
-  const tp = new Map<string, Mod[]>(); for (const m of ms) if (/^bancada(?!-oficina)|^ilha|^balcao|^lavatorio/.test(m.t)) { const k = m.ac?.tampo ?? g.ac.tampo; tp.set(k, [...(tp.get(k) ?? []), m]) }
-  for (const [k, xs] of tp) R('tampo-' + k, `Tampo: ${nomeAcab(k)}`, 'mont-tampo-' + k, 'm²', xs.reduce((s, m) => s + dims(m).w * dims(m).d, 0) / 1e6, 0, 'soma de largura × profundidade das bancadas', ['pedra', 'alvenaria'], xs, 'A marmoraria mede no local e soma bordas e frontão.')
-  const un = new Map<string, Mod[]>(); for (const m of ms) { const s = tipo(m.t)!.serv; if (s.includes('comprar') || s.includes('plantar') || /marceneiro|vidraceiro/.test(s.join()) && !/^bancada|^ilha|^lavatorio/.test(m.t) || m.t === 'vaso' || tipo(m.t)!.grupo === 'Luz e ar') { const k = m.t + '|' + tamanho(m); un.set(k, [...(un.get(k) ?? []), m]) } }
+  const tp = new Map<string, Mod[]>(); for (const m of ms) if (/^bancada(?!-oficina)|^ilha|^balcao|^lavatorio/.test(m.t) && !ehInox(m.t)) { const k = m.ac?.tampo ?? g.ac.tampo; tp.set(k, [...(tp.get(k) ?? []), m]) }
+  for (const [k, xs] of tp) R('tampo-' + k, `Tampo: ${nomeAcab(k)}`, 'mont-tampo-' + k, 'm²', xs.reduce((s, m) => s + dims(m).w * dims(m).d, 0) / 1e6, 0, 'soma de largura × profundidade das bancadas', ['pedra', 'alvenaria'], xs, `A ${casaTampo(k)} mede no local e soma bordas e frontão.`)
+  const un = new Map<string, Mod[]>(); for (const m of ms) { const s = tipo(m.t)!.serv; if (s.includes('comprar') || s.includes('plantar') || m.t === 'aquecedor-agua' || m.t === 'fogao-industrial' || m.t === 'lavatorio-coluna' || ehInox(m.t) || /marceneiro|vidraceiro/.test(s.join()) && !/^bancada|^ilha|^lavatorio/.test(m.t) || m.t === 'vaso' || tipo(m.t)!.grupo === 'Luz e ar') { const k = m.t + '|' + tamanho(m); un.set(k, [...(un.get(k) ?? []), m]) } }
   for (const [, xs] of un) R('un-' + xs[0].id, `${tipo(xs[0].t)!.nome} (${tamanho(xs[0])})`, 'mont-un-' + xs[0].t + '-' + Object.values(dims(xs[0])).join('x'), 'un', xs.length, 0, 'contagem no desenho', ['comprar', 'marcenaria', 'vidro', 'eletrica', 'agua', 'plantar'].filter(e => ts.find(t => t.id === e)?.componentes.includes(xs[0].id)), xs)
   return { modeloId: 'montagem', modeloVersao: 1, params: {}, tarefas: ordenar(ts), requisitos: rs, propostos, status: erros.length || sinais.length ? 'bloqueado' : 'pronto', risco: 'especializado', faltando: erros.map(e => e.texto.replace(/\.$/, '')),
     premissas: ['Largura, profundidade e altura são medidas livres por dentro.', 'As distâncias de circulação são recomendações usuais de projeto, não norma técnica.', 'Piso e revestimento já incluem 10% de sobra para recortes.'],

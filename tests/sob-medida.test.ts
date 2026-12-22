@@ -31,7 +31,7 @@ describe('tampo que passa da base', () => {
   })
   it('na parede, cresce para a frente e a base fica encostada', () => { const g = casa(), n = comSobra(na(g), g, 'frente', 330); expect(dims(n).d).toBe(900); expect(planta(n).y).toBe(0); expect(baseAlvenaria(n, g).muros[0].d).toBe(baseAlvenaria(na(g), g).muros[0].d) })
   it('com sobra não vira concreto feito em casa', () => { const g = casa(), m = na(g, { w: 900, ac: { tampo: 'concreto' } }); expect(deConcreto(m, g)).toBe(true); expect(deConcreto(comSobra(m, g, 'frente', 300), g)).toBe(false) })
-  it('avisa que a marmoraria define o suporte', () => { const g = casa(); expect(conferir(com(g, comSobra(na(g), g, 'frente', 330))).some(p => /marmoraria define/.test(p.texto))).toBe(true) })
+  it('avisa que quem faz o tampo define o suporte', () => { const g = casa(); expect(conferir(com(g, comSobra(na(g), g, 'frente', 330))).some(p => /faz o tampo define/.test(p.texto))).toBe(true) })
 })
 describe('solta, canto e balcão', () => {
   it('atrás aberto tira a parede e chama quem sabe o que trava', () => { const g = casa(), m = solta({ sob: { tras: false } }); expect(baseAlvenaria(m, g).muros.some(u => /trás/.test(u.nome))).toBe(false); expect(baseAlvenaria(solta(), g).muros.some(u => /trás/.test(u.nome))).toBe(true); expect(planoObra(com(g, m)).tarefas.find(t => t.id === 'firme-s')?.profissional).toBe(true) })

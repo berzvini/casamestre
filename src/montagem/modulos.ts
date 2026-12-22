@@ -1,4 +1,5 @@
 import type { Item, Mod, Montagem, Slot } from './tipos'
+import { ehInox } from './tampos'
 export type Servico = 'pedreiro' | 'marmoraria' | 'marceneiro' | 'encanador' | 'gasista' | 'eletricista' | 'vidraceiro' | 'serralheiro' | 'comprar' | 'plantar'
 export interface Tipo {
   id: string; nome: string; grupo: string; w: number; d: number; h: number
@@ -13,7 +14,7 @@ export interface Tipo {
 }
 const t = (id: string, nome: string, grupo: string, [w, d, h]: [number, number, number], onde: Tipo['onde'], slots: Slot[], serv: Servico[], x: Partial<Tipo> = {}): Tipo => ({ id, nome, grupo, w, d, h, onde, slots, serv, ...x })
 const BAN = { ld: [250, 1200] as [number, number], lh: [400, 1200] as [number, number], frente: 900 }
-export const GRUPOS = ['Churrasco e forno', 'Cozinha', 'Mesas e bancos', 'Sala', 'Quarto', 'Banheiro', 'Lavanderia', 'Jardim', 'Oficina', 'Portas e janelas', 'Muros e fechamentos', 'Luz e ar', 'Do local']
+export const GRUPOS = ['Churrasco e forno', 'Cozinha', 'Mesas e bancos', 'Sala', 'Quarto', 'Banheiro', 'Lavanderia', 'Jogos e academia', 'Jardim', 'Oficina', 'Garagem', 'Portas e janelas', 'Muros e fechamentos', 'Luz e ar', 'Do local']
 export const TIPOS: Tipo[] = [
   t('churrasqueira', 'Churrasqueira de tijolo', 'Churrasco e forno', [1000, 700, 2400], 'parede', ['revest', 'tampo'], ['pedreiro'], { lw: [800, 1600], lh: [2000, 3500], frente: 1000, fogo: true }),
   t('churrasqueira-moderna', 'Churrasqueira reta com vidro', 'Churrasco e forno', [1100, 700, 2500], 'parede', ['revest', 'tampo', 'metal'], ['pedreiro', 'vidraceiro'], { lw: [900, 1600], lh: [2000, 3500], frente: 1000, fogo: true }),
@@ -27,6 +28,10 @@ export const TIPOS: Tipo[] = [
   t('bancada-tijolo', 'Bancada de tijolo', 'Cozinha', [1500, 600, 900], 'parede', ['tampo', 'revest', 'movel', 'metal'], ['pedreiro', 'marmoraria'], { lw: [300, 6000], ...BAN }),
   t('bancada-tijolo-solta', 'Bancada solta de tijolo', 'Cozinha', [1800, 700, 900], 'livre', ['tampo', 'revest', 'movel', 'metal'], ['pedreiro', 'marmoraria'], { lw: [300, 6000], ...BAN, ld: [250, 1800], tags: 'ilha península balcão' }),
   t('bancada-tijolo-pia', 'Bancada de tijolo com pia', 'Cozinha', [1500, 600, 900], 'parede', ['tampo', 'revest', 'metal'], ['pedreiro', 'marmoraria', 'encanador'], { lw: [900, 4000], ...BAN, agua: true }),
+  t('bancada-tijolo-inox', 'Pia de inox inteira sobre tijolo', 'Cozinha', [1200, 530, 880], 'parede', ['revest', 'metal'], ['pedreiro', 'encanador'], { lw: [800, 3000], ...BAN, ld: [400, 800], agua: true, tags: 'tampo de inox cuba aço' }),
+  t('bancada-inox', 'Pia de inox inteira com gabinete', 'Cozinha', [1200, 530, 880], 'parede', ['movel', 'revest', 'metal'], ['marceneiro', 'encanador'], { lw: [800, 3000], ...BAN, ld: [400, 800], agua: true, tags: 'tampo de inox cuba armário' }),
+  t('bancada-inox-pes', 'Pia de inox com pés', 'Cozinha', [1200, 600, 880], 'parede', ['revest', 'metal'], ['comprar', 'encanador'], { lw: [600, 3000], ...BAN, ld: [450, 800], agua: true, tags: 'industrial mesa aço solta' }),
+  t('bancada-inox-parede', 'Pia de inox na parede', 'Cozinha', [1200, 530, 880], 'parede', ['revest', 'metal'], ['encanador'], { lw: [800, 2000], ...BAN, ld: [400, 700], agua: true, tags: 'suporte mão francesa suspensa' }),
   t('ilha', 'Ilha', 'Cozinha', [1800, 900, 900], 'livre', ['tampo', 'movel', 'metal'], ['marmoraria', 'marceneiro'], { lw: [1000, 3500], ld: [600, 1300], frente: 900 }),
   t('ilha-cooktop', 'Ilha com cooktop', 'Cozinha', [2000, 1000, 900], 'livre', ['tampo', 'movel', 'metal'], ['marmoraria', 'marceneiro', 'gasista'], { lw: [1400, 3500], ld: [800, 1300], frente: 900, fogo: true }),
   t('balcao', 'Balcão de bar', 'Cozinha', [2000, 450, 1100], 'livre', ['tampo', 'revest'], ['pedreiro', 'marmoraria'], { lw: [1000, 4000], ld: [350, 700], lh: [900, 1150], frente: 0 }),
@@ -120,6 +125,79 @@ export const TIPOS: Tipo[] = [
   t('varal-luz', 'Varal de lâmpadas', 'Luz e ar', [4000, 200, 400], 'teto', ['metal'], ['eletricista'], { lw: [1500, 10000] }),
   t('ventilador', 'Ventilador de teto', 'Luz e ar', [1300, 1300, 400], 'teto', ['movel', 'metal'], ['eletricista']),
   t('tampo-mureta', 'Tampo sobre a mureta', 'Cozinha', [1800, 350, 40], 'parede', ['tampo'], ['marmoraria'], { z: 1000, lw: [600, 4000], ld: [250, 500] }),
+  t('fogao-industrial', 'Fogão industrial', 'Cozinha', [760, 720, 800], 'parede', [], ['gasista'], { lw: [400, 1600], ld: [400, 900], lh: [700, 900], frente: 900, fogo: true, tags: 'alta pressão bocas restaurante' }),
+  t('freezer-h', 'Freezer deitado', 'Cozinha', [1100, 700, 950], 'parede', [], ['comprar'], { lw: [600, 2200], ld: [500, 850], lh: [800, 1100], frente: 800, tags: 'horizontal congelador' }),
+  t('freezer-v', 'Freezer em pé', 'Cozinha', [600, 660, 1700], 'parede', [], ['comprar'], { lw: [500, 800], ld: [500, 800], lh: [1200, 2000], frente: 900, tags: 'vertical congelador' }),
+  t('lava-loucas', 'Lava-louças', 'Cozinha', [600, 610, 850], 'parede', [], ['comprar', 'encanador'], { lw: [440, 640], ld: [500, 680], lh: [450, 900], frente: 800, agua: true }),
+  t('mesa-inox', 'Mesa de inox', 'Cozinha', [1400, 700, 900], 'livre', [], ['comprar'], { lw: [600, 2400], ld: [450, 900], lh: [750, 950], tags: 'industrial apoio aço' }),
+  t('cristaleira', 'Cristaleira', 'Cozinha', [1000, 420, 2000], 'parede', ['movel', 'metal'], ['marceneiro'], { lw: [600, 2000], ld: [320, 550], lh: [1500, 2500], frente: 600, tags: 'louça vidro buffet' }),
+  t('canto-cafe', 'Canto do café', 'Cozinha', [1000, 450, 1550], 'parede', ['movel', 'tampo', 'metal'], ['marceneiro'], { lw: [600, 1800], ld: [350, 600], frente: 600, tags: 'cafeteira espresso buffet' }),
+  t('fruteira', 'Fruteira de piso', 'Cozinha', [400, 320, 1000], 'livre', ['metal'], ['comprar'], { lw: [280, 600], ld: [250, 450], lh: [500, 1300] }),
+  t('prateleira-inox', 'Prateleira de inox', 'Cozinha', [1200, 300, 500], 'alto', [], ['comprar'], { z: 1450, lw: [500, 2400], ld: [200, 450], tags: 'industrial aço' }),
+  t('carrinho-cozinha', 'Carrinho de apoio', 'Cozinha', [800, 450, 900], 'livre', ['movel', 'metal'], ['comprar'], { lw: [500, 1200], ld: [350, 600], tags: 'rodinha bar bebidas' }),
+  t('chopeira', 'Chopeira', 'Cozinha', [600, 650, 1350], 'parede', ['metal'], ['comprar'], { lw: [450, 900], ld: [500, 800], frente: 800, tags: 'chope cerveja barril' }),
+  t('churrasqueira-gas', 'Churrasqueira a gás', 'Churrasco e forno', [1300, 600, 1100], 'livre', [], ['comprar', 'gasista'], { lw: [700, 1900], ld: [450, 750], frente: 1000, fogo: true, tags: 'inox grill' }),
+  t('churrasqueira-tambor', 'Churrasqueira de tambor', 'Churrasco e forno', [1000, 650, 900], 'livre', [], ['comprar'], { lw: [600, 1400], ld: [450, 750], frente: 1000, fogo: true, tags: 'latão carvão móvel' }),
+  t('churrasqueira-bafo', 'Churrasqueira redonda com tampa', 'Churrasco e forno', [700, 700, 950], 'livre', [], ['comprar'], { lw: [450, 900], ld: [450, 900], frente: 1000, fogo: true, tags: 'bafo carvão' }),
+  t('defumador', 'Defumador', 'Churrasco e forno', [1500, 750, 1500], 'livre', [], ['comprar'], { lw: [900, 2200], ld: [500, 900], frente: 1000, fogo: true, tags: 'pit smoker defumar' }),
+  t('disco-fogo', 'Disco de fogo com tripé', 'Churrasco e forno', [800, 800, 850], 'livre', [], ['comprar'], { lw: [500, 1100], ld: [500, 1100], lh: [500, 1000], frente: 800, fogo: true, tags: 'tacho arado lenha' }),
+  t('churrasqueira-pronta', 'Churrasqueira pré-moldada', 'Churrasco e forno', [900, 600, 2300], 'parede', [], ['pedreiro'], { lw: [650, 1400], ld: [450, 800], lh: [1800, 3500], frente: 1000, fogo: true, tags: 'pronta concreto encaixe' }),
+  t('sinuca', 'Mesa de sinuca', 'Jogos e academia', [2400, 1400, 820], 'livre', ['movel'], ['comprar'], { lw: [1700, 3100], ld: [950, 1800], frente: 1200, tags: 'bilhar snooker' }),
+  t('pebolim', 'Pebolim', 'Jogos e academia', [1400, 1150, 900], 'livre', ['movel'], ['comprar'], { lw: [900, 1600], ld: [900, 1500], frente: 700, tags: 'totó futebol mesa' }),
+  t('ping-pong', 'Mesa de pingue-pongue', 'Jogos e academia', [2740, 1525, 760], 'livre', [], ['comprar'], { lw: [1300, 2800], ld: [700, 1600], tags: 'tênis de mesa' }),
+  t('mesa-carteado', 'Mesa de cartas', 'Jogos e academia', [1900, 1900, 750], 'livre', ['movel', 'tecido'], ['comprar'], { lw: [1600, 2400], ld: [1600, 2400], tags: 'baralho truco pôquer' }),
+  t('esteira-corrida', 'Esteira de corrida', 'Jogos e academia', [780, 1700, 1350], 'livre', [], ['comprar'], { lw: [600, 1000], ld: [1300, 2200], frente: 600, tags: 'academia exercício' }),
+  t('bicicleta-ergo', 'Bicicleta ergométrica', 'Jogos e academia', [560, 1100, 1250], 'livre', [], ['comprar'], { lw: [450, 700], ld: [900, 1400], tags: 'academia exercício spinning' }),
+  t('banco-musculacao', 'Banco com barra e pesos', 'Jogos e academia', [1700, 1500, 1250], 'livre', [], ['comprar'], { lw: [1300, 2300], ld: [1200, 1900], frente: 600, tags: 'academia supino' }),
+  t('piscina', 'Piscina de armação', 'Jardim', [3000, 2000, 750], 'livre', [], ['comprar'], { lw: [1500, 7500], ld: [1200, 4000], lh: [400, 1350], frente: 700, tags: 'água montar' }),
+  t('spa', 'Banheira de hidromassagem', 'Jardim', [2000, 2000, 850], 'livre', ['movel'], ['comprar', 'eletricista', 'encanador'], { lw: [1500, 2600], ld: [1500, 2600], frente: 700, agua: true, tags: 'spa ofurô jacuzzi' }),
+  t('fonte', 'Fonte de água', 'Jardim', [1200, 1200, 1500], 'livre', [], ['comprar', 'eletricista'], { lw: [500, 2000], ld: [500, 2000], lh: [600, 2200], tags: 'chafariz' }),
+  t('composteira', 'Composteira', 'Jardim', [500, 400, 750], 'livre', [], ['comprar'], { lw: [300, 800], ld: [250, 700], lh: [400, 1100], tags: 'minhoca adubo' }),
+  t('cisterna', 'Cisterna para chuva', 'Jardim', [900, 900, 1500], 'livre', [], ['comprar', 'encanador'], { lw: [500, 1600], ld: [500, 1600], lh: [900, 2200], tags: 'água reservatório caixa' }),
+  t('escorregador', 'Escorregador', 'Jardim', [2600, 1000, 1700], 'livre', [], ['comprar'], { lw: [1800, 3500], ld: [700, 1400], lh: [1100, 2300], frente: 800, tags: 'parquinho criança' }),
+  t('casinha-crianca', 'Casinha de criança', 'Jardim', [1500, 1300, 1800], 'livre', ['movel'], ['marceneiro'], { lw: [1000, 2400], ld: [900, 2000], lh: [1300, 2300], frente: 700, tags: 'brincar boneca' }),
+  t('cama-elastica', 'Cama elástica', 'Jardim', [2400, 2400, 2300], 'livre', [], ['comprar'], { lw: [1300, 4400], ld: [1300, 4400], lh: [1700, 2800], frente: 800, tags: 'pula-pula trampolim' }),
+  t('caixa-areia', 'Caixa de areia', 'Jardim', [1500, 1500, 280], 'livre', [], ['comprar'], { lw: [800, 3000], ld: [800, 3000], lh: [180, 450], tags: 'criança parquinho' }),
+  t('galinheiro', 'Galinheiro', 'Jardim', [2600, 1400, 1900], 'livre', ['movel', 'telha'], ['marceneiro'], { lw: [1600, 5000], ld: [1000, 3000], lh: [1400, 2500], frente: 700, tags: 'galinha ovos' }),
+  t('estufa', 'Estufa de plantas', 'Jardim', [2000, 2600, 2300], 'livre', [], ['comprar'], { lw: [1500, 4000], ld: [1400, 6000], lh: [1900, 2800], frente: 700, tags: 'mudas orquidário' }),
+  t('horta-vertical', 'Horta em degraus', 'Jardim', [1300, 700, 1500], 'livre', ['movel'], ['plantar'], { lw: [700, 2400], ld: [500, 1000], lh: [900, 1900], tags: 'temperos vertical' }),
+  t('banco-jardim', 'Banco de jardim', 'Jardim', [1500, 620, 850], 'livre', ['movel', 'metal'], ['comprar'], { lw: [1000, 2200], frente: 500, tags: 'praça' }),
+  t('gazebo', 'Tenda com cortinas', 'Jardim', [3000, 3000, 2600], 'livre', ['tecido'], ['comprar'], { lw: [2000, 5000], ld: [2000, 5000], lh: [2300, 3400], chato: true, tags: 'gazebo sombra' }),
+  t('lixeiras', 'Lixeiras de reciclagem', 'Jardim', [1300, 520, 1000], 'parede', [], ['comprar'], { lw: [500, 2600], ld: [350, 800], lh: [500, 1200], frente: 600, tags: 'lixo separar' }),
+  t('beliche', 'Beliche', 'Quarto', [1000, 2050, 1700], 'parede', ['movel', 'tecido'], ['comprar'], { lw: [850, 1500], lh: [1500, 2000], frente: 600 }),
+  t('berco', 'Berço', 'Quarto', [1350, 720, 950], 'livre', ['movel', 'tecido'], ['comprar'], { lw: [1000, 1600], ld: [600, 900], frente: 600, tags: 'bebê' }),
+  t('penteadeira', 'Penteadeira', 'Quarto', [1000, 900, 1450], 'parede', ['movel', 'metal', 'tecido'], ['comprar'], { lw: [700, 1600], tags: 'maquiagem espelho' }),
+  t('cabideiro', 'Arara de roupas', 'Quarto', [1200, 480, 1650], 'livre', ['metal', 'movel', 'tecido'], ['comprar'], { lw: [600, 2000], lh: [1300, 1900], tags: 'cabide' }),
+  t('bau', 'Baú com assento', 'Quarto', [1100, 450, 480], 'livre', ['movel', 'tecido', 'metal'], ['comprar'], { lw: [600, 1800], ld: [350, 600], lh: [380, 600], tags: 'recamier banco guardar' }),
+  t('sapateira', 'Sapateira', 'Quarto', [800, 280, 1100], 'parede', ['movel', 'metal'], ['comprar'], { lw: [500, 1400], ld: [170, 400], lh: [600, 1800], frente: 500, tags: 'sapatos entrada' }),
+  t('cadeira-escritorio', 'Cadeira de escritório', 'Quarto', [620, 620, 1050], 'livre', ['tecido'], ['comprar'], { tags: 'giratória' }),
+  t('puff', 'Pufe', 'Sala', [500, 500, 420], 'livre', ['tecido'], ['comprar'], { lw: [300, 900], ld: [300, 900], lh: [300, 550] }),
+  t('mesa-lateral', 'Mesinha lateral', 'Sala', [500, 500, 550], 'livre', ['movel', 'metal'], ['comprar'], { lw: [300, 700], ld: [300, 700], lh: [400, 700] }),
+  t('lareira-eletrica', 'Lareira elétrica', 'Sala', [1200, 350, 1000], 'parede', ['movel'], ['comprar'], { lw: [700, 1800], ld: [250, 500], lh: [700, 1300], frente: 1000, tags: 'aquecedor fogo falso' }),
+  t('piano', 'Piano de parede', 'Sala', [1450, 620, 1200], 'parede', ['movel'], ['comprar'], { lw: [1300, 1600], ld: [450, 700], lh: [900, 1350], frente: 900, tags: 'teclado música' }),
+  t('lavatorio-coluna', 'Lavatório de coluna', 'Banheiro', [550, 450, 850], 'parede', ['metal'], ['encanador'], { lw: [400, 750], ld: [350, 550], frente: 600, agua: true, tags: 'pia louça' }),
+  t('armario-banheiro', 'Espelho com armário', 'Banheiro', [800, 150, 700], 'alto', ['movel'], ['comprar'], { z: 1200, lw: [400, 1600], ld: [100, 250], lh: [450, 1000], tags: 'espelheira' }),
+  t('tanque-inox', 'Tanque de inox', 'Lavanderia', [600, 550, 880], 'parede', ['metal', 'revest'], ['comprar', 'encanador'], { lw: [450, 900], ld: [400, 700], frente: 700, agua: true }),
+  t('tanque-duplo', 'Tanque duplo com esfregador', 'Lavanderia', [1150, 560, 850], 'parede', ['metal', 'revest'], ['comprar', 'encanador'], { lw: [900, 1500], ld: [450, 700], frente: 700, agua: true, tags: 'roupa' }),
+  t('tabua-passar', 'Tábua de passar', 'Lavanderia', [1350, 380, 900], 'livre', ['tecido'], ['comprar'], { lw: [900, 1600], ld: [280, 480], lh: [700, 1000], frente: 600, tags: 'ferro roupa' }),
+  t('aquecedor-agua', 'Aquecedor de água a gás', 'Lavanderia', [380, 220, 620], 'alto', [], ['gasista', 'encanador'], { z: 1250, lw: [300, 500], lh: [450, 800], tags: 'passagem banho quente' }),
+  t('compressor', 'Compressor de ar', 'Oficina', [900, 450, 800], 'livre', [], ['comprar'], { lw: [500, 1500], ld: [300, 650], lh: [500, 1200] }),
+  t('serra-mesa', 'Serra de mesa', 'Oficina', [800, 750, 900], 'livre', [], ['comprar'], { lw: [550, 1600], ld: [500, 1100], lh: [750, 1000], frente: 1200, tags: 'marcenaria' }),
+  t('carrinho-ferramentas', 'Carrinho de ferramentas', 'Oficina', [750, 480, 950], 'livre', [], ['comprar'], { lw: [500, 1200], ld: [350, 650], lh: [700, 1100], tags: 'gaveteiro' }),
+  t('armario-aco', 'Armário de aço', 'Oficina', [900, 400, 1900], 'parede', [], ['comprar'], { lw: [350, 1800], ld: [300, 550], lh: [1500, 2100], frente: 600, tags: 'vestiário' }),
+  t('carro', 'Carro', 'Garagem', [1850, 4400, 1500], 'livre', [], [], { lw: [1500, 2200], ld: [3200, 5600], lh: [1300, 2000], frente: 0, tags: 'vaga automóvel' }),
+  t('moto', 'Moto', 'Garagem', [780, 2050, 1150], 'livre', [], [], { lw: [600, 1000], ld: [1600, 2500], tags: 'motocicleta vaga' }),
+  t('bicicleta', 'Bicicleta', 'Garagem', [600, 1750, 1050], 'livre', [], [], { ld: [1200, 1900] }),
+  t('bicicletario', 'Suporte de bicicletas', 'Garagem', [1300, 1750, 1050], 'livre', [], ['comprar'], { lw: [450, 3500], tags: 'bicicletário' }),
+  t('portao', 'Portão de correr', 'Muros e fechamentos', [3000, 120, 2200], 'parede', ['metal'], ['serralheiro'], { lw: [900, 6000], lh: [1200, 3000], tags: 'garagem ferro' }),
+  t('cerca-madeira', 'Cerca de madeira', 'Muros e fechamentos', [2000, 100, 1100], 'parede', ['movel'], ['marceneiro'], { lw: [800, 10000], lh: [500, 1800], tags: 'ripa quintal' }),
+  t('cerca-viva', 'Cerca viva', 'Muros e fechamentos', [2000, 450, 1500], 'parede', [], ['plantar'], { lw: [600, 10000], ld: [300, 900], lh: [500, 2600], tags: 'planta muro verde' }),
+  t('split', 'Ar-condicionado', 'Luz e ar', [850, 220, 300], 'alto', [], ['comprar', 'eletricista'], { z: 2150, lw: [650, 1200], tags: 'split ar frio' }),
+  t('exaustor', 'Exaustor de parede', 'Luz e ar', [400, 180, 400], 'alto', [], ['comprar', 'eletricista'], { z: 1900, lw: [250, 700], lh: [250, 700], tags: 'fumaça ventilação' }),
+  t('ventilador-parede', 'Ventilador de parede', 'Luz e ar', [600, 380, 600], 'alto', [], ['comprar', 'eletricista'], { z: 1900, lw: [400, 800], lh: [400, 800] }),
+  t('aquecedor-piso', 'Aquecedor elétrico', 'Luz e ar', [650, 260, 620], 'livre', [], ['comprar'], { lw: [350, 1100], frente: 1000, tags: 'óleo frio' }),
+  t('refletor', 'Refletor', 'Luz e ar', [300, 160, 260], 'alto', [], ['comprar', 'eletricista'], { z: 2100, lw: [150, 500], tags: 'led quintal' }),
+  t('poste-jardim', 'Poste de luz', 'Luz e ar', [220, 220, 2000], 'livre', ['metal'], ['comprar', 'eletricista'], { lh: [500, 3000], tags: 'jardim iluminação' }),
   t('pilar', 'Pilar', 'Do local', [200, 200, 2700], 'livre', ['pilar'], [], { lw: [60, 1000], ld: [60, 1000], lh: [300, 8000] }),
   t('parede-meio', 'Parede no meio', 'Do local', [1500, 130, 2700], 'livre', ['parede'], [], { lw: [200, 15000], ld: [50, 500], lh: [300, 8000] }),
   t('bloco', 'Outra coisa fixa', 'Do local', [600, 600, 900], 'livre', ['parede'], [], { lw: [50, 10000], ld: [50, 10000], lh: [20, 8000] }),
@@ -141,12 +219,15 @@ export const base = (m: Mod, g: Pick<Montagem, 'h'> & { mods?: Mod[] }) => { con
 /** Abertura por onde uma pessoa passa. As outras (janela, nicho, boca) deixam pôr coisa baixa na frente. */
 export const passaGente = (m: Mod) => ['porta', 'porta-vidro', 'passagem'].includes(m.t) || (m.t === 'abertura' && (m.z ?? 900) < 100 && dims(m).h >= 1800 && dims(m).w >= 600)
 /* ---- o que vai em cima da bancada: a bancada vem primeiro, cada peça tem lugar e tamanho próprios ---- */
+/** Aparelhos que pedem tomada. */
+export const ELETRICO = /geladeira|frigobar|adega|maquina|lava-|coifa|rack|freezer|chopeira|esteira-|compressor|serra-mesa|^spa|^fonte|canto-cafe|aquecedor-piso|lareira-eletrica/
 export interface TipoItem { id: string; nome: string; w: number; d: number; lw: [number, number]; ld: [number, number]; serv: Servico[]; /** abre buraco no tampo */ furo: boolean; /** quanto precisa sobrar de fundo na bancada */ folga: number; tam: [string, number, number][] }
 export const ITENS: TipoItem[] = [
   { id: 'cuba', nome: 'Pia', w: 500, d: 400, lw: [200, 1200], ld: [200, 550], serv: ['encanador'], furo: true, folga: 170, tam: [['30 × 30', 300, 300], ['40 × 34', 400, 340], ['50 × 40', 500, 400], ['Dupla 80 × 40', 800, 400]] },
   { id: 'cooktop', nome: 'Cooktop', w: 580, d: 500, lw: [250, 1000], ld: [300, 600], serv: ['gasista'], furo: true, folga: 90, tam: [['2 bocas 30 × 50', 300, 500], ['4 bocas 58 × 50', 580, 500], ['5 bocas 75 × 50', 750, 500]] },
   { id: 'microondas', nome: 'Micro-ondas', w: 480, d: 360, lw: [350, 700], ld: [250, 600], serv: ['comprar', 'eletricista'], furo: false, folga: 0, tam: [['45 × 34', 450, 340], ['52 × 42', 520, 420]] },
-  { id: 'lixeira', nome: 'Lixeira embutida', w: 250, d: 250, lw: [150, 400], ld: [150, 400], serv: [], furo: true, folga: 150, tam: [['20 × 20', 200, 200], ['25 × 25', 250, 250]] }
+  { id: 'lixeira', nome: 'Lixeira embutida', w: 250, d: 250, lw: [150, 400], ld: [150, 400], serv: [], furo: true, folga: 150, tam: [['20 × 20', 200, 200], ['25 × 25', 250, 250]] },
+  ...([['filtro', 'Filtro de água', 260, 300, false], ['airfryer', 'Air fryer', 320, 360, true], ['forninho', 'Forno elétrico', 520, 420, true], ['cafeteira', 'Cafeteira', 240, 320, true], ['grill', 'Churrasqueira elétrica', 480, 330, true], ['escorredor', 'Escorredor de louça', 450, 320, false], ['chapa', 'Chapa para lanche', 600, 420, true], ['tv', 'Televisão', 720, 220, true], ['horta-mesa', 'Vasos de tempero', 480, 180, false]] as [string, string, number, number, boolean][]).map(([id, nome, w, d, luz]): TipoItem => ({ id, nome, w, d, lw: [120, 1200], ld: [120, 700], serv: luz ? ['comprar', 'eletricista'] : ['comprar'], furo: false, folga: 0, tam: [[`${w / 10} × ${d / 10}`, w, d], [`${Math.round(w * .8 / 10)} × ${Math.round(d * .85 / 10)}`, Math.round(w * .8 / 10) * 10, Math.round(d * .85 / 10) * 10]] }))
 ]
 /* ---- o que vai em cada vão, embaixo do tampo ---- */
 export interface TipoVao { id: string; nome: string; img: string; serv?: Servico; /** só em base de tijolo */ tij?: boolean }
@@ -163,11 +244,16 @@ export const centroZ = (m: Mod) => { const s = sobraDe(m); return (s.tras - (s.f
 export const fundoUtil = (m: Mod) => { const s = sobraDe(m); return dims(m).d - s.tras - Math.max(0, s.frente - 30) }
 export const tipoItem = (id: string) => ITENS.find(x => x.id === id)
 export const recebe = (t: string) => /^bancada(?!-oficina)|^ilha|^balcao/.test(t)
+/** Pia de inox inteira já vem furada de fábrica: só recebe o que apoia em cima. */
+/** Quanto de fundo sobra em volta do furo. A pia de inox já sai de fábrica com a cuba no lugar: pede menos. */
+export const folgaDe = (m: Mod, i: TipoItem) => i.furo && ehInox(m.t) ? Math.min(i.folga, 90) : i.folga
+export const podeItem = (t: string, i: TipoItem) => !i.furo || i.id === 'cuba' || !ehInox(t)
 /** Onde fica a cuba nos módulos antigos, que já vinham com ela. */
 export const cubaDe = (w: number, d: number) => ({ x: w > 1180 ? -w * .12 : 0, w: Math.min(560, w * .5), d: Math.min(400, d - 170) })
 export function itens(m: Mod): Item[] {
   if (m.em) return m.em.filter(i => tipoItem(i.t)); const { w, d } = dims(m), c = cubaDe(w, d)
   if (m.t === 'bancada-tijolo-pia' || m.t === 'bancada-pia') return [{ id: 'cuba', t: 'cuba', x: w / 2 + c.x, w: c.w, d: c.d }]
+  if (ehInox(m.t)) { const cw = Math.min(500, Math.round(w * .42)); return [{ id: 'cuba', t: 'cuba', x: Math.round(w > 900 ? w - (m.t === 'bancada-tijolo-inox' ? 170 : 60) - cw / 2 : w / 2), w: cw, d: Math.min(400, d - 150) }] }
   return m.t === 'bancada-cooktop' || m.t === 'ilha-cooktop' ? [{ id: 'cooktop', t: 'cooktop', x: w / 2, w: 580, d: 460 }] : []
 }
 const SOLTA: Record<string, string> = { 'bancada-tijolo-pia': 'bancada-tijolo', 'bancada-pia': 'bancada', 'bancada-cooktop': 'bancada', 'ilha-cooktop': 'ilha' }
@@ -178,7 +264,7 @@ export const temPia = (m: Mod) => temItem(m, 'cuba')
 export const temAgua = (m: Mod) => !!tipo(m.t)?.agua || temPia(m)
 export const temFogo = (m: Mod) => !!tipo(m.t)?.fogo || temItem(m, 'cooktop')
 /** Aparelho a gás de cozinha: fogão ou cooktop. */
-export const temGas = (m: Mod) => m.t === 'fogao' || temItem(m, 'cooktop')
+export const temGas = (m: Mod) => /^fogao$|^fogao-industrial$|^churrasqueira-gas$|^aquecedor-agua$/.test(m.t) || temItem(m, 'cooktop')
 export const servDe = (m: Mod): Servico[] => [...new Set([...(tipo(m.t)?.serv ?? []), ...itens(m).flatMap(i => tipoItem(i.t)!.serv.filter(s => s !== 'comprar')), ...(m.sob?.vaos ?? []).flatMap(v => tipoVao(v).serv ?? [])])]
 /** Só a pia ou só o cooktop, no lugar em que está no espaço, para medir distâncias. */
 export function soItem(m: Mod, i: Item): Mod { const a = -m.rot * Math.PI / 180, x = i.x - dims(m).w / 2, z = (i.t === 'cuba' ? 25 : 0) + centroZ(m), c = Math.round(Math.cos(a)), s = Math.round(Math.sin(a)); return { ...m, x: m.x + x * c + z * s, y: m.y - x * s + z * c, w: i.w, d: i.d, em: [], sob: undefined } }

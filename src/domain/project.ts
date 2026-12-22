@@ -22,11 +22,13 @@ export function novoProjeto(d: { nome: string; objetivo?: string; origem: Projec
   return p
 }
 export function projetoMontagem(nome: string, g: Montagem, modelo: string): Project { const p = novoProjeto({ nome, origem: { tipo: 'montagem', id: modelo } }); return { ...p, montagem: g, versoes: [{ ...p.versoes[0], montagem: g }] } }
-const chaveEsp = (g: Montagem) => JSON.stringify([g.w, g.d, g.h, g.paredes, g.cobertura, g.pilares, g.ac.piso, g.ac.parede, g.real && { ...g.real, bloco: 0 }, g.mods.filter(m => m.fixo).map(m => ({ ...m, sai: 0 }))])
+/** Só o lugar: o que foi comprado e o jeito de fazer são do projeto. */
+const soLugar = (r?: Montagem['real']) => { if (!r) return r; const { bloco: _b, compras: _c, simples: _s, ...x } = r; return x }
+const chaveEsp = (g: Montagem) => JSON.stringify([g.w, g.d, g.h, g.paredes, g.cobertura, g.pilares, g.ac.piso, g.ac.parede, soLugar(g.real), g.mods.filter(m => m.fixo).map(m => ({ ...m, sai: 0 }))])
 /** O espaço salvo mudou depois que este projeto foi criado? */
 export const espacoMudou = (pj: Project, r?: Room) => !!(pj.montagem?.real && r?.espaco) && chaveEsp(pj.montagem as Montagem) !== chaveEsp(r.espaco as Montagem)
 /** Traz o espaço atual para o projeto e mantém o que é novo e o que foi marcado para sair. */
-export function comEspacoAtual(pj: Project, r: Room): Montagem { const a = pj.montagem as Montagem, e = structuredClone(r.espaco) as Montagem, sai = new Set(a.mods.filter(m => m.sai).map(m => m.id)); return { ...e, ac: { ...a.ac, piso: e.ac.piso, parede: e.ac.parede, pilar: e.ac.pilar, telha: e.ac.telha }, real: { ...e.real!, bloco: a.real?.bloco }, mods: [...e.mods.map(m => sai.has(m.id) ? { ...m, sai: true } : m), ...a.mods.filter(m => !m.fixo)] } }
+export function comEspacoAtual(pj: Project, r: Room): Montagem { const a = pj.montagem as Montagem, e = structuredClone(r.espaco) as Montagem, sai = new Set(a.mods.filter(m => m.sai).map(m => m.id)); return { ...e, ac: { ...a.ac, piso: e.ac.piso, parede: e.ac.parede, pilar: e.ac.pilar, telha: e.ac.telha }, real: { ...e.real!, bloco: a.real?.bloco, compras: a.real?.compras, simples: a.real?.simples }, mods: [...e.mods.map(m => sai.has(m.id) ? { ...m, sai: true } : m), ...a.mods.filter(m => !m.fixo)] } }
 /** Grava um desenho alterado. Etapas já feitas que dependem do tamanho ou do que mudou voltam para conferência. */
 export function trocarMontagem(pj: Project, g: Montagem, motivo: string): Project {
   const a = pj.montagem as Montagem, antes = plano(pj), novo = { ...pj, montagem: g }, dep = plano(novo), c = (p: Plan) => new Map(p.propostos.map(x => [x.id, x])), A = c(antes), B = c(dep), med = (['w', 'd', 'h'] as const).some(k => a[k] !== g[k]), etapas = structuredClone(pj.etapas)

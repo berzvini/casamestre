@@ -5,6 +5,7 @@ import { nomeAcab } from './acabamentos'
 import { base, dims, nomeMod, planta, servDe, temAgua, temFogo, tipo, type Servico } from './modulos'
 import { conferir, ladoDe } from './regras'
 import { planoObra } from './obra'
+import { facilitar } from './simples'
 import { LADOS, type Mod, type Montagem } from './tipos'
 const T = (x: Partial<TaskNode> & Pick<TaskNode, 'id' | 'fase' | 'titulo' | 'objetivo' | 'acoes'>): TaskNode => ({ depende: [], componentes: [], materiais: [], params: [], risco: 'baixo', ...x })
 const LADO = { fundo: 'fundo', dir: 'direita', frente: 'frente', esq: 'esquerda' }
@@ -17,7 +18,7 @@ const lista = (xs: Mod[], max = 14) => { const a = [...new Set(xs.map(item))]; r
 export function areaTelhado(g: Montagem) { const b = 1040, k = g.cobertura === 'uma' ? Math.hypot(1, .16) : g.cobertura === 'sape' ? Math.hypot(1, .85) : Math.hypot(1, .38); return ['nenhuma', 'laje', 'pergolado'].includes(g.cobertura) ? 0 : (g.w + b) * (g.d + b) / 1e6 * k }
 export function areasParede(g: Montagem) { const o = { parede: 0, destaque: 0 }; for (const l of LADOS) { if (g.paredes[l] === 'nao') continue; const L = l === 'fundo' || l === 'frente' ? g.w : g.d, H = g.paredes[l] === 'meia' ? 1000 : g.h, v = g.paredes[l] === 'meia' ? 0 : g.mods.filter(m => tipo(m.t)?.onde === 'vao' && ladoDe(m.rot) === l).reduce((s, m) => s + dims(m).w * dims(m).h, 0); o[g.destaque === l ? 'destaque' : 'parede'] += Math.max(0, L * H - v) / 1e6 } return o }
 export function planoMontagem(g: Montagem, sinais: string[] = []): Plan {
-  if (g.real) return planoObra(g, sinais)
+  if (g.real) { const p = planoObra(g, sinais); return g.real.simples ? facilitar(p, g) : p }
   const ms = g.mods.filter(m => tipo(m.t)), com = (s: Servico) => ms.filter(m => servDe(m).includes(s)), ids = (xs: Mod[]) => xs.map(m => m.id), dentro = g.base === 'interno', fogo = ms.filter(temFogo), agua = ms.filter(temAgua), pontos = conferir(g), erros = pontos.filter(p => p.nivel === 'erro')
   const propostos: Component[] = ms.map(m => { const p = planta(m), q = dims(m), t = tipo(m.t)!; return { id: m.id, nome: nomeMod(m), kind: t.onde === 'vao' ? m.t === 'janela' ? 'janela' : 'porta' : t.grupo === 'Luz e ar' ? 'luz' : temAgua(m) ? 'pia' : m.t.startsWith('geladeira') ? 'geladeira' : temFogo(m) ? 'fogao' : t.id.startsWith('bancada') ? 'bancada' : t.grupo === 'Jardim' ? 'vaso' : 'movel', x: p.x, y: p.y, z: base(m, g), w: q.w, d: q.d, h: q.h, rot: m.rot, layer: 'proposta', protegido: false, nota: '' } })
   const ts: TaskNode[] = [], ultimo: string[] = []; const poe = (t: TaskNode) => { ts.push(t); ultimo.push(t.id) }
@@ -43,7 +44,7 @@ export function planoMontagem(g: Montagem, sinais: string[] = []): Plan {
   const rs: Requirement[] = [], R = (id: string, nome: string, spec: string, unidade: string, uso: number, perda: number, formula: string, etapas: string[], xs: Mod[] = [], nota?: string) => { const e = etapas.filter(x => ts.some(t => t.id === x)); if (uso > 0) rs.push({ id, nome, spec, unidade, uso: Math.round(uso * 100) / 100, perda, formula, fase: 'Comprar', componentes: ids(xs), etapas: e.length ? e : ['final'], nota, ...(unidade === 'un' ? { embalagem: 1, embalagemNome: 'un' } : {}) }) }
   R('piso', `Piso: ${nomeAcab(g.ac.piso)}`, 'mont-piso-' + g.ac.piso, 'm²', g.w * g.d / 1e6, 10, `${num(g.w / 1000)} m × ${num(g.d / 1000)} m`, ['piso'])
   const rev = new Map<string, number>(), soma = (k: string, v: number) => rev.set(k, (rev.get(k) ?? 0) + v); for (const s of ['parede', 'destaque'] as const) if (arP[s] > 0 && !g.ac[s].startsWith('tinta')) soma(g.ac[s], arP[s]); for (const m of ms) { const t = tipo(m.t)!, q = dims(m); if (g.paredes[ladoDe(m.rot)] !== 'cheia') continue; const h = /^bancada-?(?!oficina)|^fogao$/.test(m.t) ? .6 : m.t === 'lavatorio' ? .18 : m.t === 'box' ? 2.25 : m.t === 'tanque' ? .45 : 0; if (h && t.slots.concat(m.t === 'fogao' ? ['revest'] : []).includes('revest')) soma(m.ac?.revest ?? g.ac.revest, q.w / 1000 * h) }
-  for (const [k, v] of rev) R('rev-' + k, `Revestimento: ${nomeAcab(k)}`, 'mont-rev-' + k, 'm²', v, 10, 'área das paredes e frontões, sem as aberturas', ['alvenaria', 'piso'])
+  for (const [k, v] of rev) if (k !== 'bloco') R('rev-' + k, `Revestimento: ${nomeAcab(k)}`, 'mont-rev-' + k, 'm²', v, 10, 'área das paredes e frontões, sem as aberturas', ['alvenaria', 'piso'])
   if (areaTelhado(g)) R('telha', g.cobertura === 'sape' ? 'Cobertura de sapê' : nomeAcab(g.ac.telha), 'mont-telha-' + (g.cobertura === 'sape' ? 'sape' : g.ac.telha), 'm²', areaTelhado(g), 10, 'planta com beiral de 52 cm, corrigida pela inclinação do desenho', ['cobertura'], [], 'A quantidade por m² vem do fabricante da telha.')
   const tp = new Map<string, Mod[]>(); for (const m of ms) if (/^bancada(?!-oficina)|^ilha|^balcao|^lavatorio/.test(m.t)) { const k = m.ac?.tampo ?? g.ac.tampo; tp.set(k, [...(tp.get(k) ?? []), m]) }
   for (const [k, xs] of tp) R('tampo-' + k, `Tampo: ${nomeAcab(k)}`, 'mont-tampo-' + k, 'm²', xs.reduce((s, m) => s + dims(m).w * dims(m).d, 0) / 1e6, 0, 'soma de largura × profundidade das bancadas', ['pedra', 'alvenaria'], xs, 'A marmoraria mede no local e soma bordas e frontão.')

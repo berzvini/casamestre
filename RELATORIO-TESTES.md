@@ -5,8 +5,8 @@ Execução de 22/12/2026, Linux, Node 22, Chromium do Playwright.
 | Conjunto | Resultado |
 |---|---|
 | Tipos (`tsc` estrito) | sem erros |
-| Motor, risco, busca e armazenamento (`npm test`) | 596 de 596 |
-| Navegador real sobre o build (`npm run e2e`) | 31 de 31 |
+| Motor, risco, busca e armazenamento (`npm test`) | 603 de 603 |
+| Navegador real sobre o build (`npm run e2e`) | 32 de 32 |
 
 O teste de navegador serve o app em subpasta, como o GitHub Pages, e cobre: as três jornadas completas com recarga; croqui com arrastar e desfazer; mudança de medida com versão e reavaliação; mistura química bloqueada; SOS; foto com referência; backup, arquivo inválido e restauração; abertura e uso sem rede, incluindo 3D; 39 telas em 360, 390, 768, 1024 e 1440 px sem rolagem lateral; botões com pelo menos 44 px em 360 px; texto enorme com tema escuro; console sem erros.
 
@@ -28,7 +28,12 @@ Montar pela foto tem jornada própria: arquivo errado recusado, marcar os cantos
 
 As animações têm jornada própria, sem internet: o filme de rebocar anda, fica devagar, pausa, volta e para sozinho fora da tela; todos os filmes de seis tutoriais tocam; quem pede menos movimento no aparelho vê parado; sem o arquivo, fica a figura. Todos os 117 filmes foram decodificados do começo ao fim e olhados em 6 momentos cada.
 
+O jeito mais simples tem jornada própria, sem internet: trocar, ver o 3D, criar o plano, conferir compras, ferramentas e etapa, manter uma parte, voltar ao completo e desfazer. No motor, todas as sugestões do espaço de teste são comparadas nos dois jeitos: mesma proteção, mesmo risco, mesmos avisos e mesmas etapas de profissional.
+
 ## Defeitos achados e corrigidos
+
+- Mudar as medidas do que foi comprado fazia o projeto avisar que o espaço tinha mudado, e atualizar o espaço apagava essas medidas.
+- As etapas de assentar bloco não pediam calçado fechado.
 
 - A figura do nível torto apontava o lado baixo como o mais alto. A bolha corre para o lado alto.
 

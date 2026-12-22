@@ -50,6 +50,8 @@ export const FERRAMENTAS: Ferramenta[] = [
   f('celular', 'Celular', 'celular|este app|lista de|manua', 'Guarda foto, lista e manual.', 'Tire foto antes, durante e depois.', 'Anote e desenhe num papel. Manual perdido: procure no site do fabricante pelo modelo.'),
   f('ajudante', 'Mais uma pessoa', 'segunda pessoa|ajudante', 'Segura, passa e confere.', 'Combine antes quem faz o quê.', 'Não levante peso nem peça grande sem ajuda.', 'epi')
 ]
+/** Têm uma troca que funciona, com coisa de casa ou serviço da loja. */
+export const DISPENSA = new Set(['esquadro', 'regua', 'linha', 'desempenadeira', 'borracha', 'talhadeira', 'masseira', 'enxada', 'pa', 'carrinho', 'serra', 'serrote', 'dobrador', 'torques', 'parafusadeira', 'furadeira', 'grampo', 'espacador', 'esponja', 'silicone', 'regador', 'lona', 'papel', 'vassoura', 'rolo', 'pincel', 'lanterna'])
 export const ferramentaDe = (nome: string): Ferramenta | undefined => { const n = norm(nome); return FERRAMENTAS.find(x => x.re.test(n)) }
 /** Lista sem repetição, na ordem em que aparece. */
 export function kitDe(nomes: string[]): { f: Ferramenta; nomes: string[] }[] { const m = new Map<string, { f: Ferramenta; nomes: string[] }>(); for (const n of nomes) { const x = ferramentaDe(n); if (x) { const o = m.get(x.id); if (o) { if (!o.nomes.includes(n)) o.nomes.push(n) } else m.set(x.id, { f: x, nomes: [n] }) } } return [...m.values()] }

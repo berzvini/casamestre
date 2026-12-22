@@ -21,6 +21,8 @@ import { Elevacao, PlantaCotada } from './cotas'
 import { Compradas } from './bancada'
 import { ALV } from '../montagem/alvenaria'
 import { todosErros } from '../montagem/erros'
+import { completo } from '../montagem/simples'
+import { EscolhaJeito, comJeito, type Jeito } from './jeito'
 import { Ponte, PalcoVista, capa } from './galeria'
 import { pronto } from '../montagem/modelos'
 import type { Montagem } from '../montagem/tipos'
@@ -101,6 +103,7 @@ function Visao({ pj, plan, linhas, ajustar }: { pj: Project; plan: Plan; linhas:
     {pj.objetivo && <p className="obj">{pj.objetivo}</p>}
     <section><div className="linha entre"><h2>O plano</h2>{t && <Botao icone="editar" onClick={() => ajustar(null)}>Medidas</Botao>}{pj.montagem && <Botao icone="editar" onClick={() => ir(`/montar/projeto/${pj.id}`)}>Desenho</Botao>}</div><ul className="fatos">{plan.resumo.map(r => <li key={r.rotulo}><span>{r.rotulo}</span><strong>{r.valor}</strong></li>)}</ul>{t && <details><summary>Todos os valores usados</summary><ul className="fatos">{t.params.map(d => <li key={d.k}><span>{d.nome}{d.confirmar && !vazio(pj.params[d.k]) && (pj.confirmados.includes(d.k) ? ' · conferido' : ' · a conferir')}</span><strong>{mostrar(d, pj.params[d.k])}</strong></li>)}</ul></details>}
       <details><summary>Premissas e limites</summary>{plan.premissas.length > 0 && <ul>{plan.premissas.map(x => <li key={x}>{x}</li>)}</ul>}<ul>{plan.limitacoes.map(x => <li key={x}>{x}</li>)}</ul><Selo r={plan.risco} /></details></section>
+    {pj.montagem?.real && (pj.montagem as Montagem).mods.some(m => ALV.has(m.t) && !m.fixo && !m.sai) && <JeitoDoProjeto pj={pj} />}
     {pj.montagem?.real && (pj.montagem as Montagem).mods.some(m => ALV.has(m.t) && !m.fixo) && <details className="comprado"><summary>Medidas do que você comprou</summary><Compradas g={pj.montagem as Montagem} set={x => void mudarProjeto(pj.id, p => trocarMontagem(p, { ...p.montagem as Montagem, real: { ...p.montagem!.real!, ...x } }, 'Medidas do que foi comprado'))} /></details>}
     {pj.montagem?.real && <Riscos g={pj.montagem as Montagem} />}
     {t && <Comparar pj={pj} aplicar={(p, nome) => ajustar({ p, motivo: `Opção ${nome.toLowerCase()}` })} />}
@@ -113,6 +116,8 @@ function Visao({ pj, plan, linhas, ajustar }: { pj: Project; plan: Plan; linhas:
     <Dialogo aberto={ed} fechar={() => setEd(false)} titulo="Nome e objetivo"><div className="pilha"><Texto nome="Nome" valor={pj.nome} max={120} set={v => v.trim() && void mudarProjeto(pj.id, p => ({ ...p, nome: v }))} /><Texto nome="Objetivo" linhas={3} valor={pj.objetivo} set={v => void mudarProjeto(pj.id, p => ({ ...p, objetivo: v }))} /><Botao tipo="pri" onClick={() => setEd(false)}>Pronto</Botao></div></Dialogo>
     <Dialogo aberto={bri} fechar={() => setBri(false)} titulo="Briefing"><Briefing pj={pj} plan={plan} linhas={linhas} /></Dialogo></div>
 }
+/** Troca entre o jeito simples e o completo num projeto já criado. Vira versão nova: dá para voltar. */
+function JeitoDoProjeto({ pj }: { pj: Project }) { const g = pj.montagem as Montagem, base = useMemo(() => completo(g), [g]), j = useMemo<Jeito>(() => ({ on: !!g.real?.simples, manter: g.real?.simples?.manter ?? [] }), [g]); return <EscolhaJeito g={base} j={j} set={n => { if (n.on === j.on && n.manter === j.manter) return; void mudarProjeto(pj.id, p => trocarMontagem(p, comJeito(p.montagem as Montagem, n), n.on ? 'Jeito mais simples' : 'Jeito completo')) }} /> }
 function Briefing({ pj, plan, linhas }: { pj: Project; plan: Plan; linhas: Linha[] }) {
   const room = useEstado(e => e.rooms.find(r => r.id === pj.roomId)), fs = [...new Set([...fotosDoProjeto(pj), ...(room?.fotoIds ?? [])])], [sel, setSel] = useState<string[]>([])
   const gera = async () => { const f = await fotosBase64(sel); return briefing(pj, plan, linhas, room, sel.filter(i => f[i]).map(i => ({ src: f[i], nota: '' }))) }

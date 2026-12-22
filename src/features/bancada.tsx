@@ -44,7 +44,7 @@ function MiniBase({ m, g }: { m: Mod; g: Montagem }) { const { w, d } = dims(m),
 export function Perguntas({ m, g, set, fim }: P & { fim?: boolean }) {
   const [fora, setF] = useState<string[]>([]), ps = useMemo(() => perguntas(m, g), [m, g]).filter(p => /^(fundo|esq|dir|folga)/.test(p.id) !== !!fim).filter(p => !p.some || !fora.includes(p.id)); if (!ps.length) return null
   const ok = (p: Pergunta, n: Mod) => { if (p.some) setF([...fora, p.id]); if (n !== m) set(n) }
-  return <section className="perg" aria-label="Perguntas sobre a obra">{ps.map(p => <div key={p.id} className="perg-i" role="group" aria-label={p.titulo}><strong>{p.titulo}</strong>{p.texto && <small>{p.texto}</small>}<div>{p.op.map(o => <button type="button" key={o.nome} aria-pressed={p.some ? undefined : o.on} onClick={() => ok(p, o.m)}>{!p.some && <MiniBase m={o.m} g={g} />}<span>{o.nome}{o.nota && <small>{o.nota}</small>}</span></button>)}</div></div>)}</section>
+  return <section className="perg" aria-label={fim ? "Mais sugestões para a obra" : "Perguntas sobre a obra"}>{ps.map(p => <div key={p.id} className="perg-i" role="group" aria-label={p.titulo}><strong>{p.titulo}</strong>{p.texto && <small>{p.texto}</small>}<div>{p.op.map(o => <button type="button" key={o.nome} aria-pressed={p.some ? undefined : o.on} onClick={() => ok(p, o.m)}>{!p.some && <MiniBase m={o.m} g={g} />}<span>{o.nome}{o.nota && <small>{o.nota}</small>}</span></button>)}</div></div>)}</section>
 }
 /** Larguras prontas, da menor até a parede toda. */
 export function Tamanhos({ m, g, set }: P) {

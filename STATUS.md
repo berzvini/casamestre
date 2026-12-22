@@ -16,13 +16,14 @@ Atualizado em 22/12/2026.
 - **Sob medida** (`src/montagem/sob.ts`, `src/features/sob-medida.tsx`): vista de frente editável com o dedo. Apoios ou divisões à mão, conteúdo e largura exata de cada vão, tampo passando da base em qualquer lado, fundo aberto ou fechado, continuação em L ou U, desfazer. Bancada solta em qualquer lugar (`bancada-tijolo-solta`); o balcão pronto pode ser convertido. Fica em `Mod.sob`; sem esse campo, tudo funciona como antes.
 - **Perguntas do app** (`src/montagem/perguntas.ts`): usar a parede que já existe como fundo ou ponta, fechar fresta, altura em blocos inteiros, fundo com menos corte, pia mais perto do cano, pia e cooktop mais afastados. Parede usada vira etapa de conferência; ponta apoiada na parede é etapa de profissional.
 - **Medidas do que foi comprado:** tijolo e junta, grossura do tampo, peça e caixa de revestimento, rendimento dos sacos, barra de ferro, cuba, cooktop e aparelhos. Mudam desenho, fiadas e quantidades.
+- **Jeito mais simples** (`src/montagem/simples.ts`, `src/features/jeito.tsx`): escolha entre simples e completo ao montar a ideia e dentro do projeto. Tampo de concreto vira pedra pronta, a base fica com bloco à vista e os vãos ficam abertos; cada parte pode ser mantida. As etapas trocam ferramenta difícil por coisa comum ou peça cortada na loja. Fica em `real.simples`, com o que cada peça era antes, para voltar. Nunca tira proteção, aviso de parar nem etapa de profissional. Vale para obra de tijolo no espaço da pessoa.
 - **Plano no espaço real:** só o que é novo, com 3D por etapa, planta cotada, vista da base, contagem de blocos e 62 erros comuns filtrados pela obra.
 - **Estilo primeiro:** na sugestão, a pessoa escolhe um dos 7 estilos ou o material de cada parte e vê o 3D mudar.
 - **Tampo de concreto feito na obra:** bancada de tijolo com vão de até 90 cm. Confirmação do profissional, fôrma, ferro, amarração, concreto, cura, desforma e selador, com 3D e quantidades por etapa.
 - **Imagens:** 184 figuras próprias (`public/figuras`). No plano feito no espaço da pessoa, cada tipo de ação tem figura.
 - **Animações dos gestos:** 20 tutoriais em `/aulas`, incluindo rebocar, pintar e furar. Todo passo tem um filme curto (117 em `public/anima`), feito do mesmo 3D da figura. Tocam sozinhos quando aparecem na tela, têm pausar e devagar, funcionam sem internet e aparecem também nas etapas do projeto. Quem pediu menos movimento no celular vê parado e toca se quiser.
 - **Ferramentas:** ficha com imagem, uso e saída para quem não tem. Proteção pessoal não tem substituto. O que a pessoa marca vale para todos os projetos.
-- 52 ambientes prontos em 3D realista, 104 módulos, 53 acabamentos, 7 estilos, luz de dia e de noite.
+- 52 ambientes prontos em 3D realista, 104 módulos, 54 acabamentos, 7 estilos, luz de dia e de noite.
 - Montador: paredes prontas, encaixe automático, arrastar, medidas, materiais por peça, desfazer, conferência de espaço, rascunho recuperado.
 - Desenho vira projeto com etapas, quantidades, briefing e versões.
 - Três jornadas completas: quiosque 4 × 3 m, mancha de café, sobras que viram caixa.
@@ -38,6 +39,7 @@ Atualizado em 22/12/2026.
 - O app não sabe se a parede existente aguenta: ele manda conferir e, na dúvida, chamar profissional. Tampo com um lado apoiado na parede não tem cálculo de suporte.
 - Sob medida: vão acima de 90 cm e tampo passando mais de 5 cm da base geram aviso, não cálculo. Quem define o suporte é a marmoraria. Balcão em dois níveis e formato curvo ou inclinado ainda não existem.
 - Tampo de concreto: 6 cm, ferro de 6,3 mm a cada 15 cm e cobrimento de 2,5 cm são ponto de partida, sem cálculo. A etapa do profissional trava a fôrma. Prazo de cura e de escora não é informado: nenhuma fonte oficial foi lida.
+- O jeito mais simples não vale para os 61 guias, os ambientes prontos nem as peças feitas por profissional. Bloco à vista absorve água e gordura: o app avisa. Loja que não corta bloco: o passo a passo manda usar martelo e talhadeira.
 - As animações mostram o gesto de forma simplificada. Não foram revisadas por pedreiro nem pintor. Ferramentas e materiais (`f-*`, `m-*`) continuam em foto parada.
 - Os 61 guias antigos e os planos dos ambientes prontos ainda têm poucas figuras; só os planos no espaço da pessoa têm figura por ação.
 - Passo a passo completo para fazer sozinho: bancadas, balcão, mureta, floreira, banco e lenheiro de tijolo. As outras construções novas (lareira, grelha, pergolado, guarda-corpo, painel, mesa fixa, casinha do botijão, casa de cachorro) têm roteiro para o profissional: o que mostrar, perguntar e conferir.

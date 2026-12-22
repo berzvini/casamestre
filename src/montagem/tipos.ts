@@ -22,7 +22,8 @@ export const zReal = z.object({
   conferidas: z.boolean(), sinais: z.array(z.string()), duvidas: z.array(z.string()),
   /** bloco que será usado, em mm: comprimento, espessura, altura e junta */ bloco: z.object({ c: z.number().min(100).max(600), e: z.number().min(40).max(250), h: z.number().min(40).max(300), j: z.number().min(5).max(25) }).optional(),
   /** medidas reais do que foi comprado. Tampo e revestimento em mm; massa e concreto em litros por saco; barra em mm */
-  compras: z.object({ tampo: z.number().min(8).max(120).optional(), revW: z.number().min(20).max(3000).optional(), revH: z.number().min(20).max(3000).optional(), caixa: z.number().min(.05).max(50).optional(), massa: z.number().min(1).max(200).optional(), concreto: z.number().min(1).max(200).optional(), barra: z.number().min(500).max(12000).optional() }).optional()
+  compras: z.object({ tampo: z.number().min(8).max(120).optional(), revW: z.number().min(20).max(3000).optional(), revH: z.number().min(20).max(3000).optional(), caixa: z.number().min(.05).max(50).optional(), massa: z.number().min(1).max(200).optional(), concreto: z.number().min(1).max(200).optional(), barra: z.number().min(500).max(12000).optional() }).optional(),
+  /** jeito mais simples. manter = o que a pessoa não quis simplificar; antes = como cada peça era, para voltar ('' = seguia o padrão) */ simples: z.object({ manter: z.array(z.string().max(20)).max(10), antes: z.array(z.object({ id: z.string().min(1), tampo: z.string().optional(), revest: z.string().optional(), vaos: z.array(z.string().max(20)).max(21).optional() })).max(120) }).optional()
 })
 export type Real = z.infer<typeof zReal>
 export const zMontagem = z.object({

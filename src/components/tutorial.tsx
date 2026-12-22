@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ANIMADAS } from '../content/anima'
 import { Filme } from './filme'
 import { aula, type Aula } from '../content/aulas'
-import { ferramentaDe, type Ferramenta } from '../content/ferramentas'
+import { DISPENSA, ferramentaDe, type Ferramenta } from '../content/ferramentas'
 import { config, estado, useEstado } from '../app/store'
 import { Botao, Dialogo } from './ui'
 import { Icone } from './icons'
@@ -31,5 +31,5 @@ export function Ferramentas({ nomes }: { nomes: string[] }) {
 /** Lista completa: marcar o que tem e ver a saída para o que falta. */
 export function KitLista({ kit }: { kit: { f: Ferramenta; nomes: string[] }[] }) {
   const tenho = useEstado(e => e.settings.tenho), [ab, setAb] = useState<Ferramenta | null>(null)
-  return <><ul className="kit">{kit.map(({ f }) => <li key={f.id}><button type="button" className="kit-i" aria-haspopup="dialog" aria-label={`Ver ${f.nome}`} onClick={() => setAb(f)}><img src={`./figuras/${f.img}.webp`} alt="" loading="lazy" width={240} height={180} /></button><div><strong>{f.nome}</strong><p>{f.serve}</p><Tenho f={f} v={tenho?.[f.id]} />{tenho?.[f.id] === false && <Sem f={f} />}</div></li>)}</ul><Dialogo aberto={!!ab} fechar={() => setAb(null)} titulo={ab?.nome ?? ''}>{ab && <Ficha f={ab} />}</Dialogo></>
+  return <>{([['Precisa ter', kit.filter(k => !DISPENSA.has(k.f.id))], ['Dá para fazer sem', kit.filter(k => DISPENSA.has(k.f.id))]] as const).filter(([, l]) => l.length).map(([n, l]) => <section key={n}><h2>{n}</h2><ul className="kit">{l.map(({ f }) => <li key={f.id}><button type="button" className="kit-i" aria-haspopup="dialog" aria-label={`Ver ${f.nome}`} onClick={() => setAb(f)}><img src={`./figuras/${f.img}.webp`} alt="" loading="lazy" width={240} height={180} /></button><div><strong>{f.nome}</strong><p>{f.serve}</p><Tenho f={f} v={tenho?.[f.id]} />{tenho?.[f.id] === false && <Sem f={f} />}</div></li>)}</ul></section>)}<Dialogo aberto={!!ab} fechar={() => setAb(null)} titulo={ab?.nome ?? ''}>{ab && <Ficha f={ab} />}</Dialogo></>
 }

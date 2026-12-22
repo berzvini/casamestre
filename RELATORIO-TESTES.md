@@ -5,12 +5,12 @@ Execução de 22/12/2026, Linux, Node 22, Chromium do Playwright.
 | Conjunto | Resultado |
 |---|---|
 | Tipos (`tsc` estrito) | sem erros |
-| Motor, risco, busca e armazenamento (`npm test`) | 591 de 591 |
-| Navegador real sobre o build (`npm run e2e`) | 30 de 30 |
+| Motor, risco, busca e armazenamento (`npm test`) | 596 de 596 |
+| Navegador real sobre o build (`npm run e2e`) | 31 de 31 |
 
 O teste de navegador serve o app em subpasta, como o GitHub Pages, e cobre: as três jornadas completas com recarga; croqui com arrastar e desfazer; mudança de medida com versão e reavaliação; mistura química bloqueada; SOS; foto com referência; backup, arquivo inválido e restauração; abertura e uso sem rede, incluindo 3D; 39 telas em 360, 390, 768, 1024 e 1440 px sem rolagem lateral; botões com pelo menos 44 px em 360 px; texto enorme com tema escuro; console sem erros.
 
-Também cobre o desfazer geral (exemplo, projeto com foto, etapa, orçamento digitado, teclado) e o rascunho do desenho, com recarga. Fora da bateria: três sessões de toques ao acaso com desfazer no meio, 90 telas, sem erro; e verificação de acessibilidade (axe) sem violação em 34 telas, claro e escuro.
+Também cobre o desfazer geral (exemplo, projeto com foto, etapa, orçamento digitado, teclado) e o rascunho do desenho, com recarga. Fora da bateria: três sessões de toques ao acaso com desfazer no meio, 90 telas, sem erro; e verificação de acessibilidade (axe) sem violação em 39 telas, claro e escuro.
 
 Também cobre a galeria, a página do modelo (3D, estilo, noite, por dentro), o Montador do zero e o arrastar de peças no 3D com nova versão do projeto. Cada um dos 52 ambientes prontos passa pela conferência de espaço e gera um plano coerente.
 
@@ -26,7 +26,11 @@ A bancada tem jornada própria: nasce vazia, muda de largura, usa a parede como 
 
 Montar pela foto tem jornada própria: arquivo errado recusado, marcar os cantos com o dedo e a lupa, desfazer e refazer, informar a altura, marcar uma janela, ver em 3D, salvar e reabrir com a foto da parede. A imagem foi feita no 3D do próprio app, com parede de 4,2 m: informando só a altura, a largura saiu dentro de 15 cm. No motor: câmeras e ambientes de medida conhecida, marcas tremidas, foto sem dado da lente, marcas impossíveis recusadas, lado certo de cada parede e de cada coisa. **Nenhuma foto real de câmera foi testada.** A sugestão automática dos cantos acerta lugares vazios e simples; com móveis na frente, quase sempre a pessoa precisa arrastar.
 
+As animações têm jornada própria, sem internet: o filme de rebocar anda, fica devagar, pausa, volta e para sozinho fora da tela; todos os filmes de seis tutoriais tocam; quem pede menos movimento no aparelho vê parado; sem o arquivo, fica a figura. Todos os 117 filmes foram decodificados do começo ao fim e olhados em 6 momentos cada.
+
 ## Defeitos achados e corrigidos
+
+- A figura do nível torto apontava o lado baixo como o mais alto. A bolha corre para o lado alto.
 
 - Montar pela foto: marcas muito erradas podiam dar o dobro da profundidade. Agora o app recusa quando só fecha com uma lente fora do normal.
 

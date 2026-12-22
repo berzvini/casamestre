@@ -1,5 +1,6 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { ANIMADAS } from '../src/content/anima'
 import { AULAS, aula } from '../src/content/aulas'
 import { TODAS_FIGURAS, figuraDa, figurasDa } from '../src/content/figuras'
 import { FERRAMENTAS, ferramentaDe, imagemMaterial, kitDe } from '../src/content/ferramentas'
@@ -25,6 +26,13 @@ describe('tutoriais ilustrados', () => {
   })
   it('a mesma figura não se repete na etapa', () => { const f = figurasDa(['Alise com o dedo molhado', 'Alise com o dedo de novo']); expect(f).toEqual(['sil-alisar', undefined]) })
   it('as aulas das etapas existem', () => { for (const p of planos()) for (const t of p.tarefas) for (const a of t.aulas ?? []) expect(aula(a), a).toBeTruthy() })
+})
+describe('animações', () => {
+  it('todo quadro de todo tutorial tem animação', () => { expect(AULAS.flatMap(a => a.quadros.filter(q => !ANIMADAS.has(q.f)).map(q => `${a.id}: ${q.f}`))).toEqual([]) })
+  it('todo gesto usado nas etapas tem animação; só ferramenta e material ficam parados', () => { expect(TODAS_FIGURAS.filter(f => !/^[fm]-/.test(f) && !ANIMADAS.has(f))).toEqual([]) })
+  it('a lista bate com os arquivos, e cada filme tem figura parada', () => { expect(readdirSync('public/anima').sort()).toEqual([...ANIMADAS].map(f => f + '.webm').sort()); for (const f of ANIMADAS) expect(tem(f), f).toBe(true) })
+  it('os filmes são WebM e leves', () => { let t = 0; for (const f of ANIMADAS) { const p = `public/anima/${f}.webm`, n = statSync(p).size; expect(readFileSync(p).subarray(0, 4).toString('hex'), f).toBe('1a45dfa3'); expect(n, f).toBeGreaterThan(2000); expect(n, f).toBeLessThan(200_000); t += n } expect(t).toBeLessThan(6_000_000) })
+  it('a página deixa tocar o filme guardado no aparelho', () => { expect(readFileSync('index.html', 'utf8')).toMatch(/media-src 'self' blob:/) })
 })
 describe('ferramentas', () => {
   it('toda ferramenta pedida em obra, modelo ou guia tem ficha e alternativa', () => {

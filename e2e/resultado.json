@@ -1,150 +1,155 @@
 {
- "data": "2026-12-22T16:30:27.595Z",
+ "data": "2026-12-22T17:12:16.973Z",
  "testes": [
   {
    "nome": "Jornada 1: quiosque de 4 × 3 m, do cômodo ao plano, mudança de medida e recarga",
    "passou": true,
-   "ms": 13556
+   "ms": 14540
   },
   {
    "nome": "Jornada 2: mancha de café no sofá, com química perigosa bloqueada e resultado registrado",
    "passou": true,
-   "ms": 6076
+   "ms": 4821
   },
   {
    "nome": "Montador: tocar e arrastar no 3D move a peça, e o projeto guarda versões",
    "passou": true,
-   "ms": 25319
+   "ms": 22366
   },
   {
    "nome": "Modelos: da galeria ao projeto, com 3D, estilo e plano de obra",
    "passou": true,
-   "ms": 25922
+   "ms": 23884
   },
   {
    "nome": "Guardião: gás e estrutura não recebem instrução de execução",
    "passou": true,
-   "ms": 1217
+   "ms": 1180
   },
   {
    "nome": "Fotos: anexar, anotar com referência e medir aproximado",
    "passou": true,
-   "ms": 1767
-  },
-  {
-   "nome": "Jornada 3: sobras viram caixa, com reserva, plano de corte e baixa no estoque",
-   "passou": true,
-   "ms": 10095
+   "ms": 1777
   },
   {
    "nome": "SOS: problema de segurança trava a etapa até registro de avaliação",
    "passou": true,
-   "ms": 4822
+   "ms": 5427
+  },
+  {
+   "nome": "Jornada 3: sobras viram caixa, com reserva, plano de corte e baixa no estoque",
+   "passou": true,
+   "ms": 9360
   },
   {
    "nome": "Calculadora: vírgula, tinta por demão, erro explicado",
    "passou": true,
-   "ms": 455
+   "ms": 448
   },
   {
    "nome": "Backup: exportar, recusar arquivo inválido, apagar tudo e restaurar",
    "passou": true,
-   "ms": 2480
+   "ms": 2484
   },
   {
    "nome": "Busca na casa: “qual foi a tinta da sala?”",
    "passou": true,
-   "ms": 3910
+   "ms": 3958
   },
   {
    "nome": "Offline: depois da primeira visita, abre e funciona sem rede",
    "passou": true,
-   "ms": 11458
+   "ms": 12475
+  },
+  {
+   "nome": "Animações: rebocar e assentar tijolo tocam sem internet, pausam, ficam devagar e respeitam quem não quer movimento",
+   "passou": true,
+   "ms": 23627
   },
   {
    "nome": "Montador: do zero, parede pronta, módulo, medida, desfazer, recuperar e salvar",
    "passou": true,
-   "ms": 82177
+   "ms": 71098
   },
   {
    "nome": "Excluir projetos: um, vários, cancelar, e o resto fica",
    "passou": true,
-   "ms": 4464
-  },
-  {
-   "nome": "Aberturas: ponto de partida, tocar na parede, esticar o quadrado com o dedo e criar a embutida",
-   "passou": true,
-   "ms": 90226
-  },
-  {
-   "nome": "Desfazer geral: excluir, concluir etapa, digitar, refazer, foto e outra tela",
-   "passou": true,
-   "ms": 9119
-  },
-  {
-   "nome": "Meu espaço: medir, receber sugestão, criar o plano e seguir as etapas, sem internet",
-   "passou": true,
-   "ms": 113686
-  },
-  {
-   "nome": "Do estilo ao resultado: tampo de concreto, ferramentas que faltam e tutorial com imagens, sem internet",
-   "passou": true,
-   "ms": 118309
+   "ms": 4304
   },
   {
    "nome": "Bancada primeiro: tamanho, parede como fundo, pia e cooktop soltos, tijolo de outro tamanho",
    "passou": true,
-   "ms": 69123
+   "ms": 55284
+  },
+  {
+   "nome": "Meu espaço: medir, receber sugestão, criar o plano e seguir as etapas, sem internet",
+   "passou": true,
+   "ms": 101558
+  },
+  {
+   "nome": "Do estilo ao resultado: tampo de concreto, ferramentas que faltam e tutorial com imagens, sem internet",
+   "passou": true,
+   "ms": 103556
+  },
+  {
+   "nome": "Desfazer geral: excluir, concluir etapa, digitar, refazer, foto e outra tela",
+   "passou": true,
+   "ms": 9456
+  },
+  {
+   "nome": "Aberturas: ponto de partida, tocar na parede, esticar o quadrado com o dedo e criar a embutida",
+   "passou": true,
+   "ms": 93202
   },
   {
    "nome": "Rascunho do desenho: desfaz passo a passo, sobrevive a fechar o app e começa de novo",
    "passou": true,
-   "ms": 46806
-  },
-  {
-   "nome": "Montar pela foto: marca os cantos, mede, põe a porta, vê em 3D e salva o espaço",
-   "passou": true,
-   "ms": 46796
+   "ms": 42100
   },
   {
    "nome": "Todas as telas em 360 px: sem erro e sem rolagem lateral",
    "passou": true,
-   "ms": 19324
-  },
-  {
-   "nome": "Sob medida: apoios, vãos, medida exata, tampo para sentar, canto e balcão solto",
-   "passou": true,
-   "ms": 81826
+   "ms": 9941
   },
   {
    "nome": "Todas as telas em 390 px: sem erro e sem rolagem lateral",
    "passou": true,
-   "ms": 24514
+   "ms": 26435
+  },
+  {
+   "nome": "Montar pela foto: marca os cantos, mede, põe a porta, vê em 3D e salva o espaço",
+   "passou": true,
+   "ms": 53867
+  },
+  {
+   "nome": "Sob medida: apoios, vãos, medida exata, tampo para sentar, canto e balcão solto",
+   "passou": true,
+   "ms": 83588
   },
   {
    "nome": "Todas as telas em 768 px: sem erro e sem rolagem lateral",
    "passou": true,
-   "ms": 20949
-  },
-  {
-   "nome": "Texto enorme e tema escuro a 360 px",
-   "passou": true,
-   "ms": 7147
+   "ms": 20439
   },
   {
    "nome": "Todas as telas em 1024 px: sem erro e sem rolagem lateral",
    "passou": true,
-   "ms": 9513
+   "ms": 19469
+  },
+  {
+   "nome": "Texto enorme e tema escuro a 360 px",
+   "passou": true,
+   "ms": 4948
   },
   {
    "nome": "Todas as telas em 1440 px: sem erro e sem rolagem lateral",
    "passou": true,
-   "ms": 18634
+   "ms": 20918
   },
   {
    "nome": "Meu espaço: mudou a medida, o plano avisa e atualiza; retirada vira etapa; telas sem sobra",
    "passou": true,
-   "ms": 131834
+   "ms": 137484
   },
   {
    "nome": "Console sem erros durante todos os testes",

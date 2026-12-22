@@ -1,14 +1,19 @@
 import { useState } from 'react'
+import { ANIMADAS } from '../content/anima'
+import { Filme } from './filme'
 import { aula, type Aula } from '../content/aulas'
 import { ferramentaDe, type Ferramenta } from '../content/ferramentas'
 import { config, estado, useEstado } from '../app/store'
 import { Botao, Dialogo } from './ui'
 import { Icone } from './icons'
 
+/** quadro que vira capa do cartão */
+const CAPA: Record<string, number> = { amarrar: 3, bloco: 3, rebocar: 5, pintar: 5, fixar: 3 }
 const pequena = (f: string) => /^[fm]-/.test(f)
-export const Figura = ({ f, alt = '' }: { f: string; alt?: string }) => <img className={`figu${pequena(f) ? ' peq' : ''}`} src={`./figuras/${f}.webp`} alt={alt} loading="lazy" width={pequena(f) ? 240 : 480} height={pequena(f) ? 180 : 360} />
+const Parada = ({ f, alt = '' }: { f: string; alt?: string }) => <img className={`figu${pequena(f) ? ' peq' : ''}`} src={`./figuras/${f}.webp`} alt={alt} loading="lazy" width={pequena(f) ? 240 : 480} height={pequena(f) ? 180 : 360} />
+export const Figura = ({ f, alt }: { f: string; alt?: string }) => ANIMADAS.has(f) ? <Filme key={f} f={f} alt={alt} /> : <Parada f={f} alt={alt} />
 export const Quadros = ({ a }: { a: Aula }) => <>{a.cuidado && <p className="aula-c"><Icone n="alerta" />{a.cuidado}</p>}<ol className="quadros">{a.quadros.map((q, i) => <li key={i}><Figura f={q.f} /><p><b>{i + 1}</b>{q.t}</p></li>)}</ol>{a.erro && <p className="aula-e"><strong>Erro comum:</strong> {a.erro}</p>}</>
-export const Cartao = ({ a }: { a: Aula }) => <><img src={`./figuras/${a.quadros[Math.min(a.quadros.length - 1, a.id === 'amarrar' ? 3 : 1)].f}.webp`} alt="" loading="lazy" width={480} height={360} /><span><strong>{a.titulo}</strong><small>{a.quadros.length} imagens</small></span></>
+export const Cartao = ({ a }: { a: Aula }) => <><img src={`./figuras/${a.quadros[Math.min(a.quadros.length - 1, CAPA[a.id] ?? 1)].f}.webp`} alt="" loading="lazy" width={480} height={360} /><i className="selo-f" aria-hidden="true" /><span><strong>{a.titulo}</strong><small>{a.quadros.length} passos</small></span></>
 /** Tutoriais da etapa. Abrem por cima, sem perder o lugar. */
 export function VerAulas({ ids }: { ids: string[] }) {
   const [on, set] = useState<Aula | null>(null), as = ids.map(aula).filter((a): a is Aula => !!a); if (!as.length) return null

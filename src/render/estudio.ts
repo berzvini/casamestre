@@ -6,9 +6,10 @@ import { TIPOS } from '../montagem/modulos'
 import { ACABAMENTOS } from '../montagem/acabamentos'
 import { material } from './texturas'
 import { figura, idsFiguras } from './figuras'
+import { idsAnima, quadro, quadrosDe } from './animacoes'
 const el = document.getElementById('q')!; let p: Palco | null = null
 Object.assign(window, {
-  figs: idsFiguras, figura,
+  figs: idsFiguras, figura, animas: idsAnima, quadro, quadrosDe,
   ids: PRONTOS.map(x => x.id), tipos: TIPOS.map(x => x.id),
   foto: (id: string, v: Vista = 'geral', op: Opcoes = {}, mime = 'image/webp') => { const m = PRONTOS.find(x => x.id === id)!; p?.fechar(); p = new Palco(el); p.mostrar(m.g, op); p.ver(v); if (v === 'geral') p.zoom(m.g.base === 'interno' ? .84 : .8); const f = p.foto(mime); return { f, ...p.estatistica() } },
   /** foto de um ambiente com câmera conhecida, para conferir a medição por foto */

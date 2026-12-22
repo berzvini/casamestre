@@ -19,7 +19,8 @@ Atualizado em 22/12/2026.
 - **Plano no espaço real:** só o que é novo, com 3D por etapa, planta cotada, vista da base, contagem de blocos e 62 erros comuns filtrados pela obra.
 - **Estilo primeiro:** na sugestão, a pessoa escolhe um dos 7 estilos ou o material de cada parte e vê o 3D mudar.
 - **Tampo de concreto feito na obra:** bancada de tijolo com vão de até 90 cm. Confirmação do profissional, fôrma, ferro, amarração, concreto, cura, desforma e selador, com 3D e quantidades por etapa.
-- **Imagens:** 167 figuras próprias (`public/figuras`). No plano feito no espaço da pessoa, cada tipo de ação tem figura. 18 tutoriais em `/aulas`.
+- **Imagens:** 184 figuras próprias (`public/figuras`). No plano feito no espaço da pessoa, cada tipo de ação tem figura.
+- **Animações dos gestos:** 20 tutoriais em `/aulas`, incluindo rebocar, pintar e furar. Todo passo tem um filme curto (117 em `public/anima`), feito do mesmo 3D da figura. Tocam sozinhos quando aparecem na tela, têm pausar e devagar, funcionam sem internet e aparecem também nas etapas do projeto. Quem pediu menos movimento no celular vê parado e toca se quiser.
 - **Ferramentas:** ficha com imagem, uso e saída para quem não tem. Proteção pessoal não tem substituto. O que a pessoa marca vale para todos os projetos.
 - 52 ambientes prontos em 3D realista, 104 módulos, 53 acabamentos, 7 estilos, luz de dia e de noite.
 - Montador: paredes prontas, encaixe automático, arrastar, medidas, materiais por peça, desfazer, conferência de espaço, rascunho recuperado.
@@ -37,6 +38,7 @@ Atualizado em 22/12/2026.
 - O app não sabe se a parede existente aguenta: ele manda conferir e, na dúvida, chamar profissional. Tampo com um lado apoiado na parede não tem cálculo de suporte.
 - Sob medida: vão acima de 90 cm e tampo passando mais de 5 cm da base geram aviso, não cálculo. Quem define o suporte é a marmoraria. Balcão em dois níveis e formato curvo ou inclinado ainda não existem.
 - Tampo de concreto: 6 cm, ferro de 6,3 mm a cada 15 cm e cobrimento de 2,5 cm são ponto de partida, sem cálculo. A etapa do profissional trava a fôrma. Prazo de cura e de escora não é informado: nenhuma fonte oficial foi lida.
+- As animações mostram o gesto de forma simplificada. Não foram revisadas por pedreiro nem pintor. Ferramentas e materiais (`f-*`, `m-*`) continuam em foto parada.
 - Os 61 guias antigos e os planos dos ambientes prontos ainda têm poucas figuras; só os planos no espaço da pessoa têm figura por ação.
 - Passo a passo completo para fazer sozinho: bancadas, balcão, mureta, floreira, banco e lenheiro de tijolo. As outras construções novas (lareira, grelha, pergolado, guarda-corpo, painel, mesa fixa, casinha do botijão, casa de cachorro) têm roteiro para o profissional: o que mostrar, perguntar e conferir.
 - O espaço é um retângulo. Planta em L ou parede inclinada: use o maior retângulo e marque o resto como "Outra coisa fixa". A diferença das diagonais vira aviso, não muda o desenho.

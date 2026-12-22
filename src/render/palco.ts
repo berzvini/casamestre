@@ -5,8 +5,8 @@ import { construir, semente } from './pecas'
 import { aoMudar, limparMateriais, material, sorteio } from './texturas'
 import type { Lado, Mod, Montagem, Slot } from '../montagem/tipos'
 import { LADOS, SLOTS } from '../montagem/tipos'
-import { planta, base, dims, tipo } from '../montagem/modulos'
-import { ALV, TC, baseAlvenaria, concreto, espTampo } from '../montagem/alvenaria'
+import { planta, base, dims, itens, tipo } from '../montagem/modulos'
+import { ALV, SEM_TAMPO, TC, baseAlvenaria, blocoDe, concreto, eixos, usaFundo, espTampo } from '../montagem/alvenaria'
 import { assentar, ladoDe, vaza } from '../montagem/regras'
 
 const ESP = 130, K = .001
@@ -81,11 +81,11 @@ function sombra(w: number, d: number, f = .5): T.Mesh { if (!sombraTex) { const 
 /* ---------- montagem de um módulo ---------- */
 /** Fôrma (4), malha de ferro (5) e concreto fresco (6), com as medidas do plano. */
 function tampoArmado(o: Obra, m: Mod, g: Montagem, b: ReturnType<typeof baseAlvenaria>, f: number) {
-  const { w, d } = dims(m), c = concreto(m, g), y = b.alvo, x = b.muros.filter(u => u.nome.startsWith('Apoio')).map(u => u.x).sort((p, q) => p - q), e = b.muros.at(-1)!.w, bar = (p: number, q: number, z0: number, z1: number, h: number) => o.tb('@ferro', [[p, h, z0], [q, h, z1]], 5, false), q = c.cuba, fx = [q.x - q.w / 2 - 25, q.x + q.w / 2 + 25], fz = [25 - q.d / 2 - 25, 25 + q.d / 2 + 25]
+  const { w, d } = dims(m), c = concreto(m, g), y = b.alvo, x = b.muros.filter(u => u.nome.startsWith('Apoio')).map(u => u.x).sort((p, q) => p - q), e = b.muros.at(-1)!.w, bar = (p: number, q: number, z0: number, z1: number, h: number) => o.tb('@ferro', [[p, h, z0], [q, h, z1]], 5, false), F = c.furos.map(q => ({ ...q, x0: q.x - q.w / 2 - 25, x1: q.x + q.w / 2 + 25, z0: q.z - q.d / 2 - 25, z1: q.z + q.d / 2 + 25 }))
   for (let i = 1; i < x.length; i++) { const v = x[i] - x[i - 1] - e, X = (x[i] + x[i - 1]) / 2; o.cx('freijo', X, y - 18, 0, v, 18, d); const n = Math.max(1, Math.ceil(v / 500)); for (let k = 0; k < n; k++) for (const z of [-d * .3, d * .3]) { const a = X - v / 2 + (k + .5) * v / n; o.cx('carvalho', a, 0, z, 70, y - 88, 45); if (!k) o.cx('carvalho', X, y - 88, z, v - 6, 70, 45) } }
-  o.cx('carvalho', 0, y - 40, d / 2 + 12, w + 48, TC + 40, 24); for (const k of [-1, 1]) o.cx('carvalho', k * (w / 2 + 12), y - 40, 0, 24, TC + 40, d); if (c.pia) o.cx('@branco', q.x, y, 25, q.w, TC + (f > 5 ? 6 : 0), q.d, 30)
-  if (f === 5) { for (let i = 0; i < c.nl; i++) { const z = -c.P / 2 + c.P * i / (c.nl - 1); if (c.pia && z > fz[0] && z < fz[1]) { bar(-c.L / 2, fx[0], z, z, y + 28); bar(fx[1], c.L / 2, z, z, y + 28) } else bar(-c.L / 2, c.L / 2, z, z, y + 28) } for (let i = 0; i < c.nc; i++) { const X = -c.L / 2 + c.L * i / (c.nc - 1); if (c.pia && X > fx[0] && X < fx[1]) { bar(X, X, -c.P / 2, fz[0], y + 38); bar(X, X, fz[1], c.P / 2, y + 38) } else bar(X, X, -c.P / 2, c.P / 2, y + 38) } }
-  if (f === 6) { if (!c.pia) o.cx('@umido', 0, y, 0, w, TC, d); else { o.cx('@umido', (-w / 2 + q.x - q.w / 2) / 2, y, 0, q.x - q.w / 2 + w / 2, TC, d); o.cx('@umido', (w / 2 + q.x + q.w / 2) / 2, y, 0, w / 2 - q.x - q.w / 2, TC, d); o.cx('@umido', q.x, y, (-d / 2 + 25 - q.d / 2) / 2, q.w, TC, 25 - q.d / 2 + d / 2); o.cx('@umido', q.x, y, (d / 2 + 25 + q.d / 2) / 2, q.w, TC, d / 2 - 25 - q.d / 2) } }
+  o.cx('carvalho', 0, y - 40, d / 2 + 12, w + 48, TC + 40, 24); for (const k of [-1, 1]) o.cx('carvalho', k * (w / 2 + 12), y - 40, 0, 24, TC + 40, d); for (const q of F) o.cx('@branco', q.x, y, q.z, q.w, TC + (f > 5 ? 6 : 0), q.d, 30)
+  if (f === 5) { for (let i = 0; i < c.nl; i++) { const z = -c.P / 2 + c.P * i / (c.nl - 1); let a = -c.L / 2; for (const q of F) if (z > q.z0 && z < q.z1) { bar(a, q.x0, z, z, y + 28); a = q.x1 } bar(a, c.L / 2, z, z, y + 28) } for (let i = 0; i < c.nc; i++) { const X = -c.L / 2 + c.L * i / (c.nc - 1), q = F.find(q => X > q.x0 && X < q.x1); if (q) { bar(X, X, -c.P / 2, q.z0, y + 38); bar(X, X, q.z1, c.P / 2, y + 38) } else bar(X, X, -c.P / 2, c.P / 2, y + 38) } }
+  if (f === 6) { const p = (x0: number, x1: number, z0: number, z1: number) => o.cx('@umido', (x0 + x1) / 2, y, (z0 + z1) / 2, x1 - x0, TC, z1 - z0); let a = -w / 2; for (const q of F) { p(a, q.x - q.w / 2, -d / 2, d / 2); p(q.x - q.w / 2, q.x + q.w / 2, -d / 2, q.z - q.d / 2); p(q.x - q.w / 2, q.x + q.w / 2, q.z + q.d / 2, d / 2); a = q.x + q.w / 2 } p(a, w / 2, -d / 2, d / 2) }
 }
 function fazFase(m: Mod, g: Montagem, f: number): T.Group {
   const o = new Obra(), { w, d, h } = dims(m), s = (x: Slot) => m.ac?.[x] ?? g.ac[x], q = 45, on = tipo(m.t)?.onde; if (on === 'vao' || on === 'alto') { const z = on === 'vao' ? ESP / 2 + 5 : 6 - d / 2; for (const k of [0, 1]) o.cx('@marca', 0, k * (h - 30), z, w, 30, 6); for (const k of [-1, 1]) o.cx('@marca', k * (w / 2 - 15), 0, z, 30, h, 6) } else for (const k of [-1, 1]) { o.cx('@marca', 0, 3, k * (d / 2 - q / 2), w, 5, q); o.cx('@marca', k * (w / 2 - q / 2), 3, 0, q, 5, d) }
@@ -94,7 +94,7 @@ function fazFase(m: Mod, g: Montagem, f: number): T.Group {
 }
 const matParede = (g: Montagem, l: Lado) => g.real?.muros[l]?.mat ?? (g.destaque === l ? g.ac.destaque : g.ac.parede)
 export function fazModulo(m: Mod, g: Montagem): { grupo: T.Group; luzes: T.Vector4[] } {
-  const o = new Obra(), t = tipo(m.t), q = dims(m), s = (x: Slot) => m.ac?.[x] ?? (x === 'parede' && t?.onde === 'vao' ? matParede(g, ladoDe(m.rot)) : g.ac[x]), sm = semente(m.id + m.t); construir(m.t, { o, ...q, s, parede: !g.real && t?.onde !== 'livre' && g.paredes[ladoDe(m.rot)] === 'cheia', r: sm.r, n: sm.n, leve: /^[jk]/.test(m.id) })
+  const o = new Obra(), t = tipo(m.t), q = dims(m), s = (x: Slot) => m.ac?.[x] ?? (x === 'parede' && t?.onde === 'vao' ? matParede(g, ladoDe(m.rot)) : g.ac[x]), sm = semente(m.id + m.t); construir(m.t, { o, ...q, s, parede: !g.real && t?.onde !== 'livre' && g.paredes[ladoDe(m.rot)] === 'cheia', r: sm.r, n: sm.n, its: itens(m), b: g.real && ALV.has(m.t) && !SEM_TAMPO.has(m.t) && m.t !== 'balcao' ? (B => ({ muros: B.muros, x: eixos(m, g).x, alvo: B.alvo, e: blocoDe(g).e }))(baseAlvenaria(m, g)) : undefined, leve: /^[jk]/.test(m.id) })
   const G = o.fim(); G.name = m.id; posicionar(G, m, g); if (t && t.onde !== 'teto' && t.onde !== 'alto' && t.onde !== 'vao' && !t.chato) G.add(sombra(q.w, q.d, t.id === 'arvore' ? .25 : .55))
   const a = -m.rot * Math.PI / 180, by = base(m, g); return { grupo: G, luzes: o.luzes.map(l => new T.Vector4((m.x + l.x * Math.cos(a) + l.z * Math.sin(a)) * K, (by + l.y) * K, (m.y - l.x * Math.sin(a) + l.z * Math.cos(a)) * K, l.f)) }
 }
@@ -122,7 +122,7 @@ export class Palco {
   pedir() { if (!this.pend && this.vivo) this.pend = requestAnimationFrame(() => { this.pend = 0; this.desenhar() }) }
   mostrar(g: Montagem, op: Opcoes = {}) {
     const novo = !this.g; this.g = g; this.op = { ...this.op, ...op }; const dentro = g.base === 'interno'
-    const sm = (m: Mod) => { const t = tipo(m.t), l = ladoDe(m.rot); return JSON.stringify([m.t, m.w, m.d, m.h, t?.onde !== 'livre' && g.paredes[l] === 'cheia', SLOTS.filter(s => t?.slots.includes(s)).map(s => m.ac?.[s] ?? g.ac[s]), /churrasq|lenha/.test(m.t) ? g.ac.revest : 0, t?.onde === 'vao' ? matParede(g, l) : 0, this.op.fases?.[m.id], this.op.fases?.[m.id] === undefined ? 0 : g.real?.bloco]) }
+    const sm = (m: Mod) => { const t = tipo(m.t), l = ladoDe(m.rot); return JSON.stringify([m.t, m.w, m.d, m.h, t?.onde !== 'livre' && g.paredes[l] === 'cheia', SLOTS.filter(s => t?.slots.includes(s)).map(s => m.ac?.[s] ?? g.ac[s]), /churrasq|lenha/.test(m.t) ? g.ac.revest : 0, t?.onde === 'vao' ? matParede(g, l) : 0, this.op.fases?.[m.id], g.real && ALV.has(m.t) ? [m.em, m.usa, g.real.bloco, g.real.compras?.tampo, m.ac, eixos(m, g), usaFundo(m, g)] : m.em]) }
     const vivos = new Set(g.mods.map(m => m.id)); for (const [id, x] of this.mods) if (!vivos.has(id)) { this.tirar(x.grupo); this.mods.delete(id) }
     for (const m of g.mods) { const s = sm(m), a = this.mods.get(m.id), pos = JSON.stringify([m.x, m.y, m.rot, base(m, g)]); if (a && a.sig === s && a.grupo.userData.pos === pos) continue; if (a?.sig === s) { posicionar(a.grupo, m, g); a.luzes = fazLuz(m, g, a.luzes, a.grupo.userData.m as Mod); a.grupo.userData = { pos, m } } else { if (a) this.tirar(a.grupo); const fs = this.op.fases?.[m.id], n = fs === undefined ? fazModulo(m, g) : { grupo: fazFase(m, g, fs), luzes: [] }; n.grupo.userData = { pos, m }; this.cena.add(n.grupo); this.mods.set(m.id, { sig: s, ...n }) } }
     const se = JSON.stringify([g.base, g.w, g.d, g.h, g.paredes, g.destaque, g.cobertura, g.pilares, g.ac, g.real?.muros, g.real?.entrada, g.mods.filter(m => tipo(m.t)?.onde === 'vao'), g.mods.filter(m => tipo(m.t)?.onde === 'vao' && this.op.fases?.[m.id] === 0).map(m => m.id)])

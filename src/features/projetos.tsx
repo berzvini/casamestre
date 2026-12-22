@@ -17,7 +17,7 @@ import { CampoParam, Sinais, doAmbiente, mostrar } from './novo'
 import { Comparar, Custos, Materiais } from './materiais'
 import { Player } from './player'
 import { Elevacao, PlantaCotada } from './cotas'
-import { MedidaBloco } from './ideias'
+import { Compradas } from './bancada'
 import { ALV } from '../montagem/alvenaria'
 import { todosErros } from '../montagem/erros'
 import { Ponte, PalcoVista, capa } from './galeria'
@@ -95,7 +95,7 @@ function Visao({ pj, plan, linhas, ajustar }: { pj: Project; plan: Plan; linhas:
     {pj.objetivo && <p className="obj">{pj.objetivo}</p>}
     <section><div className="linha entre"><h2>O plano</h2>{t && <Botao icone="editar" onClick={() => ajustar(null)}>Medidas</Botao>}{pj.montagem && <Botao icone="editar" onClick={() => ir(`/montar/projeto/${pj.id}`)}>Desenho</Botao>}</div><ul className="fatos">{plan.resumo.map(r => <li key={r.rotulo}><span>{r.rotulo}</span><strong>{r.valor}</strong></li>)}</ul>{t && <details><summary>Todos os valores usados</summary><ul className="fatos">{t.params.map(d => <li key={d.k}><span>{d.nome}{d.confirmar && !vazio(pj.params[d.k]) && (pj.confirmados.includes(d.k) ? ' · conferido' : ' · a conferir')}</span><strong>{mostrar(d, pj.params[d.k])}</strong></li>)}</ul></details>}
       <details><summary>Premissas e limites</summary>{plan.premissas.length > 0 && <ul>{plan.premissas.map(x => <li key={x}>{x}</li>)}</ul>}<ul>{plan.limitacoes.map(x => <li key={x}>{x}</li>)}</ul><Selo r={plan.risco} /></details></section>
-    {pj.montagem?.real && (pj.montagem as Montagem).mods.some(m => ALV.has(m.t) && !m.fixo) && <details><summary>Medidas do bloco</summary><MedidaBloco g={pj.montagem as Montagem} set={b => void mudarProjeto(pj.id, p => trocarMontagem(p, { ...p.montagem as Montagem, real: { ...p.montagem!.real!, bloco: b } }, 'Outro bloco'))} /></details>}
+    {pj.montagem?.real && (pj.montagem as Montagem).mods.some(m => ALV.has(m.t) && !m.fixo) && <details className="comprado"><summary>Medidas do que você comprou</summary><Compradas g={pj.montagem as Montagem} set={x => void mudarProjeto(pj.id, p => trocarMontagem(p, { ...p.montagem as Montagem, real: { ...p.montagem!.real!, ...x } }, 'Medidas do que foi comprado'))} /></details>}
     {pj.montagem?.real && <Riscos g={pj.montagem as Montagem} />}
     {t && <Comparar pj={pj} aplicar={(p, nome) => ajustar({ p, motivo: `Opção ${nome.toLowerCase()}` })} />}
     {prof && <section><h2>Para o profissional</h2><p>Um documento com medidas, croqui, sinais e perguntas para pedir orçamento.</p><Botao icone="enviar" onClick={() => setBri(true)}>Preparar briefing</Botao></section>}

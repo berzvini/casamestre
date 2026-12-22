@@ -1,12 +1,12 @@
 import type { Erro } from '../domain/types'
-import { dims, tipo } from './modulos'
+import { dims, temAgua, temFogo, temGas, tipo } from './modulos'
 import { ativos } from './regras'
 import { ALV } from './alvenaria'
 import type { Montagem } from './tipos'
 /* O que costuma dar errado, em que etapa, como perceber e como resolver. Só aparece o que vale para o espaço e a peça escolhidos.
    São cuidados usuais de obra pequena. Nada aqui ensina a mexer em gás, fiação ou estrutura. */
 interface E extends Erro { id: string; em: string; se?: (g: Montagem) => boolean; grave?: boolean }
-const novos = (g: Montagem) => ativos(g).filter(m => !m.fixo), tem = (re: RegExp) => (g: Montagem) => novos(g).some(m => re.test(m.t)), fora = (g: Montagem) => g.base !== 'interno', alv = (g: Montagem) => novos(g).some(m => ALV.has(m.t)), agua = (g: Montagem) => novos(g).some(m => tipo(m.t)!.agua), fogo = (g: Montagem) => novos(g).some(m => tipo(m.t)!.fogo), gas = tem(/^fogao$|cooktop/), pedra = tem(/^bancada(?!-oficina)|^banco-tijolo|^lenheiro|^balcao|^ilha|^tampo-mureta|^lavatorio/), movel = tem(/^bancada(-pia|-gavetas|-cooktop)?$|^ilha|^despensa|^armario|^lavatorio|^tanque/), degrau = (g: Montagem) => ativos(g).some(m => m.t === 'plataforma') || !!g.real?.entrada
+const novos = (g: Montagem) => ativos(g).filter(m => !m.fixo), tem = (re: RegExp) => (g: Montagem) => novos(g).some(m => re.test(m.t)), fora = (g: Montagem) => g.base !== 'interno', alv = (g: Montagem) => novos(g).some(m => ALV.has(m.t)), agua = (g: Montagem) => novos(g).some(m => temAgua(m)), fogo = (g: Montagem) => novos(g).some(m => temFogo(m)), gas = (g: Montagem) => novos(g).some(temGas), pedra = tem(/^bancada(?!-oficina)|^banco-tijolo|^lenheiro|^balcao|^ilha|^tampo-mureta|^lavatorio/), movel = tem(/^bancada(-pia|-gavetas|-cooktop)?$|^ilha|^despensa|^armario|^lavatorio|^tanque/), degrau = (g: Montagem) => ativos(g).some(m => m.t === 'plataforma') || !!g.real?.entrada
 const e = (id: string, em: string, t: string, evite: string, sinal: string, corrija: string, se?: E['se'], grave = false): E => ({ id, em, t, evite, sinal, corrija, se, grave })
 export const ERROS: E[] = [
   e('medida-unica', 'medir', 'Medir a parede num ponto só', 'Meça em cima, no meio e embaixo. Vale a menor medida.', 'As três medidas passam de 5 mm de diferença.', 'Use a menor para a peça e deixe a diferença para o acabamento.'),

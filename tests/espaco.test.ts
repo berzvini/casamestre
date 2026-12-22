@@ -34,7 +34,7 @@ describe('sugestões', () => {
   it('quando não cabe, diz quanto falta', () => { const g = { ...vazia('interno', 900, 1200, 2500), real }; const r = sugerir(DESEJOS.find(d => d.id === 'churrasqueira')!, g); expect(r.ideias).toEqual([]); expect(r.nao).toBeTruthy() })
 })
 describe('base de alvenaria', () => {
-  const g = quiosque(), m = porEsquerda({ id: 'b', t: 'bancada-tijolo-pia', x: 0, y: 0, rot: 0, w: 1800 }, g, 'fundo', 0)
+  const q0 = quiosque(), g = { ...q0, mods: q0.mods.filter(x => !x.t.startsWith('ponto-')) }, m = porEsquerda({ id: 'b', t: 'bancada-tijolo-pia', x: 0, y: 0, rot: 0, w: 1800 }, g, 'fundo', 0)
   it('conta conferida à mão: 1,80 m com bloco 9×19×19', () => { const b = baseAlvenaria(m, g); expect(b.alvo).toBe(865); expect(b.fiadas).toBe(4); expect(b.sobra).toBe(65); expect(b.muros).toHaveLength(3); expect(b.vao).toBe(894); /* a cuba vai de -496 a 64: o apoio do meio sai do centro e vai para 129 */ /* apoio de 57 cm: fiada par 190+190+170, ímpar 90+190+190+70 */ expect(b.pecas).toHaveLength(3 * (3 + 4 + 3 + 4)) })
   it('nenhuma peça passa do bloco nem sai da base, em todos os blocos', () => { for (const x of BLOCOS) for (const t of ['bancada-tijolo', 'balcao']) for (const w of [1000, 1730, 2600, 4000]) { const k = { ...m, t, w }, b = baseAlvenaria(k, { ...g, real: { ...g.real!, bloco: x.b } }); expect(b.vao).toBeGreaterThan(300); expect(b.sobra).toBeGreaterThanOrEqual(-2); expect(b.sobra).toBeLessThan(x.b.h + x.b.j); for (const p of b.pecas) { expect(Math.max(p.w, p.d)).toBeLessThanOrEqual(x.b.c + .01); expect(Math.abs(p.x) + p.w / 2).toBeLessThanOrEqual(w / 2 + .01) } } })
 })
@@ -46,5 +46,5 @@ describe('plano da obra no espaço real', () => {
 })
 describe('erros comuns', () => {
   it('ids únicos, textos completos e etapa conhecida', () => { expect(new Set(ERROS.map(e => e.id)).size).toBe(ERROS.length); for (const e of ERROS) for (const k of ['t', 'evite', 'sinal', 'corrija'] as const) expect(e[k].length, e.id).toBeGreaterThan(8) })
-  it('só aparece o que vale para a obra', () => { const g = quiosque(), pia = mais(g, ...sugerir(DESEJOS[0], g).ideias[0].mods), mesa = mais(g, ...sugerir(DESEJOS.find(d => d.id === 'mesa')!, g).ideias[0].mods); expect(errosDe(pia, 'agua').length).toBeGreaterThan(3); expect(errosDe(mesa, 'agua')).toEqual([]); expect(graves(mesa).some(e => /gás|botijão/i.test(e.t))).toBe(false) })
+  it('só aparece o que vale para a obra', () => { const g = quiosque(), pia = mais(g, ...sugerir(DESEJOS.find(d => d.id === 'pia')!, g).ideias[0].mods), mesa = mais(g, ...sugerir(DESEJOS.find(d => d.id === 'mesa')!, g).ideias[0].mods); expect(errosDe(pia, 'agua').length).toBeGreaterThan(3); expect(errosDe(mesa, 'agua')).toEqual([]); expect(graves(mesa).some(e => /gás|botijão/i.test(e.t))).toBe(false) })
 })

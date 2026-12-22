@@ -6,8 +6,9 @@
 
 ## Caminhos para começar
 
+- **Usar o lugar que você já tem:** Meu espaço, **Desenhar meu espaço**. Tenha uma trena na mão. Depois toque em **O que dá para fazer aqui**, escolha pia, balcão ou fogão e toque em **Ver como fazer**. Mediu errado? Corrija em Meu espaço e, no projeto, toque em **Atualizar o plano**.
 - **Ver como vai ficar:** Modelos, escolha um ambiente, gire com o dedo, troque o estilo. Toque em **Usar assim** ou em **Personalizar**.
-- **Montar do seu jeito:** Montar, diga o tamanho e encaixe os módulos. Toque numa peça para escolher; arraste para mover. O app avisa quando algo não cabe.
+- **Montar do seu jeito:** Modelos, Montar do meu jeito, diga o tamanho e encaixe os módulos. Toque numa peça para escolher; arraste para mover. O app avisa quando algo não cabe.
 - **Algo deu errado:** Início, Resolver agora, responda às perguntas.
 - **Conhecer sem compromisso:** Início, Abrir casa de exemplo. Tudo nela é fictício e pode ser apagado em Configurações.
 

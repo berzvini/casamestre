@@ -47,6 +47,8 @@ export const zRoom = z.object({
   largura: zMeasurement, profundidade: zMeasurement, altura: zMeasurement,
   piso: z.string().default(''), paredes: z.string().default(''), forro: z.string().default(''),
   restricoes: z.string().default(''), naoPodeMudar: z.string().default(''), desconhecido: z.string().default(''),
+  /** o lugar de verdade, medido pela pessoa */
+  espaco: zMontagem.optional(), capa: z.string().max(400_000).optional(),
   cena: zScene, fatos: z.array(zFact), fotoIds: z.array(z.string()),
   demo: z.boolean().default(false), criadoEm: z.string(), atualizadoEm: z.string()
 })
@@ -66,7 +68,10 @@ export type InventoryItem = z.infer<typeof zInventoryItem>
 
 export type Risco = 'baixo' | 'moderado' | 'especializado' | 'indeterminado'
 
+export interface Erro { t: string; evite: string; sinal: string; corrija: string }
 export interface Step {
+  /** o que costuma dar errado nesta etapa */
+  erros?: Erro[]
   id: string; titulo: string; objetivo: string; contexto?: string
   acoes: string[]; ferramentas?: string[]; observar?: string[]; parar?: string[]
   /** explicação alternativa do botão "Não entendi" */
@@ -77,6 +82,8 @@ export interface TaskNode extends Step {
   fase: string; depende: string[]; componentes: string[]; materiais: string[]
   /** parâmetros que, se mudarem, exigem reavaliar a etapa */
   params: string[]; risco: Risco; profissional?: boolean
+  /** estágio da obra mostrado no 3D nesta etapa: id do módulo → fase */
+  fases?: Record<string, number>
 }
 
 export interface Piece { nome: string; w: number; h: number; qtd: number; componente?: string }

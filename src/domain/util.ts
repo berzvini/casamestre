@@ -22,6 +22,8 @@ export const num = (n: number, casas = 2) => n.toLocaleString('pt-BR', { maximum
 export const reais = (n: number | null | undefined) => n == null ? 'sem cotação' : n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 export const metros = (mm: number) => `${num(mm / 1000, 3)} m`
 export const medida = (mm: number) => mm >= 1000 ? metros(mm) : mm >= 100 ? `${num(mm / 10, 1)} cm` : `${num(mm, 1)} mm`
+/** Como se lê na trena: sempre em cm até 1 metro. */
+export const trena = (mm: number) => mm >= 1000 ? metros(mm) : `${num(mm / 10, 1)} cm`
 export const dataBR = (iso: string) => new Date(iso).toLocaleDateString('pt-BR')
 export const hojeISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 export const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)

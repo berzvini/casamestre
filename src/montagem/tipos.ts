@@ -5,12 +5,24 @@ export type Lado = (typeof LADOS)[number]
 export const SLOTS = ['parede', 'destaque', 'piso', 'tampo', 'movel', 'revest', 'metal', 'tecido', 'pilar', 'telha'] as const
 export type Slot = (typeof SLOTS)[number]
 export type Acab = Record<Slot, string>
-export const zMod = z.object({ id: z.string().min(1), t: z.string(), x: z.number(), y: z.number(), rot: z.number(), w: z.number().positive().max(20000).optional(), d: z.number().positive().max(20000).optional(), h: z.number().positive().max(8000).optional(), z: z.number().min(0).max(8000).optional(), ac: z.record(z.string(), z.string()).optional() })
+export const zMod = z.object({ id: z.string().min(1), t: z.string(), x: z.number(), y: z.number(), rot: z.number(), w: z.number().positive().max(20000).optional(), d: z.number().positive().max(20000).optional(), h: z.number().positive().max(8000).optional(), z: z.number().min(0).max(8000).optional(), ac: z.record(z.string(), z.string()).optional(),
+  /** já existe no lugar */ fixo: z.boolean().optional(), /** existe, mas a pessoa vai tirar */ sai: z.boolean().optional(), nome: z.string().max(60).optional() })
 export type Mod = z.infer<typeof zMod>
+const zMuro = z.object({ h: z.number().min(200).max(2500).optional(), mat: z.string().optional() })
+/** Só nos espaços medidos pela pessoa. Presente = o piso, as paredes e a cobertura JÁ existem; a obra é só o que for acrescentado. */
+export const zReal = z.object({
+  tipo: z.string(), muros: z.object({ fundo: zMuro.optional(), dir: zMuro.optional(), frente: zMuro.optional(), esq: zMuro.optional() }),
+  /** degrau entre o lado de fora e o piso */ entrada: z.object({ lado: z.enum(LADOS), h: z.number().min(10).max(1500) }).optional(),
+  /** caimento do piso: para que lado desce e quantos mm no total */ caimento: z.object({ lado: z.enum(LADOS), mm: z.number().min(1).max(500) }).optional(),
+  /** diagonais medidas no chão */ diag: z.tuple([z.number().positive(), z.number().positive()]).optional(),
+  conferidas: z.boolean(), sinais: z.array(z.string()), duvidas: z.array(z.string()),
+  /** bloco que será usado, em mm: comprimento, espessura, altura e junta */ bloco: z.object({ c: z.number().min(100).max(600), e: z.number().min(40).max(250), h: z.number().min(40).max(300), j: z.number().min(5).max(25) }).optional()
+})
+export type Real = z.infer<typeof zReal>
 export const zMontagem = z.object({
   v: z.literal(1), base: z.enum(['aberto', 'interno', 'externo']), w: z.number().min(800).max(30000), d: z.number().min(800).max(30000), h: z.number().min(1800).max(8000),
   paredes: z.object({ fundo: z.enum(['nao', 'cheia', 'meia']), dir: z.enum(['nao', 'cheia', 'meia']), frente: z.enum(['nao', 'cheia', 'meia']), esq: z.enum(['nao', 'cheia', 'meia']) }),
   destaque: z.enum(['', ...LADOS]), cobertura: z.enum(['nenhuma', 'laje', 'duas', 'quatro', 'uma', 'pergolado', 'sape']), pilares: z.boolean(),
-  ac: z.record(z.string(), z.string()), mods: z.array(zMod).max(120)
+  ac: z.record(z.string(), z.string()), mods: z.array(zMod).max(120), real: zReal.optional()
 })
 export type Montagem = Omit<z.infer<typeof zMontagem>, 'ac'> & { ac: Acab }

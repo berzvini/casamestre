@@ -5,7 +5,7 @@ Gerado por `npm run catalogo` a partir do código. Não edite à mão.
 | Conteúdo | Quantidade |
 |---|---|
 | Ambientes prontos em 3D | 52 |
-| Módulos para montar | 83 |
+| Módulos para montar | 94 |
 | Modelos paramétricos | 18 (10 executáveis, 8 só planejamento) |
 | Guias passo a passo | 61 |
 | Referências | 15 |
@@ -273,7 +273,7 @@ Nenhum conteúdo teve revisão profissional.
 ## Módulos
 
 - **Churrasco e forno**: churrasqueira de tijolo, churrasqueira reta com vidro, forno de pizza, fogão a lenha, fogueira de piso.
-- **Cozinha**: bancada com portas, gaveteiro com tampo, bancada com pia, bancada com cooktop, bancada de tijolo, bancada de tijolo com pia, ilha, ilha com cooktop, balcão de bar, geladeira, geladeira lado a lado, frigobar, adega, fogão de piso, torre com forno e micro-ondas, armário despensa, armário aéreo, prateleiras com objetos, coifa.
+- **Cozinha**: bancada com portas, gaveteiro com tampo, bancada com pia, bancada com cooktop, bancada de tijolo, bancada de tijolo com pia, ilha, ilha com cooktop, balcão de bar, geladeira, geladeira lado a lado, frigobar, adega, fogão de piso, torre com forno e micro-ondas, armário despensa, armário aéreo, prateleiras com objetos, coifa, tampo sobre a mureta.
 - **Mesas e bancos**: mesa com cadeiras, mesa redonda, mesa rústica com bancos, mesa pequena para dois, banquetas, banco comprido.
 - **Sala**: sofá, sofá em l, poltrona, painel ripado com tv, rack com tv, estante com livros, mesa de centro, aparador, tapete, quadros, cortina.
 - **Quarto**: cama de casal, cama de solteiro, criado-mudo com luz, guarda-roupa, closet aberto, cômoda, mesa de trabalho.
@@ -283,3 +283,4 @@ Nenhum conteúdo teve revisão profissional.
 - **Oficina**: bancada de oficina, painel de ferramentas, estante de aço com caixas.
 - **Portas e janelas**: porta, porta de vidro de correr, janela, passagem aberta.
 - **Luz e ar**: pendentes, trilho de spots, plafon, arandela, luminária de piso, varal de lâmpadas, ventilador de teto.
+- **Do local**: pilar, parede no meio, outra coisa fixa, parte mais alta do piso, ponto de água, saída de esgoto, tomada, ponto de gás, quadro de luz, ralo.

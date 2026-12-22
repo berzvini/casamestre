@@ -9,10 +9,11 @@ export interface Tipo {
   z?: number; slots: Slot[]; serv: Servico[]
   /** espaço livre recomendado à frente, em mm */
   frente?: number; chato?: boolean; fogo?: boolean; agua?: boolean; tags?: string
+  /** ponto de instalação: só marca onde fica */ ponto?: boolean
 }
 const t = (id: string, nome: string, grupo: string, [w, d, h]: [number, number, number], onde: Tipo['onde'], slots: Slot[], serv: Servico[], x: Partial<Tipo> = {}): Tipo => ({ id, nome, grupo, w, d, h, onde, slots, serv, ...x })
 const BAN = { ld: [450, 800] as [number, number], lh: [800, 1000] as [number, number], frente: 900 }
-export const GRUPOS = ['Churrasco e forno', 'Cozinha', 'Mesas e bancos', 'Sala', 'Quarto', 'Banheiro', 'Lavanderia', 'Jardim', 'Oficina', 'Portas e janelas', 'Luz e ar']
+export const GRUPOS = ['Churrasco e forno', 'Cozinha', 'Mesas e bancos', 'Sala', 'Quarto', 'Banheiro', 'Lavanderia', 'Jardim', 'Oficina', 'Portas e janelas', 'Luz e ar', 'Do local']
 export const TIPOS: Tipo[] = [
   t('churrasqueira', 'Churrasqueira de tijolo', 'Churrasco e forno', [1000, 700, 2400], 'parede', ['revest', 'tampo'], ['pedreiro'], { lw: [800, 1600], lh: [2000, 3500], frente: 1000, fogo: true }),
   t('churrasqueira-moderna', 'Churrasqueira reta com vidro', 'Churrasco e forno', [1100, 700, 2500], 'parede', ['revest', 'tampo', 'metal'], ['pedreiro', 'vidraceiro'], { lw: [900, 1600], lh: [2000, 3500], frente: 1000, fogo: true }),
@@ -96,11 +97,26 @@ export const TIPOS: Tipo[] = [
   t('arandela', 'Arandela', 'Luz e ar', [140, 160, 300], 'alto', ['metal'], ['eletricista'], { z: 1700 }),
   t('luminaria', 'Luminária de piso', 'Luz e ar', [400, 400, 1600], 'livre', ['metal'], ['comprar']),
   t('varal-luz', 'Varal de lâmpadas', 'Luz e ar', [4000, 200, 400], 'teto', ['metal'], ['eletricista'], { lw: [1500, 10000] }),
-  t('ventilador', 'Ventilador de teto', 'Luz e ar', [1300, 1300, 400], 'teto', ['movel', 'metal'], ['eletricista'])
+  t('ventilador', 'Ventilador de teto', 'Luz e ar', [1300, 1300, 400], 'teto', ['movel', 'metal'], ['eletricista']),
+  t('tampo-mureta', 'Tampo sobre a mureta', 'Cozinha', [1800, 350, 40], 'parede', ['tampo'], ['marmoraria'], { z: 1000, lw: [600, 4000], ld: [250, 500] }),
+  t('pilar', 'Pilar', 'Do local', [200, 200, 2700], 'livre', ['pilar'], [], { lw: [60, 1000], ld: [60, 1000], lh: [300, 8000] }),
+  t('parede-meio', 'Parede no meio', 'Do local', [1500, 130, 2700], 'livre', ['parede'], [], { lw: [200, 15000], ld: [50, 500], lh: [300, 8000] }),
+  t('bloco', 'Outra coisa fixa', 'Do local', [600, 600, 900], 'livre', ['parede'], [], { lw: [50, 10000], ld: [50, 10000], lh: [20, 8000] }),
+  t('plataforma', 'Parte mais alta do piso', 'Do local', [2000, 1500, 150], 'livre', ['piso'], [], { lw: [200, 30000], ld: [200, 30000], lh: [10, 1200], chato: true }),
+  t('ponto-agua', 'Ponto de água', 'Do local', [90, 60, 90], 'alto', [], [], { z: 550, chato: true, ponto: true }),
+  t('ponto-esgoto', 'Saída de esgoto', 'Do local', [100, 60, 100], 'alto', [], [], { z: 400, chato: true, ponto: true }),
+  t('tomada', 'Tomada', 'Do local', [80, 20, 120], 'alto', [], [], { z: 1100, chato: true, ponto: true }),
+  t('ponto-gas', 'Ponto de gás', 'Do local', [90, 60, 90], 'alto', [], [], { z: 600, chato: true, ponto: true }),
+  t('quadro-luz', 'Quadro de luz', 'Do local', [350, 80, 450], 'alto', [], [], { z: 1500, chato: true, ponto: true }),
+  t('ralo', 'Ralo', 'Do local', [150, 150, 8], 'livre', [], [], { chato: true, ponto: true })
 ]
 const M = new Map(TIPOS.map(x => [x.id, x]))
 export const tipo = (id: string): Tipo | undefined => M.get(id)
 export const dims = (m: Mod) => { const x = tipo(m.t); return { w: m.w ?? x?.w ?? 500, d: m.d ?? x?.d ?? 500, h: m.h ?? x?.h ?? 500 } }
-export const base = (m: Mod, g: Pick<Montagem, 'h'>) => { const x = tipo(m.t); return m.z ?? (x?.onde === 'teto' ? Math.max(0, g.h - dims(m).h) : x?.z ?? 0) }
+/** Altura do piso naquele ponto: 0 no piso geral, mais em cima de uma parte elevada. */
+export const nivel = (g: { mods?: Mod[] }, x: number, y: number) => { let h = 0; for (const p of g.mods ?? []) if (p.t === 'plataforma' && !p.sai) { const r = planta(p); if (x >= r.x - 1 && x <= r.x + r.w + 1 && y >= r.y - 1 && y <= r.y + r.d + 1) h = Math.max(h, dims(p).h) } return h }
+/** Altura da base do módulo em relação ao piso geral. O z do módulo conta do piso onde ele está. */
+export const base = (m: Mod, g: Pick<Montagem, 'h'> & { mods?: Mod[] }) => { const x = tipo(m.t); return m.t === 'plataforma' ? 0 : x?.onde === 'teto' ? m.z ?? Math.max(0, g.h - dims(m).h) : (m.z ?? x?.z ?? 0) + nivel(g, m.x, m.y) }
+export const nomeMod = (m: Mod) => m.nome || tipo(m.t)?.nome || m.t
 /** retângulo ocupado em planta */
 export const planta = (m: Mod) => { const { w, d } = dims(m), q = Math.round(m.rot / 90) % 2 !== 0, a = q ? d : w, b = q ? w : d; return { x: m.x - a / 2, y: m.y - b / 2, w: a, d: b } }

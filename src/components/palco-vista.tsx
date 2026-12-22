@@ -1,19 +1,21 @@
-import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
+import { useEffect, useMemo, useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { Palco, type Vista } from '../render/palco'
 import type { Mod, Montagem } from '../montagem/tipos'
 export interface PalcoRef { ver: (v: Vista) => void; zoom: (f: number) => void; girar: (a: number) => void; foto: () => string }
-export interface VistaProps { g: Montagem; noite?: boolean; coberta?: boolean; sel?: string | null; tocar?: (id: string | null) => void; mover?: (id: string, m: Mod) => void; capa?: string; api?: Ref<PalcoRef>; rotulo: string }
+export interface VistaProps { g: Montagem; noite?: boolean; coberta?: boolean; fases?: Record<string, number>; sel?: string | null; tocar?: (id: string | null) => void; mover?: (id: string, m: Mod) => void; /** o que já existe não se arrasta */ trava?: boolean; /** aproxima destas peças */ foco?: string[]; capa?: string; api?: Ref<PalcoRef>; rotulo: string }
 /** Cena 3D realista. Só redesenha quando algo muda, para poupar bateria. */
-export default function PalcoVista({ g, noite, coberta, sel, tocar, mover, capa, api, rotulo }: VistaProps) {
+export default function PalcoVista({ g: g0, noite, coberta, fases, sel, tocar, mover, trava, foco, capa, api, rotulo }: VistaProps) {
+  const g = useMemo(() => g0.mods.some(m => m.sai) ? { ...g0, mods: g0.mods.filter(m => !m.sai) } : g0, [g0])
   const el = useRef<HTMLDivElement>(null), p = useRef<Palco | null>(null), ev = useRef({ tocar, mover }), [falhou, setF] = useState(false), [ok, setOk] = useState(false); ev.current = { tocar, mover }
   useEffect(() => {
     let vivo = true; const quadro = requestAnimationFrame(() => { if (!vivo || !el.current) return
-      try { const mem = (navigator as { deviceMemory?: number }).deviceMemory; p.current = new Palco(el.current, { tocar: i => ev.current.tocar?.(i), ...(mover ? { mover: (i: string, m: Mod) => ev.current.mover?.(i, m) } : {}) }, { leve: mem !== undefined && mem <= 3 }); p.current.r.domElement.addEventListener('webglcontextlost', e => { if (vivo) { e.preventDefault(); setF(true) } }); setOk(true) } catch { setF(true) } })
+      try { const mem = (navigator as { deviceMemory?: number }).deviceMemory; p.current = new Palco(el.current, { tocar: i => ev.current.tocar?.(i), ...(mover ? { mover: (i: string, m: Mod) => ev.current.mover?.(i, m) } : {}) }, { trava, leve: mem !== undefined && mem <= 3 }); p.current.r.domElement.addEventListener('webglcontextlost', e => { if (vivo) { e.preventDefault(); setF(true) } }); setOk(true) } catch { setF(true) } })
     return () => { vivo = false; cancelAnimationFrame(quadro); p.current?.fechar(); p.current = null }
     // a cena é criada uma vez; as mudanças entram pelo efeito abaixo
     // eslint-disable-next-line
   }, [])
-  useEffect(() => { if (ok) p.current?.mostrar(g, { noite, coberta, sel }) }, [ok, g, noite, coberta, sel])
+  useEffect(() => { if (ok) p.current?.mostrar(g, { noite, coberta, sel, fases }) }, [ok, g, noite, coberta, sel, fases])
+  const cf = foco?.join(); useEffect(() => { if (ok && cf !== undefined) p.current?.focar(cf ? cf.split(',') : []) }, [ok, cf])
   useImperativeHandle(api, () => ({ ver: v => p.current?.ver(v), zoom: f => p.current?.zoom(f), girar: a => p.current?.girar(a), foto: () => p.current?.foto('image/jpeg', .92) ?? '' }))
   if (falhou) return <div className="palco falha">{capa && <img src={capa} alt="" />}<p>O 3D não abriu neste aparelho. Feche outros aplicativos e abra esta tela de novo.</p></div>
   return <div className="palco" role="img" aria-label={rotulo} data-pronto={ok || undefined}>{!ok && capa && <img src={capa} alt="" />}<div ref={el} className="palco-q" /></div>

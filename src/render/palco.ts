@@ -2,15 +2,17 @@ import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { Obra } from './construtor'
 import { construir, semente } from './pecas'
-import { limparMateriais, material, sorteio } from './texturas'
+import { aoMudar, limparMateriais, material, sorteio } from './texturas'
 import type { Lado, Mod, Montagem, Slot } from '../montagem/tipos'
 import { LADOS, SLOTS } from '../montagem/tipos'
-import { base, dims, tipo } from '../montagem/modulos'
-import { assentar, ladoDe } from '../montagem/regras'
+import { planta, base, dims, tipo } from '../montagem/modulos'
+import { ALV, baseAlvenaria, espTampo } from '../montagem/alvenaria'
+import { assentar, ladoDe, vaza } from '../montagem/regras'
 
 const ESP = 130, K = .001
 export type Vista = 'geral' | 'frente' | 'cima' | 'dentro'
-export interface Opcoes { noite?: boolean; coberta?: boolean; sel?: string | null; leve?: boolean }
+/** fases: 0 só a marca no chão; 1 metade dos blocos; 2 base pronta; 3 com o tampo. Sem fase = pronto. */
+export interface Opcoes { trava?: boolean; fases?: Record<string, number>; noite?: boolean; coberta?: boolean; sel?: string | null; leve?: boolean }
 export interface Eventos { tocar?: (id: string | null) => void; mover?: (id: string, m: Mod) => void }
 
 /* ---------- estrutura: piso, paredes, pilares e cobertura ---------- */
@@ -18,12 +20,12 @@ function paredes(g: Montagem): Record<Lado, T.Group> {
   const out = {} as Record<Lado, T.Group>
   for (const l of LADOS) {
     const o = new Obra(), t = g.paredes[l]; if (t !== 'nao') {
-      const hor = l === 'fundo' || l === 'frente', L = hor ? g.w : g.d, H = t === 'meia' ? 1000 : g.h, m = g.destaque === l ? g.ac.destaque : g.ac.parede
-      const cort = t === 'meia' ? [] : g.mods.filter(x => tipo(x.t)?.onde === 'vao' && ladoDe(x.rot) === l).map(x => { const q = dims(x), c = hor ? x.x : x.y, z = base(x, g); return { a: Math.max(0, c - q.w / 2), b: Math.min(L, c + q.w / 2), z0: z, z1: Math.min(H, z + q.h) } }).sort((a, b) => a.a - b.a)
+      const hor = l === 'fundo' || l === 'frente', L = hor ? g.w : g.d, H = t === 'meia' ? g.real?.muros[l]?.h ?? 1000 : g.h, m = g.real?.muros[l]?.mat ?? (g.destaque === l ? g.ac.destaque : g.ac.parede)
+      const cort = g.mods.filter(x => (t === 'meia' ? vaza(x.t) : tipo(x.t)?.onde === 'vao') && ladoDe(x.rot) === l).map(x => { const q = dims(x), c = hor ? x.x : x.y, z = base(x, g); return { a: Math.max(0, c - q.w / 2), b: Math.min(L, c + q.w / 2), z0: z, z1: Math.min(H, z + q.h) } }).sort((a, b) => a.a - b.a)
       const ini = hor ? -ESP : 0, fim = hor ? L + ESP : L, bl = (a: number, b: number, y: number, h: number, mt = m, esp = ESP, des = 0) => { if (b - a < 1 || h < 1) return; const c = (a + b) / 2, f = l === 'fundo' ? -ESP / 2 + des : l === 'frente' ? g.d + ESP / 2 - des : l === 'esq' ? -ESP / 2 + des : g.w + ESP / 2 - des; if (hor) o.cx(mt, c, y, f, b - a + 4, h, esp); else o.cx(mt, f, y, c, esp, h, b - a + 4) }
       const rod = g.base === 'interno' && !/tijolo|pedra|metro|ripado|porcelanato|ladrilho|marmore/.test(m)
       let x = ini; for (const c of cort) { bl(x, c.a, 0, H); if (rod) bl(Math.max(0, x), c.a, 0, 85, '@rodape', 14, ESP / 2 + 7); bl(c.a, c.b, 0, c.z0); if (rod && c.z0 > 100) bl(c.a, c.b, 0, 85, '@rodape', 14, ESP / 2 + 7); bl(c.a, c.b, c.z1, H - c.z1); x = Math.max(x, c.b) } bl(x, fim, 0, H); if (rod) bl(Math.max(0, x), Math.min(L, fim), 0, 85, '@rodape', 14, ESP / 2 + 7)
-      if (t === 'meia') bl(ini, fim, H, 35, g.ac.tampo, ESP + 50)
+      if (t === 'meia') { let a = ini; for (const c of cort) { bl(a, c.a, H, 35, g.ac.tampo, ESP + 50); a = Math.max(a, c.b) } bl(a, fim, H, 35, g.ac.tampo, ESP + 50) }
     }
     out[l] = o.fim()
   } return out
@@ -65,8 +67,13 @@ let sombraTex: T.CanvasTexture | null = null
 function sombra(w: number, d: number, f = .5): T.Mesh { if (!sombraTex) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d')!; x.filter = 'blur(11px)'; x.fillStyle = '#000'; x.fillRect(26, 26, 76, 76); sombraTex = new T.CanvasTexture(c) } const m = new T.Mesh(new T.PlaneGeometry((w + 340) * K * 1.02, (d + 340) * K * 1.02), new T.MeshBasicMaterial({ map: sombraTex, transparent: true, opacity: f, depthWrite: false, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.y = .004; m.renderOrder = 1; return m }
 
 /* ---------- montagem de um módulo ---------- */
+function fazFase(m: Mod, g: Montagem, f: number): T.Group {
+  const o = new Obra(), { w, d, h } = dims(m), s = (x: Slot) => m.ac?.[x] ?? g.ac[x], q = 45; for (const k of [-1, 1]) { o.cx('@marca', 0, 3, k * (d / 2 - q / 2), w, 5, q); o.cx('@marca', k * (w / 2 - q / 2), 3, 0, q, 5, d) }
+  if (ALV.has(m.t)) { const b = baseAlvenaria(m, g); if (!f) for (const u of b.muros) o.cx('@marca', u.x, 6, u.z, u.w, 4, u.d); else { const ate = f === 1 ? Math.max(1, Math.floor(b.fiadas / 2)) : b.fiadas; for (const p of b.pecas) if (p.fiada < ate) o.cx(p.fiada % 2 ? 'ceramica' : '@refrat', p.x, p.y, p.z, p.w, p.h, p.d, 3); const alt = ate * (b.pecas[0].h + 10); for (const u of b.muros) o.cx('cimento', u.x, 2, u.z, Math.max(8, u.w - 12), alt - 4, Math.max(8, u.d - 12)); if (f > 1 && b.sobra > 4) for (const u of b.muros) o.cx('cimento', u.x, alt, u.z, u.w, b.alvo - alt, u.d); if (f > 2) o.cx(s('tampo'), 0, b.alvo, 0, w, espTampo(m), d, 5) } }
+  void h; const G = o.fim(); G.name = m.id; posicionar(G, m, g); return G
+}
 export function fazModulo(m: Mod, g: Montagem): { grupo: T.Group; luzes: T.Vector4[] } {
-  const o = new Obra(), t = tipo(m.t), q = dims(m), s = (x: Slot) => m.ac?.[x] ?? g.ac[x], sm = semente(m.id + m.t); construir(m.t, { o, ...q, s, parede: t?.onde !== 'livre' && g.paredes[ladoDe(m.rot)] === 'cheia', r: sm.r, n: sm.n, leve: /^[jk]/.test(m.id) })
+  const o = new Obra(), t = tipo(m.t), q = dims(m), s = (x: Slot) => m.ac?.[x] ?? g.ac[x], sm = semente(m.id + m.t); construir(m.t, { o, ...q, s, parede: !g.real && t?.onde !== 'livre' && g.paredes[ladoDe(m.rot)] === 'cheia', r: sm.r, n: sm.n, leve: /^[jk]/.test(m.id) })
   const G = o.fim(); G.name = m.id; posicionar(G, m, g); if (t && t.onde !== 'teto' && t.onde !== 'alto' && t.onde !== 'vao' && !t.chato) G.add(sombra(q.w, q.d, t.id === 'arvore' ? .25 : .55))
   const a = -m.rot * Math.PI / 180, by = base(m, g); return { grupo: G, luzes: o.luzes.map(l => new T.Vector4((m.x + l.x * Math.cos(a) + l.z * Math.sin(a)) * K, (by + l.y) * K, (m.y - l.x * Math.sin(a) + l.z * Math.cos(a)) * K, l.f)) }
 }
@@ -87,17 +94,18 @@ export class Palco {
     this.pmrem = new T.PMREMGenerator(this.r); this.cena.add(this.est, this.tel, this.jardim, this.sol, this.sol.target, this.hemi); this.sol.castShadow = true; this.sol.shadow.mapSize.setScalar(op.leve ? 1024 : 2048); this.sol.shadow.bias = -.0004; this.sol.shadow.normalBias = .025; this.sol.shadow.radius = 3
     for (let i = 0; i < 6; i++) { const l = new T.PointLight('#FFC98A', 0, 7, 1.7); this.luzes.push(l); this.cena.add(l) }
     this.ctl = new OrbitControls(this.cam, this.r.domElement); this.ctl.enableDamping = false; this.ctl.maxPolarAngle = 1.53; this.ctl.addEventListener('change', () => this.pedir())
-    const d = this.r.domElement; d.addEventListener('pointerdown', this.baixo, true); d.addEventListener('pointermove', this.anda, true); d.addEventListener('pointerup', this.sobe, true); d.addEventListener('pointercancel', this.sobe, true); this.ro = new ResizeObserver(() => this.tamanho()); this.ro.observe(el); this.tamanho()
+    const d = this.r.domElement; d.addEventListener('pointerdown', this.baixo, true); d.addEventListener('pointermove', this.anda, true); d.addEventListener('pointerup', this.sobe, true); d.addEventListener('pointercancel', this.sobe, true); this.ro = new ResizeObserver(() => this.tamanho()); this.ro.observe(el); aoMudar.add(this.repinta); this.tamanho()
   }
+  private repinta = () => this.pedir()
   private tamanho() { const w = this.el.clientWidth || 1, h = this.el.clientHeight || 1; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.pedir() }
   pedir() { if (!this.pend && this.vivo) this.pend = requestAnimationFrame(() => { this.pend = 0; this.desenhar() }) }
   mostrar(g: Montagem, op: Opcoes = {}) {
     const novo = !this.g; this.g = g; this.op = { ...this.op, ...op }; const dentro = g.base === 'interno'
-    const sm = (m: Mod) => { const t = tipo(m.t), l = ladoDe(m.rot); return JSON.stringify([m.t, m.w, m.d, m.h, t?.onde !== 'livre' && g.paredes[l] === 'cheia', SLOTS.filter(s => t?.slots.includes(s)).map(s => m.ac?.[s] ?? g.ac[s]), /churrasq|lenha/.test(m.t) ? g.ac.revest : 0]) }
+    const sm = (m: Mod) => { const t = tipo(m.t), l = ladoDe(m.rot); return JSON.stringify([m.t, m.w, m.d, m.h, t?.onde !== 'livre' && g.paredes[l] === 'cheia', SLOTS.filter(s => t?.slots.includes(s)).map(s => m.ac?.[s] ?? g.ac[s]), /churrasq|lenha/.test(m.t) ? g.ac.revest : 0, this.op.fases?.[m.id], this.op.fases?.[m.id] === undefined ? 0 : g.real?.bloco]) }
     const vivos = new Set(g.mods.map(m => m.id)); for (const [id, x] of this.mods) if (!vivos.has(id)) { this.tirar(x.grupo); this.mods.delete(id) }
-    for (const m of g.mods) { const s = sm(m), a = this.mods.get(m.id), pos = JSON.stringify([m.x, m.y, m.rot, m.z, g.h]); if (a && a.sig === s && a.grupo.userData.pos === pos) continue; if (a?.sig === s) { posicionar(a.grupo, m, g); a.luzes = fazLuz(m, g, a.luzes, a.grupo.userData.m as Mod); a.grupo.userData = { pos, m } } else { if (a) this.tirar(a.grupo); const n = fazModulo(m, g); n.grupo.userData = { pos, m }; this.cena.add(n.grupo); this.mods.set(m.id, { sig: s, ...n }) } }
-    const se = JSON.stringify([g.base, g.w, g.d, g.h, g.paredes, g.destaque, g.cobertura, g.pilares, g.ac, g.mods.filter(m => tipo(m.t)?.onde === 'vao')])
-    if (se !== this.sigEst) { this.sigEst = se; for (const x of [this.est, this.tel, this.jardim]) this.esvaziar(x); this.lados = paredes(g); for (const l of LADOS) this.est.add(this.lados[l]); this.est.add(pilares(g)); this.tel.add(cobertura(g)); const o = new Obra(), b = dentro ? ESP : 330; o.cx(g.ac.piso, g.w / 2, -120, g.d / 2, g.w + b * 2, 120, g.d + b * 2); this.est.add(o.fim()); for (const l of LADOS) if (g.paredes[l] !== 'nao') { const h = l === 'fundo' || l === 'frente', s = sombra(h ? g.w : 40, h ? 40 : g.d, .38); s.position.set((h ? g.w / 2 : l === 'esq' ? 0 : g.w) * K, .003, (h ? (l === 'fundo' ? 0 : g.d) : g.d / 2) * K); this.lados[l].add(s) }
+    for (const m of g.mods) { const s = sm(m), a = this.mods.get(m.id), pos = JSON.stringify([m.x, m.y, m.rot, base(m, g)]); if (a && a.sig === s && a.grupo.userData.pos === pos) continue; if (a?.sig === s) { posicionar(a.grupo, m, g); a.luzes = fazLuz(m, g, a.luzes, a.grupo.userData.m as Mod); a.grupo.userData = { pos, m } } else { if (a) this.tirar(a.grupo); const fs = this.op.fases?.[m.id], n = fs === undefined ? fazModulo(m, g) : { grupo: fazFase(m, g, fs), luzes: [] }; n.grupo.userData = { pos, m }; this.cena.add(n.grupo); this.mods.set(m.id, { sig: s, ...n }) } }
+    const se = JSON.stringify([g.base, g.w, g.d, g.h, g.paredes, g.destaque, g.cobertura, g.pilares, g.ac, g.real?.muros, g.real?.entrada, g.mods.filter(m => tipo(m.t)?.onde === 'vao')])
+    if (se !== this.sigEst) { this.sigEst = se; for (const x of [this.est, this.tel, this.jardim]) this.esvaziar(x); this.lados = paredes(g); for (const l of LADOS) this.est.add(this.lados[l]); this.est.add(pilares(g)); this.tel.add(cobertura(g)); const o = new Obra(), b = dentro ? ESP : 330, ent = g.real?.entrada, baixo = ent && !dentro ? ent.h : 0; if (baixo) { const b2 = 160; o.cx(g.ac.piso, g.w / 2, -30, g.d / 2, g.w + b2 * 2, 30, g.d + b2 * 2); o.cx('cimento', g.w / 2, -120 - baixo, g.d / 2, g.w + b2 * 2 - 10, 90 + baixo, g.d + b2 * 2 - 10); const v = ent!.lado, hz = v === 'fundo' || v === 'frente', n = Math.max(0, Math.ceil(baixo / 185) - 1); for (let i = 1; i <= n; i++) { const hh = baixo * (n + 1 - i) / (n + 1), af = b2 + 150 + (i - 1) * 300, L = Math.min(1600, (hz ? g.w : g.d) * .6); o.cx('cimento', hz ? g.w / 2 : v === 'esq' ? -af : g.w + af, -120 - baixo, hz ? (v === 'fundo' ? -af : g.d + af) : g.d / 2, hz ? L : 300, hh + 5, hz ? 300 : L) } } else o.cx(g.ac.piso, g.w / 2, -120, g.d / 2, g.w + b * 2, 120, g.d + b * 2); this.est.add(o.fim()); this.jardim.position.y = -baixo * K; for (const l of LADOS) if (g.paredes[l] !== 'nao') { const h = l === 'fundo' || l === 'frente', s = sombra(h ? g.w : 40, h ? 40 : g.d, .38); s.position.set((h ? g.w / 2 : l === 'esq' ? 0 : g.w) * K, .003, (h ? (l === 'fundo' ? 0 : g.d) : g.d / 2) * K); this.lados[l].add(s) }
       this.forro = null; if (dentro) { const f = new Obra(); f.cx('@forro', g.w / 2, g.h, g.d / 2, g.w + ESP * 2, 60, g.d + ESP * 2); this.forro = f.fim(); this.forro.visible = false; this.tel.add(this.forro) } else this.paisagem(g) }
     this.iluminar(g); this.selecionar(this.op.sel ?? null); if (novo) this.ver('geral'); this.pedir()
   }
@@ -128,6 +136,13 @@ export class Palco {
     else { const n = new T.Vector3(dx, dentro ? .92 : .15, dz).normalize(), k = fit * (dentro ? 1.1 : .94) + (dentro ? 0 : D * .24); this.ctl.target.set(cx, H * (dentro ? .3 : .52), cz); this.cam.position.copy(this.ctl.target).addScaledVector(n, k) }
     this.cam.updateProjectionMatrix(); this.ctl.update(); this.pedir()
   }
+  /** Aproxima a câmera das peças, olhando de frente para elas e pelo lado mais aberto. */
+  focar(ids: string[]) {
+    const g = this.g, ms = g?.mods.filter(m => ids.includes(m.id)) ?? []; if (!g || !ms.length) return this.ver('geral')
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, h = 0, fx = 0, fz = 0; for (const m of ms) { const p = planta(m), l = ladoDe(m.rot); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x + p.w); z0 = Math.min(z0, p.y); z1 = Math.max(z1, p.y + p.d); h = Math.max(h, base(m, g) + dims(m).h); fx += l === 'esq' ? 1 : l === 'dir' ? -1 : 0; fz += l === 'fundo' ? 1 : l === 'frente' ? -1 : 0 }
+    const cx = (x0 + x1) / 2 * K, cz = (z0 + z1) / 2 * K, vx = g.w / 2 * K - cx, vz = g.d / 2 * K - cz, n = new T.Vector3(fx, 0, fz); if (n.lengthSq() < .1) n.set(vx || .6, 0, vz || 1); n.normalize(); const lado = Math.sign(n.z ? vx : vz) || 1; n.x += n.z ? lado * .5 : 0; n.z += Math.abs(n.x) > .9 ? lado * .5 : 0; n.normalize(); n.y = .42; n.normalize()
+    this.cam.fov = 42; const raio = Math.max(Math.hypot(x1 - x0, z1 - z0) * K / 2, h * K * .55, .8), k = raio * 1.12 / Math.sin(Math.atan(Math.tan(21 * Math.PI / 180) * Math.min(1, this.cam.aspect))); this.ctl.minDistance = .4; this.ctl.maxDistance = 30; this.ctl.target.set(cx, h * K * .42, cz); this.cam.position.copy(this.ctl.target).addScaledVector(n, k); this.cam.updateProjectionMatrix(); this.ctl.update(); this.pedir()
+  }
   zoom(f: number) { const d = this.cam.position.clone().sub(this.ctl.target).multiplyScalar(f); this.cam.position.copy(this.ctl.target).add(d); this.ctl.update(); this.pedir() }
   girar(a: number) { const d = this.cam.position.clone().sub(this.ctl.target).applyAxisAngle(new T.Vector3(0, 1, 0), a); this.cam.position.copy(this.ctl.target).add(d); this.ctl.update(); this.pedir() }
   private desenhar() {
@@ -140,13 +155,13 @@ export class Palco {
   private raio(e: PointerEvent) { const b = this.r.domElement.getBoundingClientRect(), r = new T.Raycaster(); r.setFromCamera(new T.Vector2((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1), this.cam); return r }
   private acha(e: PointerEvent) { const r = this.raio(e), h = r.intersectObjects([...this.mods.values()].filter(x => x.grupo.visible).map(x => x.grupo), true).filter(x => x.object instanceof T.Mesh && !(x.object.material instanceof T.MeshBasicMaterial)); const solido = h.find(x => { const t = this.g?.mods.find(m => m.id === dono(x.object)); return t && !tipo(t.t)?.chato }) ?? h[0]; return solido ? { id: dono(solido.object), p: solido.point } : null }
   private chao(e: PointerEvent, y: number) { const v = new T.Vector3(); return this.raio(e).ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), -y), v) ? v : null }
-  private baixo = (e: PointerEvent) => { if (!e.isPrimary) { this.solta(); this.toque = null; return } this.toque = { x: e.clientX, y: e.clientY, t: performance.now() }; if (!this.ev.mover || !this.op.sel || !this.g) return; const a = this.acha(e); if (a?.id !== this.op.sel) return; const m = this.g.mods.find(x => x.id === a.id)!, alto = ['alto', 'vao'].includes(tipo(m.t)!.onde), p = this.chao(e, alto ? 0 : a.p.y); if (!p) return; this.arr = { id: m.id, m, dx: m.x - p.x * 1000, dz: m.y - p.z * 1000, mexeu: false }; (this.arr as { y?: number }).y = alto ? 0 : a.p.y; this.ctl.enabled = false }
+  private baixo = (e: PointerEvent) => { if (!e.isPrimary) { this.solta(); this.toque = null; return } this.toque = { x: e.clientX, y: e.clientY, t: performance.now() }; if (!this.ev.mover || !this.op.sel || !this.g) return; const a = this.acha(e); if (a?.id !== this.op.sel) return; const m = this.g.mods.find(x => x.id === a.id)!; if (this.op.trava && m.fixo) return; const alto = ['alto', 'vao'].includes(tipo(m.t)!.onde), p = this.chao(e, alto ? 0 : a.p.y); if (!p) return; this.arr = { id: m.id, m, dx: m.x - p.x * 1000, dz: m.y - p.z * 1000, mexeu: false }; (this.arr as { y?: number }).y = alto ? 0 : a.p.y; this.ctl.enabled = false }
   private anda = (e: PointerEvent) => { const a = this.arr as (NonNullable<Palco['arr']> & { y: number }) | null; if (!a || !this.g || !e.isPrimary) return; if (!a.mexeu && this.toque && Math.hypot(e.clientX - this.toque.x, e.clientY - this.toque.y) < 7) return; const p = this.chao(e, a.y); if (!p) return; a.mexeu = true; const n = assentar(a.m, this.g, { x: p.x * 1000 + a.dx, y: p.z * 1000 + a.dz }); a.m = { ...a.m, x: n.x, y: n.y, rot: n.rot }; const o = this.mods.get(a.id); if (o) posicionar(o.grupo, n, this.g); this.pedir() }
   private solta() { this.arr = null; this.ctl.enabled = true }
   private sobe = (e: PointerEvent) => { const a = this.arr; this.solta(); if (a?.mexeu) { this.toque = null; if (e.type === 'pointercancel') { const o = this.mods.get(a.id), m = this.g?.mods.find(x => x.id === a.id); if (o && m && this.g) posicionar(o.grupo, m, this.g); this.pedir() } else this.ev.mover?.(a.id, a.m); return } const t = this.toque; this.toque = null; if (t && e.type === 'pointerup' && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 9 && performance.now() - t.t < 500) this.ev.tocar?.(this.acha(e)?.id ?? null) }
   foto(tipoImg = 'image/webp', q = .84) { if (this.pend) { cancelAnimationFrame(this.pend); this.pend = 0 } this.desenhar(); return this.r.domElement.toDataURL(tipoImg, q) }
   estatistica() { return { chamadas: this.r.info.render.calls, triangulos: this.r.info.render.triangles } }
-  fechar() { this.vivo = false; cancelAnimationFrame(this.pend); this.ro.disconnect(); this.ctl.dispose(); this.cena.traverse(o => { if (o instanceof T.Mesh || o instanceof T.LineSegments) o.geometry.dispose() }); this.cena.environment?.dispose(); this.pmrem.dispose(); limparMateriais(); this.fundo?.dispose(); this.fora?.dispose(); sombraTex?.dispose(); sombraTex = null; this.r.dispose(); this.r.forceContextLoss(); this.r.domElement.remove() }
+  fechar() { this.vivo = false; aoMudar.delete(this.repinta); cancelAnimationFrame(this.pend); this.ro.disconnect(); this.ctl.dispose(); this.cena.traverse(o => { if (o instanceof T.Mesh || o instanceof T.LineSegments) o.geometry.dispose() }); this.cena.environment?.dispose(); this.pmrem.dispose(); limparMateriais(); this.fundo?.dispose(); this.fora?.dispose(); sombraTex?.dispose(); sombraTex = null; this.r.dispose(); this.r.forceContextLoss(); this.r.domElement.remove() }
 }
 const dono = (o: T.Object3D | null): string => { while (o) { if (o.userData.m) return (o.userData.m as Mod).id; o = o.parent } return '' }
 function fazLuz(m: Mod, g: Montagem, l: T.Vector4[], ant: Mod) { const a = (ant.rot - m.rot) * Math.PI / 180, dy = (base(m, g) - base(ant, g)) * K; return l.map(q => { const x = q.x - ant.x * K, z = q.z - ant.y * K; return new T.Vector4(m.x * K + x * Math.cos(a) + z * Math.sin(a), q.y + dy, m.y * K - x * Math.sin(a) + z * Math.cos(a), q.w) }) }

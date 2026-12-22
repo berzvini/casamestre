@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { Suspense, useMemo, useRef, useState } from 'react'
 import type { Component, Fact, InventoryItem, Maintenance, Measurement, Room, Shape } from '../domain/types'
 import { agora, dataBR, hojeISO, medida, metros, num, uid } from '../domain/util'
 import { comprometido } from '../domain/shopping'
@@ -13,6 +13,13 @@ import { Icone } from '../components/icons'
 import { Editor, Perspectiva, useHistorico } from '../components/cena'
 import { apagarAmbiente, avisar, mudarAmbiente, salvar, salvarLote, useEstado } from '../app/store'
 import { ir } from '../app/router'
+import type { Montagem } from '../montagem/tipos'
+import { dims, nomeMod } from '../montagem/modulos'
+import { conferir, redimensionar } from '../montagem/regras'
+import { onde } from '../montagem/ideias'
+import type { PalcoRef } from '../components/palco-vista'
+import { PalcoVista, Ponte } from './galeria'
+import { PlantaCotada } from './cotas'
 import { CartaoProjeto, NomeDemo } from './projetos'
 import { um } from '../storage/db'
 
@@ -21,7 +28,7 @@ export function Casa() {
   const { rooms, inventory, maintenance, projects, settings } = useEstado(e => e), [q, setQ] = useState(''), ach = q ? buscar(docsDaCasa(rooms, inventory), q, 12) : null, venc = maintenance.filter(m => situacao(m).estado !== 'emdia')
   return <><Topo titulo={settings.casaNome || 'Minha casa'} acoes={<Botao tipo="terra" icone="mais" onClick={() => ir('/ambiente/novo')}>Cômodo</Botao>} /><Busca exemplo="Qual foi a tinta da sala?" aoBuscar={setQ} />
     {ach && <section><div className="linha entre"><h2>Na sua casa</h2><Botao tipo="texto" onClick={() => setQ('')}>Limpar</Botao></div>{ach.length ? ach.map(a => <Link key={a.doc.id} a={a.doc.rota} className="res"><Icone n="casa" /><span><strong>{a.doc.titulo}</strong><span>{a.doc.resumo}</span></span></Link>) : <p>Você ainda não registrou isso. Abra o cômodo e adicione em “O que você sabe”.</p>}</section>}
-    {rooms.length ? <div className="crs">{rooms.map(r => { const pend = [r.largura, r.profundidade, r.altura].filter(m => m.verificacao !== 'confirmada').length; return <Link key={r.id} a={`/ambiente/${r.id}`} className="cr">{r.fotoIds[0] ? <Foto id={r.fotoIds[0]} abrir={false} /> : r.largura.valor && r.profundidade.valor ? <Perspectiva cena={r.cena} de={() => 'existente'} rotulo={`Desenho de ${r.nome}`} /> : <span className="cr-v"><Icone n="planta" t={32} /></span>}<strong>{r.nome}</strong><small>{r.largura.valor && r.profundidade.valor ? `${metros(r.largura.valor)} × ${metros(r.profundidade.valor)}` : 'Sem medidas'}{pend > 0 && ` · ${pend} a conferir`}</small><NomeDemo d={r.demo} /></Link> })}</div> : <Vazio icone="casa" titulo="Cadastre o primeiro cômodo"><p>Medidas, tinta da parede e fotos ficam guardadas aqui e entram sozinhas nos projetos.</p><Botao tipo="pri" onClick={() => ir('/ambiente/novo')}>Adicionar cômodo</Botao></Vazio>}
+    {rooms.length ? <div className="crs">{rooms.map(r => { const pend = [r.largura, r.profundidade, r.altura].filter(m => m.verificacao !== 'confirmada').length; return <Link key={r.id} a={`/ambiente/${r.id}`} className="cr">{r.capa ? <span className="foto"><img src={r.capa} alt="" /></span> : r.fotoIds[0] ? <Foto id={r.fotoIds[0]} abrir={false} /> : r.largura.valor && r.profundidade.valor ? <Perspectiva cena={r.cena} de={() => 'existente'} rotulo={`Desenho de ${r.nome}`} /> : <span className="cr-v"><Icone n="planta" t={32} /></span>}<strong>{r.nome}</strong><small>{r.largura.valor && r.profundidade.valor ? `${metros(r.largura.valor)} × ${metros(r.profundidade.valor)}` : 'Sem medidas'}{pend > 0 && ` · ${pend} a conferir`}</small><NomeDemo d={r.demo} /></Link> })}</div> : <Vazio icone="casa" titulo="Cadastre o primeiro cômodo"><p>Medidas, tinta da parede e fotos ficam guardadas aqui e entram sozinhas nos projetos.</p><Botao tipo="pri" onClick={() => ir('/ambiente/novo')}>Adicionar cômodo</Botao></Vazio>}
     <div className="atalhos"><Link a="/estoque" className="at"><Icone n="caixa" /><strong>Estoque</strong><span>{inventory.length ? `${inventory.length} ${inventory.length > 1 ? 'itens' : 'item'}` : 'Sobras, ferramentas e produtos'}</span></Link><Link a="/manutencao" className="at"><Icone n="agenda" /><strong>Manutenção</strong><span>{venc.length ? `${venc.length} para esta semana` : maintenance.length ? 'Em dia' : 'Lembretes da casa'}</span></Link><Link a="/projetos" className="at"><Icone n="planta" /><strong>Projetos</strong><span>{projects.length || 'Nenhum'}</span></Link><Link a="/solucoes" className="at"><Icone n="certo" /><strong>Problemas resolvidos</strong><span>O que funcionou antes</span></Link></div></>
 }
 
@@ -31,7 +38,7 @@ export function AmbienteForm({ r }: { r?: Room }) {
   const L = [['largura', 'Largura', 'De parede a parede, no piso.'], ['profundidade', 'Profundidade', 'O outro lado.'], ['altura', 'Altura', 'Do chão ao teto.']] as const
   const salva = async () => {
     const w = m.largura.valor ?? 3000, d = m.profundidade.valor ?? 3000, h = m.altura.valor ?? 2500, em = agora(), nm = nome.trim() || nomeLocal(tipo)
-    const n: Room = r ? { ...r, nome: nm, tipo, andar, ...m, ...x, cena: { ...r.cena, w, d, h }, atualizadoEm: em } : { id: uid(), nome: nm, tipo, andar, ...m, ...x, cena: { w, d, h, itens: [] }, fatos: [], fotoIds: [], demo: false, criadoEm: em, atualizadoEm: em }
+    const n: Room = r ? { ...r, nome: nm, tipo, andar, ...m, ...x, cena: { ...r.cena, w, d, h }, ...(r.espaco ? { espaco: { ...redimensionar(r.espaco as Montagem, w, d, h), real: { ...(r.espaco as Montagem).real!, tipo, conferidas: [m.largura, m.profundidade, m.altura].every(q => q.verificacao === 'confirmada') } } } : {}), atualizadoEm: em } : { id: uid(), nome: nm, tipo, andar, ...m, ...x, cena: { w, d, h, itens: [] }, fatos: [], fotoIds: [], demo: false, criadoEm: em, atualizadoEm: em }
     if (await salvar('rooms', n)) { avisar('Cômodo salvo.'); ir(`/ambiente/${n.id}`, true) }
   }
   return <><Topo titulo={r ? `Editar ${r.nome}` : 'Novo cômodo'} volta="/casa" /><form className="pilha" onSubmit={e => { e.preventDefault(); void salva() }}><div className="grade2"><Opcao nome="Que lugar é?" valor={tipo} set={setT} op={LOCAIS.filter(l => l.id !== 'casa').map(l => ({ v: l.id, nome: l.nome }))} /><Texto nome="Nome" valor={nome} set={setN} max={60} exemplo={nomeLocal(tipo)} /></div>
@@ -40,6 +47,15 @@ export function AmbienteForm({ r }: { r?: Room }) {
     <div className="rodape-f"><Botao submit tipo="pri" largo>Salvar cômodo</Botao></div></form></>
 }
 const TF: Record<Fact['tipo'], string> = { tinta: 'Tinta ou cor', material: 'Material', aparelho: 'Aparelho', garantia: 'Garantia', instalacao: 'Instalação', historico: 'Histórico', nota: 'Observação' }
+/** O espaço de verdade em 3D, com o que existe e o que falta conferir. */
+function VerEspaco({ r }: { r: Room }) {
+  const g = r.espaco as Montagem, api = useRef<PalcoRef>(null), [cob, setCob] = useState(false), [sel, setSel] = useState<string | null>(null), m = g.mods.find(x => x.id === sel), pts = conferir(g).filter(p => p.nivel !== 'bom'), falta = [...(g.real!.conferidas ? [] : ['Medir com trena e confirmar']), ...(g.mods.some(x => x.t === 'ponto-agua') ? [] : ['Marcar onde chega a água']), ...g.real!.duvidas]
+  return <><div className="pal-g"><Suspense fallback={<Ponte />}><PalcoVista g={g} coberta={cob} sel={sel} tocar={setSel} capa={r.capa} api={api} rotulo={`${r.nome} em 3D`} /></Suspense><div className="pal-b">{g.cobertura !== 'nenhuma' && <Botao icone="telhado" pressionado={!cob} rotulo={cob ? 'Tirar a cobertura' : 'Pôr a cobertura'} onClick={() => setCob(!cob)} />}</div></div>
+    <div className="seg vistas" role="group" aria-label="Ponto de vista">{(['geral', 'frente', 'dentro', 'cima'] as const).map(v => <button type="button" key={v} onClick={() => api.current?.ver(v)}>{{ geral: 'Geral', frente: 'De frente', dentro: 'Por dentro', cima: 'De cima' }[v]}</button>)}</div>
+    <p className="ajuda" role="status">{m ? `${nomeMod(m)}: ${onde(m, g)}. ${medida(dims(m).w)} de largura, ${medida(dims(m).h)} de altura.` : 'Toque em algo para ver a medida.'}</p>
+    <Botao tipo="terra" icone="seta" largo onClick={() => ir(`/ideias/${r.id}`)}>O que dá para fazer aqui</Botao><Botao icone="editar" largo onClick={() => ir(`/espaco/${r.id}`)}>Mudar medidas e o que existe</Botao>
+    {(falta.length > 0 || pts.length > 0) && <Aviso titulo="Ainda falta conferir"><ul>{[...falta, ...pts.map(p => p.texto)].map(x => <li key={x}>{x}</li>)}</ul></Aviso>}<details><summary>Planta com medidas</summary><PlantaCotada g={g} ids={[]} titulo={r.nome} /></details></>
+}
 export function Ambiente({ id, modo }: { id: string; modo?: string }) {
   const r = useEstado(e => e.rooms.find(x => x.id === id)), projetos = useEstado(e => e.projects), ps = projetos.filter(p => p.roomId === id), man = useEstado(e => e.maintenance), [f, setF] = useState<Fact | null>(null), hist = useHistorico<Component[]>(r?.cena.itens ?? [], v => void mudarAmbiente(id, x => ({ ...x, cena: { ...x.cena, itens: v } })))
   if (!r) return <><Topo titulo="Cômodo não encontrado" volta="/casa" /><Botao onClick={() => ir('/casa')}>Minha casa</Botao></>
@@ -47,9 +63,9 @@ export function Ambiente({ id, modo }: { id: string; modo?: string }) {
   const it = r.cena.itens, tem = r.largura.valor && r.profundidade.valor
   if (modo === 'croqui') return <><Topo titulo={`Croqui: ${r.nome}`} sub="Desenhe o que já existe. Arraste com o dedo." volta={`/ambiente/${id}`} /><Editor cena={r.cena} de={c => c.layer === 'existente' ? 'existente' : 'novo'} pode={() => true} layerNovo="existente" hist={hist} mover={(i, p) => hist.mudar(it.map(x => x.id === i ? { ...x, ...p } : x))} mudar={(i, p) => hist.mudar(it.map(x => x.id === i ? { ...x, ...p } : x))} incluir={c => hist.mudar([...it, c])} tirar={i => hist.mudar(it.filter(x => x.id !== i))} /></>
   return <><Topo titulo={r.nome} sub={<>{nomeLocal(r.tipo)}{r.andar && ` · ${r.andar}`} <NomeDemo d={r.demo} /></>} volta="/casa" acoes={<Botao icone="editar" onClick={() => ir(`/ambiente/${id}/editar`)}>Editar</Botao>} /><div className="pilha">
-    <section className="amb"><Perspectiva cena={r.cena} de={c => c.layer === 'existente' ? 'existente' : 'novo'} rotulo={`Desenho de ${r.nome}`} />{!tem && <p className="ajuda">Tamanho provisório: faltam medidas.</p>}<Botao icone="planta" onClick={() => ir(`/ambiente/${id}/croqui`)}>{it.length ? 'Abrir croqui' : 'Desenhar o que existe'}</Botao></section>
+    {r.espaco ? <VerEspaco r={r} /> : <><section className="amb"><Perspectiva cena={r.cena} de={c => c.layer === 'existente' ? 'existente' : 'novo'} rotulo={`Desenho de ${r.nome}`} />{!tem && <p className="ajuda">Tamanho provisório: faltam medidas.</p>}<Botao tipo="terra" icone="cubo" largo onClick={() => ir(`/espaco/${id}`)}>Desenhar em 3D, com medidas</Botao><Botao icone="planta" largo onClick={() => ir(`/ambiente/${id}/croqui`)}>{it.length ? 'Abrir croqui simples' : 'Desenhar o que existe'}</Botao></section></>}
     <ul className="fatos">{([['Largura', r.largura], ['Profundidade', r.profundidade], ['Altura', r.altura]] as const).map(([n, m]) => <li key={n}><span>{n}</span><strong>{m.valor ? metros(m.valor) : 'Não medida'}</strong><Procedencia o={m.origem} v={m.verificacao} /></li>)}{([['Piso', r.piso], ['Paredes', r.paredes], ['Teto', r.forro], ['Não pode mudar', r.naoPodeMudar], ['Restrições', r.restricoes], ['Ainda não se sabe', r.desconhecido]] as const).filter(x => x[1]).map(([n, v]) => <li key={n}><span>{n}</span><strong>{v}</strong></li>)}</ul>
-    <Botao tipo="terra" icone="mais" largo onClick={() => ir(`/explorar?local=${r.tipo}&tipo=modelo`)}>Planejar algo aqui</Botao>
+    {!r.espaco && <Botao icone="mais" largo onClick={() => ir(`/explorar?local=${r.tipo}&tipo=modelo`)}>Planejar algo aqui</Botao>}
     <section><div className="linha entre"><h2>O que você sabe</h2><Botao icone="mais" onClick={() => setF({ id: uid(), tipo: 'tinta', titulo: '', valor: '', origem: 'usuario', verificacao: 'aproximada', data: agora() })}>Anotar</Botao></div>{r.fatos.length ? <ul className="lin">{r.fatos.map(x => <li key={x.id}>{x.fotoId && <Foto id={x.fotoId} />}<button type="button" className="lin-b" onClick={() => setF(x)}><strong>{x.titulo}</strong><span>{x.valor}</span><small>{TF[x.tipo]} · <Procedencia o={x.origem} v={x.verificacao} /> · {dataBR(x.data)}</small></button></li>)}</ul> : <p className="ajuda">Guarde o código da tinta, o modelo da torneira, a data da garantia. Depois é só perguntar na busca.</p>}</section>
     <section><h2>Fotos</h2>{r.fotoIds.length > 0 && <div className="fotos">{r.fotoIds.map(x => <Foto key={x} id={x} />)}</div>}<PegarFoto pronto={x => void mudarAmbiente(id, y => ({ ...y, fotoIds: [...y.fotoIds, x] }))} /></section>
     {ps.length > 0 && <section><h2>Projetos aqui</h2><div className="cps">{ps.map(p => <CartaoProjeto key={p.id} p={p} />)}</div></section>}{man.some(m => m.roomId === id) && <section><h2>Manutenção</h2><Lembretes ms={man.filter(m => m.roomId === id)} /></section>}

@@ -4,6 +4,7 @@ import { medida, num } from '../domain/util'
 import { nomeAcab } from './acabamentos'
 import { base, dims, planta, tipo, type Servico } from './modulos'
 import { conferir, ladoDe } from './regras'
+import { planoObra } from './obra'
 import { LADOS, type Mod, type Montagem } from './tipos'
 const T = (x: Partial<TaskNode> & Pick<TaskNode, 'id' | 'fase' | 'titulo' | 'objetivo' | 'acoes'>): TaskNode => ({ depende: [], componentes: [], materiais: [], params: [], risco: 'baixo', ...x })
 const LADO = { fundo: 'fundo', dir: 'direita', frente: 'frente', esq: 'esquerda' }
@@ -16,6 +17,7 @@ const lista = (xs: Mod[], max = 14) => { const a = [...new Set(xs.map(item))]; r
 export function areaTelhado(g: Montagem) { const b = 1040, k = g.cobertura === 'uma' ? Math.hypot(1, .16) : g.cobertura === 'sape' ? Math.hypot(1, .85) : Math.hypot(1, .38); return ['nenhuma', 'laje', 'pergolado'].includes(g.cobertura) ? 0 : (g.w + b) * (g.d + b) / 1e6 * k }
 export function areasParede(g: Montagem) { const o = { parede: 0, destaque: 0 }; for (const l of LADOS) { if (g.paredes[l] === 'nao') continue; const L = l === 'fundo' || l === 'frente' ? g.w : g.d, H = g.paredes[l] === 'meia' ? 1000 : g.h, v = g.paredes[l] === 'meia' ? 0 : g.mods.filter(m => tipo(m.t)?.onde === 'vao' && ladoDe(m.rot) === l).reduce((s, m) => s + dims(m).w * dims(m).h, 0); o[g.destaque === l ? 'destaque' : 'parede'] += Math.max(0, L * H - v) / 1e6 } return o }
 export function planoMontagem(g: Montagem, sinais: string[] = []): Plan {
+  if (g.real) return planoObra(g, sinais)
   const ms = g.mods.filter(m => tipo(m.t)), com = (s: Servico) => ms.filter(m => tipo(m.t)!.serv.includes(s)), ids = (xs: Mod[]) => xs.map(m => m.id), dentro = g.base === 'interno', fogo = ms.filter(m => tipo(m.t)!.fogo), agua = ms.filter(m => tipo(m.t)!.agua), pontos = conferir(g), erros = pontos.filter(p => p.nivel === 'erro')
   const propostos: Component[] = ms.map(m => { const p = planta(m), q = dims(m), t = tipo(m.t)!; return { id: m.id, nome: t.nome, kind: t.onde === 'vao' ? m.t === 'janela' ? 'janela' : 'porta' : t.grupo === 'Luz e ar' ? 'luz' : t.agua ? 'pia' : m.t.startsWith('geladeira') ? 'geladeira' : t.fogo ? 'fogao' : t.id.startsWith('bancada') ? 'bancada' : t.grupo === 'Jardim' ? 'vaso' : 'movel', x: p.x, y: p.y, z: base(m, g), w: q.w, d: q.d, h: q.h, rot: m.rot, layer: 'proposta', protegido: false, nota: '' } })
   const ts: TaskNode[] = [], ultimo: string[] = []; const poe = (t: TaskNode) => { ts.push(t); ultimo.push(t.id) }

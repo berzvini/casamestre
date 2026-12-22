@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { zInventoryItem, zMaintenance, zPhotoMeta, zProject, zRoom, zSettings, zSolution } from './types'
-export const FORMATO = 2
+export const FORMATO = 3
 const zFoto = zPhotoMeta.extend({ dados: z.string().regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]*$/) })
 export const zBackup = z.object({
   app: z.literal('casamestre'), formato: z.number().int().positive(), data: z.string(),

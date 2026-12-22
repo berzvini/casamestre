@@ -7,7 +7,8 @@ import { modelo } from '../domain/templates'
 import { situacao } from '../domain/manutencao'
 import { cenaDoProjeto, proxima, progresso } from '../domain/compiler'
 import { plano } from '../domain/project'
-import { agora, dataBR, uid } from '../domain/util'
+import { DESEJOS } from '../montagem/ideias'
+import { agora, dataBR, medida, uid } from '../domain/util'
 import type { Project, Solution } from '../domain/types'
 import { Aviso, Botao, Busca, Confirmar, Link, Opcao, PainelRisco, Texto, Topo, Vazio, temDitado, useDitado } from '../components/ui'
 import { Icone } from '../components/icons'
@@ -32,11 +33,18 @@ function Vitrine() {
     <div className="amb-g">{cs.map(c => <Link key={c.id} a={`/modelos?cat=${c.id}`}><img src={capa(c.ps[1]?.id ?? c.ps[0].id)} alt="" loading="lazy" /><span><strong>{c.nome}</strong><small>{c.ps.length} modelos</small></span></Link>)}</div></section>
     <Link a="/montar/novo" className="zero"><Icone n="camadas" t={30} /><span><strong>Montar do meu jeito</strong><span>Diga o tamanho e encaixe pia, churrasqueira, armários…</span></span><Icone n="seta" /></Link></>
 }
+/** Porta de entrada: o lugar de verdade da pessoa. */
+function Lugar() {
+  const rs = useEstado(e => e.rooms), r = rs.filter(r => r.espaco).sort((a, b) => b.atualizadoEm.localeCompare(a.atualizadoEm))[0]
+  if (!r) return <section className="lugar vazio-l"><img src="./meu-espaco.webp" alt="" width={720} height={440} /><div><h2>Comece pelo lugar que você tem</h2><p>Ponha as medidas, portas, degraus e o que já existe. O app mostra onde cabe pia, balcão ou fogão, e como fazer.</p><Botao tipo="terra" icone="planta" onClick={() => ir('/espaco/novo')}>Desenhar meu espaço</Botao></div></section>
+  return <section className="lugar"><Link a={`/ambiente/${r.id}`}>{r.capa && <img src={r.capa} alt="" width={640} height={480} />}<span><strong>{r.nome}</strong><small>Seu espaço, {medida(r.espaco!.w)} × {medida(r.espaco!.d)}</small></span></Link><div className="desejos curto">{DESEJOS.slice(0, 5).map(d => <Link key={d.id} a={`/ideias/${r.id}?quero=${d.id}`}><img src={`./modulos/${d.img}.webp`} alt="" width={240} height={180} /><strong>{d.nome}</strong></Link>)}</div><Botao tipo="terra" icone="seta" largo onClick={() => ir(`/ideias/${r.id}`)}>O que dá para fazer aqui</Botao></section>
+}
 export function Inicio() {
   const { projects, maintenance, rooms, settings } = useEstado(e => e), at = projects.filter(p => p.estado === 'ativo').sort((a, b) => b.atualizadoEm.localeCompare(a.atualizadoEm)), venc = maintenance.filter(m => situacao(m).estado !== 'emdia'), vistos = settings.vistos.map(v => guia(v.slice(5))).filter(Boolean).slice(0, 3), novo = !projects.length && !rooms.length, [c, setC] = useState(false)
   const semBackup = projects.length > 0 && !projects.every(p => p.demo) && (!settings.ultimoBackup || Date.now() - Date.parse(settings.ultimoBackup) > 14 * 864e5)
   return <><header className="ini"><h1 tabIndex={-1}>{at.length ? 'Vamos continuar?' : 'O que vamos resolver em casa?'}</h1><Busca exemplo="Ex.: derrubei café no sofá" aoBuscar={t => ir(`/explorar?q=${encodeURIComponent(t)}`)} /></header>
     {at[0] && <Agora p={at[0]} />}
+    <Lugar />
     <Vitrine />
     <div className="atalhos tres"><Link a="/resolver" className="at t"><Icone n="alerta" /><strong>Resolver agora</strong><span>Mancha, vazamento, porta</span></Link><Link a="/casa" className="at"><Icone n="planta" /><strong>Minha casa</strong><span>Medidas, estoque, cuidados</span></Link><Link a="/ferramentas" className="at"><Icone n="calc" /><strong>Calcular</strong><span>Tinta, piso, energia</span></Link></div>
     <div className="linha"><Link a="/criar" className="bt sec"><Icone n="lista" t={20} />Plano sob medida</Link><Link a="/assistente" className="bt sec"><Icone n="conversa" t={20} />Assistente</Link></div>

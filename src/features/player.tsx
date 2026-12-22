@@ -47,6 +47,7 @@ export function Player(p: PlayerProps) {
     <Termos ids={e.termos} />
     {e.espera && <Relogio id={e.id} rotulo={e.espera} />}
     {!!e.observar?.length && <section className="observar"><h2>Pode avançar quando</h2><ul>{e.observar.map(x => <li key={x}>{x}</li>)}</ul></section>}
+    {!!e.erros?.length && <section className="erros"><h2><Icone n="alerta" />Erros comuns aqui</h2>{e.erros.map(x => <details key={x.t}><summary>{x.t}</summary><dl><dt>Como evitar</dt><dd>{x.evite}</dd><dt>Como perceber</dt><dd>{x.sinal}</dd><dt>Se já aconteceu</dt><dd>{x.corrija}</dd></dl></details>)}</section>}
     {!!e.parar?.length && <section className="parar"><h2><Icone n="pare" />Pare se</h2><ul>{e.parar.map(x => <li key={x}>{x}</li>)}</ul></section>}
     {e.licao && licao(e.licao) && <Link a={`/treino/${e.licao}`} className="lk">Pratique primeiro: {licao(e.licao)!.titulo.toLowerCase()}</Link>}
     {p.extra}

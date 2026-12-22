@@ -13,7 +13,7 @@ export const ACABAMENTOS: Acabamento[] = [
   a('telha-ceramica', 'Telha cerâmica', '#B9613E', 'telha'), a('telha-cinza', 'Telha de concreto cinza', '#6E7071', 'telha'), a('telha-branca', 'Telha clara', '#DDD5C5', 'telha')
 ]
 export const acabamento = (id: string) => ACABAMENTOS.find(x => x.id === id)
-export const nomeAcab = (id: string) => acabamento(id)?.nome ?? id
+export const nomeAcab = (id: string) => id.startsWith('foto:') ? 'Foto do lugar' : acabamento(id)?.nome ?? id
 export const NOME_SLOT: Record<Slot, string> = { parede: 'Paredes', destaque: 'Parede de destaque', piso: 'Piso', tampo: 'Tampos e bancadas', movel: 'Móveis', revest: 'Revestimento', metal: 'Metais', tecido: 'Tecidos', pilar: 'Pilares e vigas', telha: 'Telhas' }
 const e = (parede: string, destaque: string, piso: string, tampo: string, movel: string, revest: string, metal: string, tecido: string, pilar: string, telha: string): Acab => ({ parede, destaque, piso, tampo, movel, revest, metal, tecido, pilar, telha })
 /** Combinações prontas. Valem para qualquer modelo. */

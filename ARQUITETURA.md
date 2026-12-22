@@ -20,6 +20,8 @@ React + TypeScript estrito + Vite. Sem servidor. Rotas por hash e base relativa.
 - **Uma cena só.** Planta, frente, perspectiva e 3D leem a mesma `Scene`. O 3D é carregado apenas quando aberto; sem WebGL, fica a perspectiva.
 - **Plano é derivado.** O projeto guarda parâmetros; `compilar()` gera etapas, materiais e desenho. Mudar medida mostra a diferença, cria versão e marca etapas feitas para rever.
 - **Montagem.** Projeto do Montador guarda o desenho (`montagem`) e cada versão dele; `planoMontagem()` gera etapas, quantidades e quem faz. Fogo, gás, água, elétrica e estrutura sempre viram etapa de profissional.
+- **Espaço real.** O cômodo guarda `espaco` (uma `Montagem` com `real`). Módulo `fixo` já existe; `sai` vai ser retirado; o resto é a obra. `ideias.ts` testa posições e pontua usando `conferir()`; `obra.ts` monta as etapas; `erros.ts` traz os erros por etapa; `alvenaria.ts` é a única conta de blocos, usada no 3D, na compra e no texto.
+- **Projeto copia o espaço.** Mudou o cômodo, `espacoMudou()` avisa e `comEspacoAtual()` atualiza com nova versão.
 - **Todo ambiente pronto passa por `conferir()`** sem erro nem aviso; o teste falha se um modelo novo não passar. As distâncias são recomendações usuais, não norma.
 - **Imagens saem do próprio 3D.** Mudou módulo ou modelo: `npx vite --port 5199` e `node scripts/miniaturas.mjs`. `estudio.html` só existe em desenvolvimento.
 - **Ids de etapa são estáveis.** Renomear um id quebra o progresso salvo de quem usa o app.

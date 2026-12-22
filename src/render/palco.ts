@@ -6,7 +6,7 @@ import { aoMudar, limparMateriais, material, sorteio } from './texturas'
 import type { Lado, Mod, Montagem, Slot } from '../montagem/tipos'
 import { LADOS, SLOTS } from '../montagem/tipos'
 import { planta, base, dims, tipo } from '../montagem/modulos'
-import { ALV, baseAlvenaria, espTampo } from '../montagem/alvenaria'
+import { ALV, TC, baseAlvenaria, concreto, espTampo } from '../montagem/alvenaria'
 import { assentar, ladoDe, vaza } from '../montagem/regras'
 
 const ESP = 130, K = .001
@@ -67,9 +67,17 @@ let sombraTex: T.CanvasTexture | null = null
 function sombra(w: number, d: number, f = .5): T.Mesh { if (!sombraTex) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d')!; x.filter = 'blur(11px)'; x.fillStyle = '#000'; x.fillRect(26, 26, 76, 76); sombraTex = new T.CanvasTexture(c) } const m = new T.Mesh(new T.PlaneGeometry((w + 340) * K * 1.02, (d + 340) * K * 1.02), new T.MeshBasicMaterial({ map: sombraTex, transparent: true, opacity: f, depthWrite: false, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.y = .004; m.renderOrder = 1; return m }
 
 /* ---------- montagem de um módulo ---------- */
+/** Fôrma (4), malha de ferro (5) e concreto fresco (6), com as medidas do plano. */
+function tampoArmado(o: Obra, m: Mod, g: Montagem, b: ReturnType<typeof baseAlvenaria>, f: number) {
+  const { w, d } = dims(m), c = concreto(m, g), y = b.alvo, x = b.muros.filter(u => u.nome.startsWith('Apoio')).map(u => u.x).sort((p, q) => p - q), e = b.muros.at(-1)!.w, bar = (p: number, q: number, z0: number, z1: number, h: number) => o.tb('@ferro', [[p, h, z0], [q, h, z1]], 5, false), q = c.cuba, fx = [q.x - q.w / 2 - 25, q.x + q.w / 2 + 25], fz = [25 - q.d / 2 - 25, 25 + q.d / 2 + 25]
+  for (let i = 1; i < x.length; i++) { const v = x[i] - x[i - 1] - e, X = (x[i] + x[i - 1]) / 2; o.cx('freijo', X, y - 18, 0, v, 18, d); const n = Math.max(1, Math.ceil(v / 500)); for (let k = 0; k < n; k++) for (const z of [-d * .3, d * .3]) { const a = X - v / 2 + (k + .5) * v / n; o.cx('carvalho', a, 0, z, 70, y - 88, 45); if (!k) o.cx('carvalho', X, y - 88, z, v - 6, 70, 45) } }
+  o.cx('carvalho', 0, y - 40, d / 2 + 12, w + 48, TC + 40, 24); for (const k of [-1, 1]) o.cx('carvalho', k * (w / 2 + 12), y - 40, 0, 24, TC + 40, d); if (c.pia) o.cx('@branco', q.x, y, 25, q.w, TC + (f > 5 ? 6 : 0), q.d, 30)
+  if (f === 5) { for (let i = 0; i < c.nl; i++) { const z = -c.P / 2 + c.P * i / (c.nl - 1); if (c.pia && z > fz[0] && z < fz[1]) { bar(-c.L / 2, fx[0], z, z, y + 28); bar(fx[1], c.L / 2, z, z, y + 28) } else bar(-c.L / 2, c.L / 2, z, z, y + 28) } for (let i = 0; i < c.nc; i++) { const X = -c.L / 2 + c.L * i / (c.nc - 1); if (c.pia && X > fx[0] && X < fx[1]) { bar(X, X, -c.P / 2, fz[0], y + 38); bar(X, X, fz[1], c.P / 2, y + 38) } else bar(X, X, -c.P / 2, c.P / 2, y + 38) } }
+  if (f === 6) { if (!c.pia) o.cx('@umido', 0, y, 0, w, TC, d); else { o.cx('@umido', (-w / 2 + q.x - q.w / 2) / 2, y, 0, q.x - q.w / 2 + w / 2, TC, d); o.cx('@umido', (w / 2 + q.x + q.w / 2) / 2, y, 0, w / 2 - q.x - q.w / 2, TC, d); o.cx('@umido', q.x, y, (-d / 2 + 25 - q.d / 2) / 2, q.w, TC, 25 - q.d / 2 + d / 2); o.cx('@umido', q.x, y, (d / 2 + 25 + q.d / 2) / 2, q.w, TC, d / 2 - 25 - q.d / 2) } }
+}
 function fazFase(m: Mod, g: Montagem, f: number): T.Group {
   const o = new Obra(), { w, d, h } = dims(m), s = (x: Slot) => m.ac?.[x] ?? g.ac[x], q = 45; for (const k of [-1, 1]) { o.cx('@marca', 0, 3, k * (d / 2 - q / 2), w, 5, q); o.cx('@marca', k * (w / 2 - q / 2), 3, 0, q, 5, d) }
-  if (ALV.has(m.t)) { const b = baseAlvenaria(m, g); if (!f) for (const u of b.muros) o.cx('@marca', u.x, 6, u.z, u.w, 4, u.d); else { const ate = f === 1 ? Math.max(1, Math.floor(b.fiadas / 2)) : b.fiadas; for (const p of b.pecas) if (p.fiada < ate) o.cx(p.fiada % 2 ? 'ceramica' : '@refrat', p.x, p.y, p.z, p.w, p.h, p.d, 3); const alt = ate * (b.pecas[0].h + 10); for (const u of b.muros) o.cx('cimento', u.x, 2, u.z, Math.max(8, u.w - 12), alt - 4, Math.max(8, u.d - 12)); if (f > 1 && b.sobra > 4) for (const u of b.muros) o.cx('cimento', u.x, alt, u.z, u.w, b.alvo - alt, u.d); if (f > 2) o.cx(s('tampo'), 0, b.alvo, 0, w, espTampo(m), d, 5) } }
+  if (ALV.has(m.t)) { const b = baseAlvenaria(m, g); if (!f) for (const u of b.muros) o.cx('@marca', u.x, 6, u.z, u.w, 4, u.d); else { const ate = f === 1 ? Math.max(1, Math.floor(b.fiadas / 2)) : b.fiadas; for (const p of b.pecas) if (p.fiada < ate) o.cx(p.fiada % 2 ? 'ceramica' : '@refrat', p.x, p.y, p.z, p.w, p.h, p.d, 3); const alt = ate * (b.pecas[0].h + 10); for (const u of b.muros) o.cx('cimento', u.x, 2, u.z, Math.max(8, u.w - 12), alt - 4, Math.max(8, u.d - 12)); if (f > 1 && b.sobra > 4) for (const u of b.muros) o.cx('cimento', u.x, alt, u.z, u.w, b.alvo - alt, u.d); if (f === 3 || f > 6) o.cx(s('tampo'), 0, b.alvo, 0, w, espTampo(m, g), d, 5); if (f > 3 && f < 7) tampoArmado(o, m, g, b, f) } }
   void h; const G = o.fim(); G.name = m.id; posicionar(G, m, g); return G
 }
 export function fazModulo(m: Mod, g: Montagem): { grupo: T.Group; luzes: T.Vector4[] } {

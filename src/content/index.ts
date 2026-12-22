@@ -1,3 +1,4 @@
+import { AULAS } from './aulas'
 import type { Doc } from '../domain/search'
 import type { Room, InventoryItem } from '../domain/types'
 import { TEMPLATES } from '../domain/templates'
@@ -11,6 +12,7 @@ import { nomeCat, nomeLocal } from './taxonomia'
 
 export const guia = (id: string) => GUIAS.find(g => g.id === id)
 export const DOCS: Doc[] = [
+  ...AULAS.map((a): Doc => ({ id: `aula:${a.id}`, tipo: 'licao', titulo: a.titulo, resumo: a.resumo, tags: ['tutorial', 'imagens', 'como fazer', ...a.quadros.map(q => q.f.replace('-', ' '))], rota: `/aula/${a.id}` })),
   ...PROBLEMAS.map((p): Doc => ({ id: `problema:${p.id}`, tipo: 'problema', titulo: p.titulo, resumo: p.resumo, tags: p.tags, rota: `/resolver/${p.id}` })),
   ...PRONTOS.map((p): Doc => ({ id: `pronto:${p.id}`, tipo: 'modelo', titulo: p.nome, resumo: p.resumo, tags: [...p.tags, CATS.find(c => c.id === p.cat)!.nome, 'modelo pronto', '3d'], rota: `/pronto/${p.id}` })),
   ...TEMPLATES.map((t): Doc => ({ id: `modelo:${t.id}`, tipo: 'modelo', titulo: t.titulo, resumo: t.resumo, tags: [...t.tags, nomeCat(t.categoria), ...t.locais.map(nomeLocal)], rota: `/modelo/${t.id}` })),

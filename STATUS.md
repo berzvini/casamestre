@@ -7,6 +7,10 @@ Atualizado em 22/12/2026.
 - **Meu espaço:** a pessoa mede o lugar real em 8 partes (lados, portas, degraus, o que existe, água, luz, gás, sinais de risco), com 3D ao vivo e rascunho guardado.
 - **O que dá para fazer:** 14 desejos (pia, balcão, fogão e outros) avaliados nesse espaço, com lugares ordenados, motivos, cuidados e "não cabe porque".
 - **Plano no espaço real:** só o que é novo, com 3D por etapa, planta cotada, vista da base, contagem de blocos e 58 erros comuns filtrados pela obra.
+- **Estilo primeiro:** na sugestão, a pessoa escolhe um dos 7 estilos ou o material de cada parte e vê o 3D mudar.
+- **Tampo de concreto feito na obra:** bancada de tijolo com vão de até 90 cm. Confirmação do profissional, fôrma, ferro, amarração, concreto, cura, desforma e selador, com 3D e quantidades por etapa.
+- **Imagens:** 167 figuras próprias (`public/figuras`). No plano feito no espaço da pessoa, cada tipo de ação tem figura. 18 tutoriais em `/aulas`.
+- **Ferramentas:** ficha com imagem, uso e saída para quem não tem. Proteção pessoal não tem substituto. O que a pessoa marca vale para todos os projetos.
 - 52 ambientes prontos em 3D realista, 83 módulos, 53 acabamentos, 7 estilos, luz de dia e de noite.
 - Montador: paredes prontas, encaixe automático, arrastar, medidas, materiais por peça, desfazer, conferência de espaço, rascunho recuperado.
 - Desenho vira projeto com etapas, quantidades, briefing e versões.
@@ -20,6 +24,8 @@ Atualizado em 22/12/2026.
 
 ## Limites conhecidos
 
+- Tampo de concreto: 6 cm, ferro de 6,3 mm a cada 15 cm e cobrimento de 2,5 cm são ponto de partida, sem cálculo. A etapa do profissional trava a fôrma. Prazo de cura e de escora não é informado: nenhuma fonte oficial foi lida.
+- Os 61 guias antigos e os planos dos ambientes prontos ainda têm poucas figuras; só os planos no espaço da pessoa têm figura por ação.
 - O espaço é um retângulo. Planta em L ou parede inclinada: use o maior retângulo e marque o resto como "Outra coisa fixa". A diferença das diagonais vira aviso, não muda o desenho.
 - O 3D foi medido só com vídeo por software. As distâncias conferidas são recomendações usuais; estrutura, chaminé, gás, água e elétrica não são calculadas.
 - Assistente é busca por regras, não IA. O contrato em `src/ai` não está ligado a provedor nem à interface.
@@ -30,7 +36,7 @@ Atualizado em 22/12/2026.
 
 ## Próximos passos
 
-1. Uma pessoa da área revisar `src/montagem/obra.ts` e `erros.ts`: são cuidados usuais, sem revisão profissional.
+1. Uma pessoa da área revisar `src/montagem/obra.ts`, `erros.ts`, `src/content/aulas.ts` e `ferramentas.ts`: são cuidados usuais, sem revisão profissional.
 1. Testar num Android real, principalmente a fluidez do 3D em aparelhos simples.
 2. Ler NR-10, NR-35 e outras fontes oficiais e registrar a data em `src/content/fontes.ts`.
 3. Ampliar guias por categoria, com revisão de profissionais.

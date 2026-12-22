@@ -18,7 +18,7 @@ export function PlantaCotada({ g, ids, titulo = 'Planta com medidas' }: { g: Mon
 }
 /** Vista de frente da base, com apoios, vãos, fiadas e alturas. */
 export function Elevacao({ m, g }: { m: Mod; g: Montagem }) {
-  const { w, h } = dims(m), B = baseAlvenaria(m, g), b = blocoDe(g), s = Math.max(w, h * 1.4) / 24, P = s * 3.6, e = espTampo(m), X = (x: number) => x + w / 2, ap = B.muros.filter(u => u.nome.startsWith('Apoio')).sort((a, c) => a.x - c.x), Y = (y: number) => h - y
+  const { w, h } = dims(m), B = baseAlvenaria(m, g), b = blocoDe(g), s = Math.max(w, h * 1.4) / 24, P = s * 3.6, e = espTampo(m, g), X = (x: number) => x + w / 2, ap = B.muros.filter(u => u.nome.startsWith('Apoio')).sort((a, c) => a.x - c.x), Y = (y: number) => h - y
   return <figure className="planta-c"><svg viewBox={`${-P} ${-s * 1.5} ${w + P * 1.6} ${h + P * 1.35}`} role="img" aria-label={`Base vista de frente: ${ap.length} apoios, ${B.fiadas} fiadas, altura final ${trena(h)}`}>
     {ap.map(u => Array.from({ length: B.fiadas }, (_, k) => <rect key={u.nome + k} className="pc-bloco" x={X(u.x) - b.e / 2} y={Y(k * (b.h + b.j) + b.j + b.h)} width={b.e} height={b.h} />))}{B.sobra > 4 && ap.map(u => <rect key={u.nome} className="pc-mur" x={X(u.x) - b.e / 2} y={Y(B.alvo)} width={b.e} height={B.sobra} />)}
     <rect className="pc-on" x={0} y={0} width={w} height={e} /><path className="pc-solo" d={`M${-s} ${h}H${w + s}`} />

@@ -77,6 +77,10 @@ export interface Step {
   /** explicação alternativa do botão "Não entendi" */
   ajuda?: string; termos?: string[]; espera?: string; min?: number
   alternativa?: string; ilustra?: string; licao?: string
+  /** tutoriais ilustrados que ensinam o gesto desta etapa */
+  aulas?: string[]
+  /** mostra uma figura em cada ação (planos de obra no espaço da pessoa) */
+  figuras?: boolean
 }
 export interface TaskNode extends Step {
   fase: string; depende: string[]; componentes: string[]; materiais: string[]
@@ -188,6 +192,7 @@ export const zSettings = z.object({
   id: z.literal('config'), experiencia: z.enum(['nunca', 'iniciante', 'intermediario']), tema: z.enum(['auto', 'claro', 'escuro']),
   texto: z.enum(['normal', 'grande', 'enorme']), contraste: z.boolean(), voz: z.string(), favoritos: z.array(z.string()), vistos: z.array(z.string()),
   licoes: z.record(z.string(), z.string()), conversa: z.array(z.object({ de: z.enum(['eu', 'app']), texto: z.string(), ids: z.array(z.string()).optional(), risco: z.string().optional(), data: z.string() })),
+  /** ferramentas: true = tenho, false = não tenho */ tenho: z.record(z.string(), z.boolean()).optional(),
   casaNome: z.string(), ultimoBackup: z.string().optional(), progressoGuia: z.record(z.string(), z.object({ passo: z.number(), checks: z.record(z.string(), z.array(z.number())), feitas: z.array(z.string()) }))
 })
 export type Settings = z.infer<typeof zSettings>

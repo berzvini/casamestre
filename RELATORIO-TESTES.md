@@ -5,8 +5,8 @@ Execução de 22/12/2026, Linux, Node 22, Chromium do Playwright.
 | Conjunto | Resultado |
 |---|---|
 | Tipos (`tsc` estrito) | sem erros |
-| Motor, risco, busca e armazenamento (`npm test`) | 329 de 329 |
-| Navegador real sobre o build (`npm run e2e`) | 22 de 22 |
+| Motor, risco, busca e armazenamento (`npm test`) | 343 de 343 |
+| Navegador real sobre o build (`npm run e2e`) | 23 de 23 |
 
 O teste de navegador serve o app em subpasta, como o GitHub Pages, e cobre: as três jornadas completas com recarga; croqui com arrastar e desfazer; mudança de medida com versão e reavaliação; mistura química bloqueada; SOS; foto com referência; backup, arquivo inválido e restauração; abertura e uso sem rede, incluindo 3D; 39 telas em 360, 390, 768, 1024 e 1440 px sem rolagem lateral; botões com pelo menos 44 px em 360 px; texto enorme com tema escuro; console sem erros.
 
@@ -14,10 +14,13 @@ Também cobre a galeria, a página do modelo (3D, estilo, noite, por dentro), o 
 
 O espaço real é testado sem internet: medir com degrau, janela e churrasqueira, conferir que as medidas gravadas são exatas, receber sugestões, juntar pia e fogão, criar o plano e abrir as etapas. Também: mudar a medida e atualizar o plano, e tirar algo que já existe. No motor, todas as sugestões dos 14 desejos cabem sem conflito e geram plano coerente.
 
-Uma execução anterior teve demora de captura de tela em 390 px, com outros processos usando a máquina. Não se repetiu na execução final.
+A jornada nova escolhe estilo e tampo de concreto sem internet, abre as etapas da base ao selador, confere que toda figura carrega, marca uma ferramenta que falta, vê a saída e abre o tutorial de amarração. No motor: nenhum apoio embaixo da cuba e vão de até 90 cm em todas as larguras de 0,9 a 4 m; quantidades conferidas à mão; ordem das etapas do concreto; toda ação, ferramenta e material com imagem.
+
+Uma execução anterior teve demora de captura de tela em 390 px, e outra em 1440 px, com outros processos usando a máquina. O limite de espera dessas telas subiu para 30 s. Não se repetiu na execução final.
 
 ## Defeitos achados e corrigidos
 
+- **Versão publicada antes:** em bancada de tijolo com pia, um apoio podia ficar embaixo da cuba e o vão podia passar de 90 cm.
 - Gravação em lote com registro inválido deixava parte dos dados salva.
 - Fogão a gás era sugerido encostado na churrasqueira.
 - O desenho da pia cobria uma janela que existe.

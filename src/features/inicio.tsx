@@ -1,3 +1,4 @@
+import { GradeAulas } from './aulas'
 import { useMemo, useState } from 'react'
 import { DOCS, PROBLEMAS, docsDaCasa, guia } from '../content'
 import { problema, riscoQuimico, visiveis, type Resp } from '../content/problemas'
@@ -46,6 +47,7 @@ export function Inicio() {
     {at[0] && <Agora p={at[0]} />}
     <Lugar />
     <Vitrine />
+    <section><div className="linha entre"><h2>Aprenda com imagens</h2><Link a="/aulas" className="lk">Ver todos</Link></div><GradeAulas ids={['medir', 'bloco', 'amarrar', 'concreto', 'revestir', 'nivel']} /></section>
     <div className="atalhos tres"><Link a="/resolver" className="at t"><Icone n="alerta" /><strong>Resolver agora</strong><span>Mancha, vazamento, porta</span></Link><Link a="/casa" className="at"><Icone n="planta" /><strong>Minha casa</strong><span>Medidas, estoque, cuidados</span></Link><Link a="/ferramentas" className="at"><Icone n="calc" /><strong>Calcular</strong><span>Tinta, piso, energia</span></Link></div>
     <div className="linha"><Link a="/criar" className="bt sec"><Icone n="lista" t={20} />Plano sob medida</Link><Link a="/assistente" className="bt sec"><Icone n="conversa" t={20} />Assistente</Link></div>
     {venc.length > 0 && <section><h2>Cuidados desta semana</h2><Lembretes ms={venc.slice(0, 3)} /></section>}

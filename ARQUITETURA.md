@@ -19,6 +19,8 @@ React + TypeScript estrito + Vite. Sem servidor. Rotas por hash e base relativa.
 - **Medidas em milímetros** em todo o modelo. A unidade só existe no campo de digitação.
 - **Uma cena só.** Planta, frente, perspectiva e 3D leem a mesma `Scene`. O 3D é carregado apenas quando aberto; sem WebGL, fica a perspectiva.
 - **Plano é derivado.** O projeto guarda parâmetros; `compilar()` gera etapas, materiais e desenho. Mudar medida mostra a diferença, cria versão e marca etapas feitas para rever.
+- **Figuras.** `src/render/figuras.ts` desenha as cenas; `node scripts/miniaturas.mjs figuras [id]` grava em `public/figuras` (precisa do `vite` na porta 5199). `src/content/figuras.ts` liga o texto da ação à figura por regra; etapa só usa com `figuras: true`. Ação nova sem figura quebra o teste `tutoriais`. A cena não vai para o celular.
+- **Ferramentas.** `src/content/ferramentas.ts` reconhece o nome escrito na etapa. Nome sem ficha quebra o teste. A resposta fica em `settings.tenho`.
 - **Montagem.** Projeto do Montador guarda o desenho (`montagem`) e cada versão dele; `planoMontagem()` gera etapas, quantidades e quem faz. Fogo, gás, água, elétrica e estrutura sempre viram etapa de profissional.
 - **Espaço real.** O cômodo guarda `espaco` (uma `Montagem` com `real`). Módulo `fixo` já existe; `sai` vai ser retirado; o resto é a obra. `ideias.ts` testa posições e pontua usando `conferir()`; `obra.ts` monta as etapas; `erros.ts` traz os erros por etapa; `alvenaria.ts` é a única conta de blocos, usada no 3D, na compra e no texto.
 - **Projeto copia o espaço.** Mudou o cômodo, `espacoMudou()` avisa e `comEspacoAtual()` atualiza com nova versão.

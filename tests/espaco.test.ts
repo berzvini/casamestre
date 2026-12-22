@@ -9,15 +9,9 @@ import { ERROS, errosDe, graves } from '../src/montagem/erros'
 import { invariantes } from '../src/domain/compiler'
 import { projetoMontagem } from '../src/domain/project'
 import { zProject } from '../src/domain/types'
-import { LADOS, zMontagem, type Lado, type Mod, type Montagem } from '../src/montagem/tipos'
+import { quiosque, real } from './quiosque'
+import { LADOS, zMontagem, type Mod, type Montagem } from '../src/montagem/tipos'
 
-const real = { tipo: 'quiosque', muros: {}, conferidas: true, sinais: [], duvidas: [] }
-export function quiosque(): Montagem {
-  const g: Montagem = { ...vazia('aberto', 5000, 3500, 2600), cobertura: 'duas', real: { ...real, muros: { esq: { h: 1000 } } } }; g.paredes = { fundo: 'cheia', dir: 'nao', frente: 'nao', esq: 'meia' }
-  const a = (t: string, l: Lado, e: number, x: Partial<Mod> = {}) => g.mods.push({ ...porEsquerda({ id: t + e, t, x: 0, y: 0, rot: 0, ...x }, g, l, e), fixo: true })
-  a('churrasqueira', 'fundo', 3800, { w: 1000 }); a('ponto-agua', 'fundo', 900); a('ponto-esgoto', 'fundo', 1050); a('janela', 'fundo', 600, { w: 1200 }); a('ponto-gas', 'fundo', 3000)
-  g.mods.push({ id: 'pl', t: 'plataforma', x: 4000, y: 2700, rot: 0, w: 2000, d: 1600, h: 150, fixo: true }); return g
-}
 const mais = (g: Montagem, ...m: Mod[]) => ({ ...g, mods: [...g.mods, ...m] }), txt = (g: Montagem, n?: string) => conferir(g).filter(p => !n || p.nivel === n).map(p => p.texto).join('|')
 describe('espaço real', () => {
   it('é válido, fecha e guarda o que existe', () => { const g = quiosque(); expect(zMontagem.safeParse(g).success).toBe(true); expect(txt(g, 'erro')).toBe('') })
@@ -41,7 +35,7 @@ describe('sugestões', () => {
 })
 describe('base de alvenaria', () => {
   const g = quiosque(), m = porEsquerda({ id: 'b', t: 'bancada-tijolo-pia', x: 0, y: 0, rot: 0, w: 1800 }, g, 'fundo', 0)
-  it('conta conferida à mão: 1,80 m com bloco 9×19×19', () => { const b = baseAlvenaria(m, g); expect(b.alvo).toBe(865); expect(b.fiadas).toBe(4); expect(b.sobra).toBe(65); expect(b.muros).toHaveLength(3); expect(b.vao).toBe(765); /* apoio de 57 cm: fiada par 190+190+170, ímpar 90+190+190+70 */ expect(b.pecas).toHaveLength(3 * (3 + 4 + 3 + 4)) })
+  it('conta conferida à mão: 1,80 m com bloco 9×19×19', () => { const b = baseAlvenaria(m, g); expect(b.alvo).toBe(865); expect(b.fiadas).toBe(4); expect(b.sobra).toBe(65); expect(b.muros).toHaveLength(3); expect(b.vao).toBe(894); /* a cuba vai de -496 a 64: o apoio do meio sai do centro e vai para 129 */ /* apoio de 57 cm: fiada par 190+190+170, ímpar 90+190+190+70 */ expect(b.pecas).toHaveLength(3 * (3 + 4 + 3 + 4)) })
   it('nenhuma peça passa do bloco nem sai da base, em todos os blocos', () => { for (const x of BLOCOS) for (const t of ['bancada-tijolo', 'balcao']) for (const w of [1000, 1730, 2600, 4000]) { const k = { ...m, t, w }, b = baseAlvenaria(k, { ...g, real: { ...g.real!, bloco: x.b } }); expect(b.vao).toBeGreaterThan(300); expect(b.sobra).toBeGreaterThanOrEqual(-2); expect(b.sobra).toBeLessThan(x.b.h + x.b.j); for (const p of b.pecas) { expect(Math.max(p.w, p.d)).toBeLessThanOrEqual(x.b.c + .01); expect(Math.abs(p.x) + p.w / 2).toBeLessThanOrEqual(w / 2 + .01) } } })
 })
 describe('plano da obra no espaço real', () => {

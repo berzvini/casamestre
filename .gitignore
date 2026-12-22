@@ -4,3 +4,4 @@ dist
 .env
 .env.local
 e2e/capturas
+e2e/telas/

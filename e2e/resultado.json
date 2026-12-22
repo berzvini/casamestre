@@ -1,0 +1,90 @@
+{
+ "data": "2026-12-22T00:35:14.982Z",
+ "testes": [
+  {
+   "nome": "Jornada 2: mancha de café no sofá, com química perigosa bloqueada e resultado registrado",
+   "passou": true,
+   "ms": 2602
+  },
+  {
+   "nome": "Guardião: gás e estrutura não recebem instrução de execução",
+   "passou": true,
+   "ms": 1090
+  },
+  {
+   "nome": "SOS: problema de segurança trava a etapa até registro de avaliação",
+   "passou": true,
+   "ms": 4739
+  },
+  {
+   "nome": "Fotos: anexar, anotar com referência e medir aproximado",
+   "passou": true,
+   "ms": 1637
+  },
+  {
+   "nome": "Jornada 1: quiosque de 4 × 3 m, do cômodo ao plano, mudança de medida e recarga",
+   "passou": true,
+   "ms": 6792
+  },
+  {
+   "nome": "Backup: exportar, recusar arquivo inválido, apagar tudo e restaurar",
+   "passou": true,
+   "ms": 2383
+  },
+  {
+   "nome": "Jornada 3: sobras viram caixa, com reserva, plano de corte e baixa no estoque",
+   "passou": true,
+   "ms": 7161
+  },
+  {
+   "nome": "Calculadora: vírgula, tinta por demão, erro explicado",
+   "passou": true,
+   "ms": 383
+  },
+  {
+   "nome": "Busca na casa: “qual foi a tinta da sala?”",
+   "passou": true,
+   "ms": 4224
+  },
+  {
+   "nome": "Offline: depois da primeira visita, abre e funciona sem rede",
+   "passou": true,
+   "ms": 2948
+  },
+  {
+   "nome": "Todas as telas em 360 px: sem erro e sem rolagem lateral",
+   "passou": true,
+   "ms": 7789
+  },
+  {
+   "nome": "Todas as telas em 390 px: sem erro e sem rolagem lateral",
+   "passou": true,
+   "ms": 8336
+  },
+  {
+   "nome": "Todas as telas em 768 px: sem erro e sem rolagem lateral",
+   "passou": true,
+   "ms": 7664
+  },
+  {
+   "nome": "Todas as telas em 1024 px: sem erro e sem rolagem lateral",
+   "passou": true,
+   "ms": 7667
+  },
+  {
+   "nome": "Texto enorme e tema escuro a 360 px",
+   "passou": true,
+   "ms": 2835
+  },
+  {
+   "nome": "Todas as telas em 1440 px: sem erro e sem rolagem lateral",
+   "passou": true,
+   "ms": 8651
+  },
+  {
+   "nome": "Console sem erros durante todos os testes",
+   "passou": true,
+   "ms": 0
+  }
+ ]
+}

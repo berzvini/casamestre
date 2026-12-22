@@ -1,0 +1,27 @@
+# Situação
+
+Atualizado em 22/12/2026.
+
+## Funciona
+
+- Três jornadas completas: quiosque 4 × 3 m, mancha de café, sobras que viram caixa.
+- Cômodos com origem de cada medida, croqui 2D por toque, perspectiva, 3D, antes e depois.
+- Planos com versões, diferença antes de aplicar, etapas a rever, três opções comparadas por objetivo.
+- Materiais, plano de corte, estoque com reserva e baixa, preços, propostas, orçamento.
+- Execução guiada, mãos livres, SOS, diário, fotos anotadas, briefing para profissional.
+- Resolver agora, manutenção com agenda, calculadoras, lições, glossário, busca na casa.
+- Instalável, sem internet, backup, tema escuro, tamanhos de texto.
+
+## Limites conhecidos
+
+- Assistente é busca por regras, não IA. O contrato em `src/ai` não está ligado a provedor nem à interface.
+- Fontes oficiais ainda não lidas (ver FONTES.md). Acervo sem revisão profissional.
+- Lembrete com o app fechado depende da agenda do celular.
+- Dados não sincronizam entre aparelhos; use backup.
+- Plano de corte é uma sugestão simples, não o melhor aproveitamento possível.
+
+## Próximos passos
+
+1. Testar num Android real.
+2. Ler as fontes oficiais e registrar a data em `src/content/fontes.ts`.
+3. Ampliar guias por categoria, com revisão de profissionais.

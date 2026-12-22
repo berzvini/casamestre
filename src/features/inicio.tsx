@@ -21,7 +21,7 @@ import { carregarDemo } from './demo'
 
 function Agora({ p }: { p: Project }) {
   const x = useMemo(() => { try { const pl = plano(p); return { pl, prox: proxima(pl, p), g: progresso(pl, p), cena: cenaDoProjeto(pl, p) } } catch { return null } }, [p]); if (!x?.prox) return <CartaoProjeto p={p} />
-  return <section className="agora grande"><div><p>{p.nome}{p.demo && ' · demonstração fictícia'}</p><h2>{x.prox.titulo}</h2><span>{x.prox.objetivo}</span><Botao tipo="terra" icone="seta" onClick={() => ir(`/projeto/${p.id}/executar/${x.prox!.id}`)}>{x.g.feitas ? 'Continuar' : 'Começar'}</Botao><small>{x.g.feitas} de {x.g.total} etapas</small></div>{x.pl.propostos.length > 0 && <Perspectiva cena={x.cena} de={estadoNaCena(x.pl, p, x.prox)} rotulo="Onde você está no projeto" />}</section>
+  return <section className="agora hero"><div><p>{p.nome}{p.demo && ' · demonstração fictícia'}</p><h2>{x.prox.titulo}</h2><span>{x.prox.objetivo}</span><Botao tipo="terra" icone="seta" onClick={() => ir(`/projeto/${p.id}/executar/${x.prox!.id}`)}>{x.g.feitas ? 'Continuar' : 'Começar'}</Botao><small>{x.g.feitas} de {x.g.total} etapas</small></div>{x.pl.propostos.length > 0 && <Perspectiva cena={x.cena} de={estadoNaCena(x.pl, p, x.prox)} rotulo="Onde você está no projeto" />}</section>
 }
 export function Inicio() {
   const { projects, maintenance, rooms, settings } = useEstado(e => e), at = projects.filter(p => p.estado === 'ativo').sort((a, b) => b.atualizadoEm.localeCompare(a.atualizadoEm)), venc = maintenance.filter(m => situacao(m).estado !== 'emdia'), vistos = settings.vistos.map(v => guia(v.slice(5))).filter(Boolean).slice(0, 3), novo = !projects.length && !rooms.length, [c, setC] = useState(false)

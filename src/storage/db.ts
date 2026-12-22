@@ -27,8 +27,11 @@ export async function lote(l: Lote) {
   const ts = [...new Set([...Object.keys(l.gravar ?? {}), ...Object.keys(l.apagar ?? {}), ...(l.limpar ?? [])])] as Tabela[]
   if (!ts.length) return
   const tx = (await abrir()).transaction(ts, 'readwrite'), f = fim(tx)
-  for (const t of l.limpar ?? []) tx.objectStore(t).clear()
-  for (const [t, ids] of Object.entries(l.apagar ?? {})) for (const id of ids!) tx.objectStore(t).delete(id)
-  for (const [t, xs] of Object.entries(l.gravar ?? {})) for (const x of xs!) tx.objectStore(t).put(x)
+  // put() com registro inválido lança na hora, sem abortar: sem isto, o que veio antes seria gravado
+  try {
+    for (const t of l.limpar ?? []) tx.objectStore(t).clear()
+    for (const [t, ids] of Object.entries(l.apagar ?? {})) for (const id of ids!) tx.objectStore(t).delete(id)
+    for (const [t, xs] of Object.entries(l.gravar ?? {})) for (const x of xs!) tx.objectStore(t).put(x)
+  } catch (e) { tx.abort(); await f.catch(() => {}); throw e }
   await f
 }

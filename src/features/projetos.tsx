@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Issue, Plan, Project, TaskNode } from '../domain/types'
 import { cenaDoProjeto, progresso, proxima, travas, vazio, erroParam } from '../domain/compiler'
 import { acertar, aplicarMudanca, divergencias, plano, preverMudanca, sos } from '../domain/project'
@@ -62,12 +62,13 @@ const ABAS = [['', 'Visão geral'], ['visualizar', 'Visualizar'], ['materiais', 
 export function ProjetoPg({ id, aba = '', passo }: { id: string; aba?: string; passo?: string }) {
   const pj = useEstado(e => e.projects.find(p => p.id === id)), estoque = useEstado(e => e.inventory), room = useEstado(e => e.rooms.find(r => r.id === pj?.roomId)), [aj, setAj] = useState<{ p: Params; motivo: string; conf?: string[] } | null | false>(false)
   const plan = useMemo(() => pj ? seguro(pj) : null, [pj]), linhas = useMemo(() => pj && plan ? lista(plan, pj, estoque) : [], [pj, plan, estoque])
+  const nav = useRef<HTMLElement>(null); useEffect(() => { const n = nav.current, a = n?.querySelector<HTMLElement>('.on'); if (n && a) n.scrollLeft = a.offsetLeft - (n.clientWidth - a.offsetWidth) / 2 }, [aba, passo])
   if (!pj) return <><Topo titulo="Projeto não encontrado" volta="/projetos" /><Vazio icone="busca" titulo="Este projeto foi apagado ou está em outro aparelho"><Botao tipo="pri" onClick={() => ir('/projetos')}>Meus projetos</Botao></Vazio></>
   if (!plan) return <><Topo titulo={pj.nome} volta="/projetos" /><Aviso tom="pare" titulo="Este plano não abre nesta versão">Seus registros continuam guardados. Faça um backup em Configurações.</Aviso></>
   if (aba === 'executar' && passo) return <Executar pj={pj} plan={plan} linhas={linhas} passo={passo} ajustar={() => setAj(null)} extra={<Ajustar pj={pj} aberto={aj !== false} inicial={aj || null} fechar={() => setAj(false)} />} />
   const ajustar = (x: typeof aj = null) => setAj(x)
   return <><Topo titulo={pj.nome} sub={<>{room?.nome}{room && ' · '}{ESTADO[pj.estado]} <NomeDemo d={pj.demo} /></>} volta="/projetos" />
-    <nav className="abas" aria-label="Partes do projeto">{ABAS.map(([k, n]) => <Link key={k} a={`/projeto/${id}${k ? '/' + k : ''}`} className={aba === k ? 'on' : ''}>{n}</Link>)}</nav>
+    <nav ref={nav} className="abas" aria-label="Partes do projeto">{ABAS.map(([k, n]) => <Link key={k} a={`/projeto/${id}${k ? '/' + k : ''}`} className={aba === k ? 'on' : ''}>{n}</Link>)}</nav>
     {aba === '' && <Visao pj={pj} plan={plan} linhas={linhas} ajustar={ajustar} />}{aba === 'visualizar' && <Visualizar pj={pj} plan={plan} ajustar={ajustar} />}{aba === 'materiais' && <Materiais pj={pj} plan={plan} linhas={linhas} />}{aba === 'executar' && <ListaEtapas pj={pj} plan={plan} />}{aba === 'diario' && <Diario pj={pj} plan={plan} />}{aba === 'custos' && <Custos pj={pj} linhas={linhas} />}
     <Ajustar pj={pj} aberto={aj !== false} inicial={aj || null} fechar={() => setAj(false)} /></>
 }

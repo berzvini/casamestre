@@ -13,7 +13,7 @@ export async function carregarDemo() {
   const inv: InventoryItem[] = [{ id: uid(), nome: 'Retalho de MDF 15 mm', tipo: 'material', spec: 'mdf-15', unidade: 'chapa', qtd: 1, condicao: 'bom', larg: 600, comp: 1000, local: 'Garagem', demo: true, criadoEm: em }, { id: uid(), nome: 'Trena de 5 m', tipo: 'ferramenta', spec: '', unidade: 'un', qtd: 1, condicao: 'bom', local: 'Gaveta', demo: true, criadoEm: em }]
   const tq = modelo('quiosque')!, tc = modelo('caixa')!, conf = (t: typeof tq) => t.params.filter(p => p.confirmar).map(p => p.k)
   const pq = novoProjeto({ nome: 'Quiosque da família (exemplo)', objetivo: 'Pintar, ganhar uma bancada e iluminar para usar à noite.', origem: { tipo: 'modelo', id: 'quiosque' }, room: q, params: { ...padroes(tq), largura: 4000, profundidade: 3000, altura: 2600, aberturas: 18, rendimento: 10 }, confirmados: conf(tq), orcamento: 4000, demo: true })
-  const pc = novoProjeto({ nome: 'Caixa dos controles (exemplo)', objetivo: 'Usar o retalho da garagem.', origem: { tipo: 'modelo', id: 'caixa' }, params: padroes(tc), confirmados: conf(tc), demo: true })
+  const pc = novoProjeto({ nome: 'Caixa dos controles (exemplo)', objetivo: 'Usar o retalho da garagem.', origem: { tipo: 'modelo', id: 'caixa' }, params: { ...padroes(tc), material: 'mdf-15' }, confirmados: conf(tc), demo: true })
   const man: Maintenance = { id: uid(), titulo: 'Limpar filtro do ar-condicionado (exemplo)', intervaloDias: 30, fonte: 'Exemplo fictício', roomId: s.id, inicio: hojeISO(), feitos: [], demo: true }
   return salvarLote({ gravar: { rooms: [q, s], inventory: inv, projects: [pc, pq], maintenance: [man] } })
 }

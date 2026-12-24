@@ -6,7 +6,7 @@ A lista viva está em `src/content/fontes.ts` e aparece em Configurações.
 
 **Consultadas em 24/12/2026, para a água até o quiosque:**
 
-- Tigre, "Manual Técnico: Instalações Hidráulicas Prediais" (2025). Sustenta: terra por cima do cano (30 cm no terreno, 60 na calçada, 80 com carro leve), fundo sem pedra, camadas de 10 a 15 cm, cano folgado na vala, torneira de jardim a 60 cm, abraçadeira a cada 2 m em cano em pé, cola e solução por emenda, perda de carga, teste antes de cobrir.
+- Tigre, "Manual Técnico: Instalações Hidráulicas Prediais" (2025). Sustenta: terra por cima do cano (30 cm no terreno, 60 na calçada, 80 com carro leve), fundo sem pedra, camadas de 10 a 15 cm, cano folgado na vala, ponto da pia a 1,10 m (na torneira de bancada usamos os 60 cm que ele dá para o lavatório), pia com sifão, esgoto de 50 mm, queda de 2% e caixa de gordura, abraçadeira a cada 2 m em cano em pé, cola e solução por emenda, perda de carga, teste antes de cobrir.
 - Plastubos, ficha FTC000066. Sustenta: cortar, lixar, limpar, colar sem torcer, 12 horas antes da pressão e rosca só com a mão.
 
 São escolhas do app, sem fonte: vala de 20 cm de largura, 5 cm de areia, fita de aviso, 50 cm de poste na terra. Lixa 100, pintura contra o sol e 3 m da fossa vieram só de resumos de busca (Krona e NBR 5626), sem ler o documento inteiro.

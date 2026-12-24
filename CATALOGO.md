@@ -19,7 +19,7 @@ Nenhum conteúdo teve revisão profissional.
 
 ## Modelos
 
-- Puxar água até o quiosque (executavel, risco moderado)
+- Torneira de cozinha no quiosque (executavel, risco moderado)
 - Reformar um quiosque (executavel, risco moderado)
 - Pintar paredes internas (executavel, risco moderado)
 - Caixa organizadora de madeira (executavel, risco moderado)

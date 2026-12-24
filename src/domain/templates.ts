@@ -2,6 +2,7 @@ import type { Component, Kind, Piece, Requirement, Risco, TaskNode } from './typ
 import { areaParedes, blocosPorM2, litrosTinta, paginacao, papelParede, perimetro, rodape, teto } from './calc'
 import { num, medida } from './util'
 import { spec } from './specs'
+import { AGUA } from './agua'
 
 export type Params = Record<string, number | string>
 export interface ParamDef {
@@ -191,6 +192,7 @@ const pisoModelo = (id: string, titulo: string, resumo: string, tags: string[], 
 
 /* ---------- catálogo de modelos ---------- */
 export const TEMPLATES: Template[] = [
+  AGUA,
   {
     id: 'quiosque', versao: 1, titulo: 'Reformar um quiosque', resumo: 'Pintura, bancada, forro, iluminação e organização num só plano, com o que é seu e o que é do profissional.', categoria: 'quintal', locais: ['quiosque', 'varanda', 'externa'], tags: ['quiosque', 'área gourmet', 'reforma', 'bancada', 'forro', 'pintura', 'churrasqueira'], estilo: ['rústico'],
     dificuldade: 3, risco: 'moderado', uso: 'executavel', cena: 'ambiente', atualizado: HOJE,

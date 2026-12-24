@@ -1,6 +1,6 @@
 # Situação
 
-Atualizado em 22/12/2026.
+Atualizado em 24/12/2026.
 
 ## Funciona
 
@@ -9,6 +9,7 @@ Atualizado em 22/12/2026.
 - **Montar o espaço ficou mais direto:** 13 desenhos de partida (`moldes.ts`), toque na parede do 3D para abrir a parede de frente (`src/features/parede.tsx`), arrastar e esticar com o dedo e com medida ao vivo, tamanhos comuns, duplicar.
 - **Aberturas:** churrasqueira embutida (só o quadrado), abertura livre, nicho, passa-prato, cobogó e janela basculante. Largura, altura, fundo e altura do piso editáveis; uma pode ficar em cima da outra. Abrir parede é sempre etapa de profissional, depois da avaliação.
 - **Ideias prontas** (`/prontas/<cômodo>`, `src/montagem/prontas.ts`, `src/features/prontas.tsx`): ao salvar o espaço, o app monta sozinho projetos completos na medida (26 receitas em 9 tipos de lugar) e fotografa cada um em 3D dentro do espaço da pessoa. Cada peça só entra se `conferir()` não ganhar erro nem aviso; o que não cabe fica de fora e é contado. Seis visuais, outras paredes, tirar peça, fazer ou comprar, criar o passo a passo ou levar para O que dá para fazer. O selo Sem profissional sai do plano de verdade.
+- **Água até o quiosque** (`/agua` e `/agua/<cômodo>`, `src/domain/agua.ts`, `src/features/agua.tsx`, `src/components/rota.tsx`): puxa água fria de um cano marrom que já passa por fora, por baixo da terra, até uma torneira. Quatro telas: o cano da casa, o caminho (até 4 trechos com viradas), a torneira e a lista. Liga com tê, na ponta ou numa torneira que já existe; pode deixar outra torneira ou espera para pia. Calcula cano, conexões, cola, areia, fundo da vala e perda de força. Vira projeto de 14 etapas (modelo `agua`). Trava quando o cano é da rua, de outro tipo, sem registro que feche ou com fio, gás, esgoto ou fossa por perto.
 - **Móveis que a pessoa faz** (`src/montagem/fazer.ts`, `Mod.eu`): 13 peças de madeira (banco, mesa, prateleiras, painel ripado, hortas, jardim vertical, estante, bancada de oficina e outras) com lista de corte calculada das medidas do desenho, materiais e etapas `fz-*`. São formas simples e usuais, sem cálculo de carga. Acima da largura máxima, volta a ser marceneiro.
 - **O que dá para fazer:** 102 construções em 12 grupos, com busca (pia, balcão, embutida, mureta, floreira, banco de tijolo, lareira e outras), avaliadas nesse espaço, com lugares ordenados, motivos, cuidados e "não cabe porque".
 - **Pia de inox inteira** (`bancada-tijolo-inox`, `bancada-inox`, `bancada-inox-pes`, `bancada-inox-parede`): a chapa já é o tampo. A base se ajusta à medida da pia comprada e o apoio nunca fica embaixo da cuba. Etapas próprias (`in-*` em `src/montagem/passos.ts`).
@@ -24,8 +25,8 @@ Atualizado em 22/12/2026.
 - **Plano no espaço real:** só o que é novo, com 3D por etapa, planta cotada, vista da base, contagem de blocos e 65 erros comuns filtrados pela obra.
 - **Estilo primeiro:** na sugestão, a pessoa escolhe um dos 7 estilos ou o material de cada parte e vê o 3D mudar.
 - **Tampo de concreto feito na obra:** bancada de tijolo com vão de até 90 cm. Confirmação do profissional, fôrma, ferro, amarração, concreto, cura, desforma e selador, com 3D e quantidades por etapa.
-- **Imagens:** 241 figuras próprias (`public/figuras`). No plano feito no espaço da pessoa, cada tipo de ação tem figura.
-- **Animações dos gestos:** 25 tutoriais em `/aulas`, incluindo rebocar, pintar e furar. Todo passo tem um filme curto (164 em `public/anima`), feito do mesmo 3D da figura. Tocam sozinhos quando aparecem na tela, têm pausar e devagar, funcionam sem internet e aparecem também nas etapas do projeto. Quem pediu menos movimento no celular vê parado e toca se quiser.
+- **Imagens:** 288 figuras próprias (`public/figuras`). No plano feito no espaço da pessoa, cada tipo de ação tem figura.
+- **Animações dos gestos:** 29 tutoriais em `/aulas`, incluindo rebocar, pintar e furar. Todo passo tem um filme curto (190 em `public/anima`), feito do mesmo 3D da figura. Tocam sozinhos quando aparecem na tela, têm pausar e devagar, funcionam sem internet e aparecem também nas etapas do projeto. Quem pediu menos movimento no celular vê parado e toca se quiser.
 - **Ferramentas:** ficha com imagem, uso e saída para quem não tem. Proteção pessoal não tem substituto. O que a pessoa marca vale para todos os projetos.
 - 61 ambientes prontos em 3D realista, 193 módulos, 81 acabamentos, 7 estilos, luz de dia e de noite.
 - Montador: paredes prontas, encaixe automático, arrastar, medidas, materiais por peça, desfazer, conferência de espaço, rascunho recuperado.
@@ -50,7 +51,8 @@ Atualizado em 22/12/2026.
 - O espaço é um retângulo. Planta em L ou parede inclinada: use o maior retângulo e marque o resto como "Outra coisa fixa". A diferença das diagonais vira aviso, não muda o desenho.
 - O 3D foi medido só com vídeo por software. As distâncias conferidas são recomendações usuais; estrutura, chaminé, gás, água e elétrica não são calculadas.
 - Assistente é busca por regras, não IA. O contrato em `src/ai` não está ligado a provedor nem à interface.
-- Só uma fonte oficial foi lida (ver FONTES.md). Acervo sem revisão profissional.
+- Água até o quiosque: só água fria em cano marrom de colar, com até 4 trechos. Não mede a pressão da casa; a perda de força não conta as curvas. O teste usa a água da casa, não a bomba com medidor da norma. A NBR 5626 não foi lida, só citada pelos fabricantes. Sem revisão de encanador.
+- Só uma fonte de governo e duas de fabricante foram lidas (ver FONTES.md). Acervo sem revisão profissional.
 - Lembrete com o app fechado depende da agenda do celular.
 - Dados não sincronizam entre aparelhos; use backup.
 - Plano de corte é uma sugestão simples, não o melhor aproveitamento possível.

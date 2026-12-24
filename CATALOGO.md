@@ -6,19 +6,20 @@ Gerado por `npm run catalogo` a partir do código. Não edite à mão.
 |---|---|
 | Ambientes prontos em 3D | 61 |
 | Módulos para montar | 193 |
-| Modelos paramétricos | 18 (10 executáveis, 8 só planejamento) |
+| Modelos paramétricos | 19 (11 executáveis, 8 só planejamento) |
 | Guias passo a passo | 61 |
 | Referências | 15 |
 | Árvores de problema | 9 |
 | Lições práticas | 6 |
 | Calculadoras | 8 |
 | Termos do glossário | 30 |
-| Fontes consultadas | 1 de 4 |
+| Fontes consultadas | 3 de 6 |
 
 Nenhum conteúdo teve revisão profissional.
 
 ## Modelos
 
+- Puxar água até o quiosque (executavel, risco moderado)
 - Reformar um quiosque (executavel, risco moderado)
 - Pintar paredes internas (executavel, risco moderado)
 - Caixa organizadora de madeira (executavel, risco moderado)
@@ -100,7 +101,7 @@ Nenhum conteúdo teve revisão profissional.
 - Avaliar uma madeira usada
 - Levar a lista de cortes à loja
 
-### Hidráulica: 4 textos, 0 modelos
+### Hidráulica: 4 textos, 1 modelos
 
 - Limpar o arejador da torneira
 - Torneira pingando: o que observar (referência)

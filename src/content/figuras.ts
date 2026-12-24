@@ -1,6 +1,21 @@
 import { norm } from '../domain/util'
 /* Qual figura mostra cada ação. A primeira regra que combina vale. O texto chega sem acento e em minúsculas. */
 const R: [RegExp, string][] = ([
+  // água: puxar cano enterrado até a torneira
+  ['^do cano ate a torneira', 'medir-largura'], ['grossura do cano por fora', 'ag-medir'], ['registro e abra uma torneira desse|registro da casa e abra uma torneira|feche o registro novo', 'ag-fechar'], ['de onde saem fio|^cave devagar perto|longe do pe da parede', 'parar'], ['fotografe o caminho', 'f-celular'],
+  ['lista de materiais a loja', 'loja'], ['medida escrita em cada', 'm-luva-cano'], ['no cano ainda na loja', 'ag-encaixar'], ['canos e pecas da mesma', 'm-joelho'], ['guarde o cano na sombra', 'm-tubo'],
+  ['bata uma estaca', 'ag-linha'], ['estique a linha entre as estacas', 'f-estaca'], ['desvie de raiz', 'desenho'],
+  ['^cave uma vala', 'ag-vala'], ['terra de cima separadas', 'f-lona'], ['tire pedra raiz', 'f-pa'], ['de areia no fundo', 'ag-fundo'], ['deixe o fundo por igual', 'f-cavadeira'], ['cubra ou cerque a vala', 'isolar'],
+  ['risque o cano em toda|risque os dois cortes', 'ag-riscar'], ['^serre bem reto|^serre a tampa', 'ag-serrar'], ['tire a rebarba', 'ag-rebarba'], ['monte tudo ao lado da vala', 'ag-seco'], ['risque uma linha no cano e na', 'f-lapis'], ['deixe o registro novo', 'ag-registro'],
+  ['leia o rotulo da cola', 'rotulo'], ['buraco da peca ate tirar|por dentro e por fora lixe', 'ag-lixar'], ['solucao limpadora', 'ag-limpar'], ['cola fina na peca|^cole a luva|^cole a reducao', 'ag-cola'], ['encaixe reto ate o fundo', 'ag-encaixar'], ['sobra de cola com', 'f-pano'], ['cole uma emenda por vez', 'm-cola-cano'],
+  ['tampe as pontas do cano', 'm-tampao'], ['desca o cano em duas', 'ag-cobra'], ['cobra leve na vala', 'ag-cobra'], ['encosta no fundo em toda', 'f-lanterna'],
+  ['finque o poste', 'ag-poste'], ['confira o poste', 'nivel-pe'], ['altura da torneira', 'medir-altura'], ['cano com abracadeira', 'ag-subir'], ['cano na parede com as abracadeiras', 'ag-subir'], ['peca azul fica', 'm-joelho-azul'], ['espera da pia', 'm-registro'], ['segunda torneira sai', 'm-te'],
+  ['limpe a rosca', 'f-pano'], ['fita veda rosca no sentido', 'ag-veda'], ['enrosque com a mao ate', 'ag-torneira'],
+  ['avise em casa', 'f-balde'], ['balde embaixo do lugar', 'f-luvas'], ['serre nos dois riscos', 'ag-te'], ['passe a luva de correr', 'm-luva-correr'], ['cole o te num lado', 'm-te'], ['luva de correr ate o meio', 'ag-correr'], ['cole o te nas duas', 'ag-encaixar'],
+  ['solte a torneira antiga', 'ag-adapta'], ['veda rosca no adaptador', 'ag-veda'], ['uma saida e da torneira antiga', 'm-te'], ['torneira antiga de volta', 'ag-torneira'], ['cole o cano que desce', 'ag-registro'], ['cole o cano novo no', 'ag-encaixar'], ['nao abra a agua antes', 'relogio'],
+  ['hora em que voce colou', 'relogio'], ['registro da casa bem devagar', 'm-registro'], ['o ar sai fazendo', 'ag-abrir'], ['a agua sair lisa', 'm-torneira'], ['papel seco em cada emenda', 'ag-papel'], ['tudo fechado e passe o papel', 'relogio'],
+  ['cano na vala com a trena', 'canos-foto'], ['dos dois lados ate cobrir', 'ag-camadas'], ['aperte com o pe', 'f-bota'], ['camadas de 10 a 15', 'medir-fiada'], ['estique a fita de aviso', 'm-aviso'], ['termine com a terra', 'f-pa'],
+  ['cano que pega sol', 'm-selador'], ['brita embaixo da torneira', 'm-brita'], ['ponta da mangueira', 'ag-mangueira'], ['agua de poco', 'parar'], ['fotos da vala no diario', 'f-celular'],
   ['^pergunte|chame mais uma pessoa|profissional pediu|chame a marmoraria|^mostre|^combine|tire primeiro o que', 'profissional'],
   // móveis e peças que a pessoa faz
   ['com o esquadro', 'esquadro-345'], ['^\\d+ pecas? de .* (cm|m) ', 'mv-lista'], ['leve esta lista e peca', 'loja'], ['separe por nome', 'mv-lista'], ['lugar e aberto peca madeira|terra ou areia e agua', 'loja'], ['escolha (um produto|oleo cera)', 'rotulo'], ['veja por onde passam canos', 'parar'],

@@ -1,5 +1,6 @@
 /* Os gestos em movimento. Cada animação usa a mesma cena da figura parada e sai em public/anima. Só roda em desenvolvimento. Medidas em mm. */
 import { N2, O2 } from './anima2'
+import { N3, O3 } from './anima3'
 import * as T from 'three'
 import type { Obra } from './construtor'
 import { C, PI, S, SI, apoio, balde, bancada, base, bl, caixa, caixaDe, colher, cruz, enxada, fe, fita, fogao, forma, monte, muro, nivel, parede, pinta, pol, registra, torq, trena, type Fig, type Mov, type V } from './figuras'
@@ -177,8 +178,8 @@ const N: Record<string, { op: Fig[1]; p?: number; d?: number; f: (s: S, t: numbe
   'fur-parafuso': { op: { e: .22, g: .8, foco: [[-230, 150, -90], [170, 410, 230]]}, p: .45, d: 4, f: (s, t) => { const k = li(t, .1, .82), z = -6 - 56 * k, a = -k * 2 * PI * 5; s.g(o => { parede(o, 520, 520, -80, 'tinta-branca'); o.cl('@l3', 0, 280, -84, 11, 8, 11, 14, [PI / 2, 0, 0]); o.cl('@fuligem', 0, 280, -82, 5, 8, 5, 14, [PI / 2, 0, 0]) }).g(o => { o.cx('carvalho', -90, 180, -68, 340, 200, 20, 3) }).junto([0, 280, z], [0, 0, a], q => q.g(o => { o.cl('@aco', 0, -40, -45, 5, 80, 5, 10, [PI / 2, 0, 0]); for (let i = 0; i < 8; i++) o.cl('@aco', 0, -1, -80 + i * 9, 7, 2, 7, 12, [PI / 2 + .12, 0, 0]); o.cl('@aco', 0, -4, 0, 6, 8, 13, 18, [PI / 2, 0, 0]); o.cx('@fosco', 0, -1.5, 5, 18, 3, 2) }).g(o => { o.cl('@aco', 0, -60, 66, 4, 120, 4, 10, [PI / 2, 0, 0]); o.cl('@vermelho', 0, -50, 175, 13, 100, 17, 8, [PI / 2, 0, 0]) })).mao([0, 312, z + 200], [0, 0, -.5 + .9 * ((k * 5) % 1)], .95).txt([0, 0, 0], 'gire até firmar, sem forçar') } }
 }
 const lapisP = (s: S, p: V) => s.junto(p, [0, 0, 0], q => q.g(o => { o.cl('@vermelho', 0, 14, 0, 6, 130, 6, 6); o.cl('carvalho', 0, 0, 0, 1, 14, 6, 6) }, [0, 0, 0], [PI / 2 - .4, 0, -.3]).mao([86, 34, 96], [-.1, .8, 0], .75))
-for (const [id, c] of Object.entries(N2)) N[id] = c
-registra(Object.fromEntries(Object.entries(O2).map(([id, f]) => [id, [f, { e: .5, g: .5 }] as Fig])))
+for (const [id, c] of Object.entries({ ...N2, ...N3 })) N[id] = c
+registra(Object.fromEntries(Object.entries({ ...O2, ...O3 }).map(([id, f]) => [id, [f, { e: .5, g: .5 }] as Fig])))
 registra(Object.fromEntries(Object.entries(N).map(([id, n]) => [id, [(s: S) => n.f(s, s.t ?? n.p ?? .5), n.op] as Fig])))
 for (const [id, n] of Object.entries(N)) A[id] = { d: n.d, f: n.f }
 
